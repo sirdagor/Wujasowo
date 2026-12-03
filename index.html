@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ZHACKOWANA ROZWAŁKA W WUJASOWIE</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="arcade-cabinet">
+    <!-- Top Marquee -->
+    <header id="arcade-marquee">
+      <div class="marquee-logo">
+        <span class="metal">ZHACKOWANA</span>
+        <span class="slug">ROZWAŁKA</span>
+        <span class="badge">W WUJASOWIE</span>
+      </div>
+      <div class="marquee-sub">ARCADE COMBAT // MISJA 01: WUJASOWO</div>
+    </header>
+
+    <!-- Main Screen Frame -->
+    <div id="screen-bezel">
+      <div id="screen-container">
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+        <div id="scanlines"></div>
+        <div id="vignette"></div>
+
+        <!-- Overlay for Hero Selection / Title / Pause / Game Over / Victory -->
+        <div id="game-overlay" class="overlay-screen active">
+          <div class="title-container">
+            <h1 class="game-title">ZHACKOWANA ROZWAŁKA</h1>
+            <p class="game-subtitle">W WUJASOWIE // WYBIERZ BOHATERA</p>
+
+            <!-- 3 Hero Cards Selection Deck -->
+            <div id="hero-selection-deck">
+              <!-- Hero 1: BADZIEJEK -->
+              <div class="hero-card active" data-hero="BADZIEJEK" id="card-badziejek">
+                <div class="hero-card-top">
+                  <div class="hero-portrait-frame">
+                    <img src="assets/portraits/badziejek.png" alt="Badziejek" class="hero-portrait-img">
+                  </div>
+                  <div class="hero-card-meta">
+                    <div class="hero-card-header">
+                      <span class="hero-name">BADZIEJEK</span>
+                      <span class="hero-key">[1]</span>
+                    </div>
+                    <div class="weapon-label">KARABIN (FUTURYSTYCZNY)</div>
+                    <div class="weapon-feature" style="color: #38bdf8;">⚡ SZYBKA PLAZMA</div>
+                  </div>
+                </div>
+                <div class="hero-quote">"MAŁY WZROST. CHARYZMA. WIELKI UŚMIECH. DUŻE PLANY."</div>
+                <div class="hero-stats">
+                  <div class="stat-row"><span>SPD</span><div class="bar"><div class="fill cyan" style="width: 95%;"></div></div></div>
+                  <div class="stat-row"><span>ROF</span><div class="bar"><div class="fill cyan" style="width: 95%;"></div></div></div>
+                  <div class="stat-row"><span>PWR</span><div class="bar"><div class="fill cyan" style="width: 70%;"></div></div></div>
+                </div>
+                <div class="special-badge" style="color: #38bdf8;">SZARŻA PLAZMOWA [Q]</div>
+                <button class="card-deploy-btn" data-hero="BADZIEJEK">WYBIERZ I GRAJ</button>
+              </div>
+
+              <!-- Hero 2: ALSOOMESE -->
+              <div class="hero-card" data-hero="ALSOOMESE" id="card-alsoomese">
+                <div class="hero-card-top">
+                  <div class="hero-portrait-frame">
+                    <img src="assets/portraits/alsoomese.png" alt="Alsoomese" class="hero-portrait-img">
+                  </div>
+                  <div class="hero-card-meta">
+                    <div class="hero-card-header">
+                      <span class="hero-name" style="color: #f43f5e;">ALSOOMESE</span>
+                      <span class="hero-key">[2]</span>
+                    </div>
+                    <div class="weapon-label">DZIAŁO LASEROWE</div>
+                    <div class="weapon-feature" style="color: #f43f5e;">💥 PRZEBIJA TARCZE</div>
+                  </div>
+                </div>
+                <div class="hero-quote">"PIĘKNA. SPRYTNA. NIEBEZPIECZNA. ZAWSZE."</div>
+                <div class="hero-stats">
+                  <div class="stat-row"><span>SPD</span><div class="bar"><div class="fill pink" style="width: 75%;"></div></div></div>
+                  <div class="stat-row"><span>ROF</span><div class="bar"><div class="fill pink" style="width: 65%;"></div></div></div>
+                  <div class="stat-row"><span>PWR</span><div class="bar"><div class="fill pink" style="width: 100%;"></div></div></div>
+                </div>
+                <div class="special-badge" style="color: #f43f5e;">PROMIEŃ ZAGŁADY [Q]</div>
+                <button class="card-deploy-btn" data-hero="ALSOOMESE">WYBIERZ I GRAJ</button>
+              </div>
+
+              <!-- Hero 3: MAREWIK -->
+              <div class="hero-card" data-hero="MAREWIK" id="card-marewik">
+                <div class="hero-card-top">
+                  <div class="hero-portrait-frame">
+                    <img src="assets/portraits/marewik.png" alt="Marewik" class="hero-portrait-img">
+                  </div>
+                  <div class="hero-card-meta">
+                    <div class="hero-card-header">
+                      <span class="hero-name" style="color: #22c55e;">MAREWIK</span>
+                      <span class="hero-key">[3]</span>
+                    </div>
+                    <div class="weapon-label">CIĘŻKI KARABIN</div>
+                    <div class="weapon-feature" style="color: #22c55e;">🌿 GHILLIE KAMUFLAŻ</div>
+                  </div>
+                </div>
+                <div class="hero-quote">"CISZA. TAKTYKA. KAMUFLAŻ. ZAWSZE."</div>
+                <div class="hero-stats">
+                  <div class="stat-row"><span>SPD</span><div class="bar"><div class="fill green" style="width: 70%;"></div></div></div>
+                  <div class="stat-row"><span>ARM</span><div class="bar"><div class="fill green" style="width: 100%;"></div></div></div>
+                  <div class="stat-row"><span>PWR</span><div class="bar"><div class="fill green" style="width: 85%;"></div></div></div>
+                </div>
+                <div class="special-badge" style="color: #22c55e;">SZARŻA TAKTYCZNA [Q]</div>
+                <button class="card-deploy-btn" data-hero="MAREWIK">WYBIERZ I GRAJ</button>
+              </div>
+            </div>
+
+            <!-- Start Mission Button -->
+            <button id="start-btn" class="arcade-btn start-pulse">DEPLOY HERO / START MISSION [ENTER]</button>
+
+            <!-- Instructions Bar -->
+            <div class="instructions-panel compact">
+              <div><span class="key">A</span>/<span class="key">D</span> Ruch</div>
+              <div><span class="key">W</span> Góra</div>
+              <div><span class="key">S</span> Kucnij</div>
+              <div><span class="key">J</span>/<span class="key">Z</span> Strzał</div>
+              <div><span class="key">K</span>/<span class="key">X</span> Skok</div>
+              <div><span class="key">L</span>/<span class="key">C</span> Granat</div>
+              <div><span class="key">Q</span> Moc [Special]</div>
+              <div><span class="key">E</span> Czołg Slug</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Virtual Touch Controls for Mobile / Tablets -->
+        <div id="touch-controls">
+          <div class="dpad">
+            <button id="touch-up" class="touch-btn">▲</button>
+            <div class="dpad-mid">
+              <button id="touch-left" class="touch-btn">◄</button>
+              <button id="touch-down" class="touch-btn">▼</button>
+              <button id="touch-right" class="touch-btn">►</button>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <button id="touch-special" class="touch-btn special-btn" style="background: rgba(168, 85, 247, 0.85); font-size: 8px;">POWER</button>
+            <button id="touch-tank" class="touch-btn special-btn" title="Enter / Exit Tank">SLUG</button>
+            <button id="touch-bomb" class="touch-btn bomb-btn">BOMB</button>
+            <button id="touch-jump" class="touch-btn jump-btn">JUMP</button>
+            <button id="touch-fire" class="touch-btn fire-btn">FIRE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arcade Bottom Control Deck Bar -->
+    <footer id="control-bar">
+      <div class="status-indicator">
+        <span class="led green"></span> HERO: <strong id="active-hero-label" style="color: #38bdf8; margin-left: 4px;">BADZIEJEK</strong>
+      </div>
+      <div class="volume-slider-group">
+        <span class="vol-icon" id="vol-icon">🔉</span>
+        <button id="vol-down-btn" class="mini-btn vol-btn" title="Ciszej [">-</button>
+        <input type="range" id="volume-slider" min="0" max="100" value="30" class="arcade-slider" title="Głośność [ / ]">
+        <button id="vol-up-btn" class="mini-btn vol-btn" title="Głośniej ]">+</button>
+        <span id="volume-val" class="vol-text">30%</span>
+      </div>
+      <div class="control-shortcuts">
+        <button id="choose-hero-btn" class="mini-btn">🎖️ HERO</button>
+        <button id="mute-btn" class="mini-btn">🔊 BGM [M]</button>
+        <button id="sfx-btn" class="mini-btn">💥 SFX</button>
+        <button id="fullscreen-btn" class="mini-btn">⛶ [F]</button>
+        <button id="pause-btn" class="mini-btn">⏸ [P]</button>
+      </div>
+      <div class="credits-badge">CREDIT(S) 09</div>
+    </footer>
+  </div>
+
+  <!-- Main Background Music Theme -->
+  <audio id="bgm-theme" src="assets/theme.mp3" loop preload="auto"></audio>
+
+  <!-- Scripts -->
+  <script src="js/heroes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+# Zhackowana Rozwałka w Wujasowie (HTML5 + Vanilla JavaScript)
+
+A browser-based **2D side-scrolling run-and-gun** built with HTML5 Canvas and vanilla JavaScript. It is not a first-person shooter. The game has three selectable operatives, a scrolling mission, vehicles, enemies, grenades, and a boss encounter. There is no package manager or build step.
+
+---
+
+## 🎖️ The Operatives (Hero Selection)
+
+You can choose your hero directly on the start screen by clicking their card, pressing keys <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd>, or using the <kbd>◄</kbd> / <kbd>►</kbd> arrow keys:
+
+### 1. **BADZIEJEK** — *The Charismatic Reckoner*
+> *"MAŁY WZROST. CHARYZMA. WIELKI UŚMIECH. DUŻE PLANY."*
+- **Weapon**: **Karabin Maszynowy (Futurystyczny)** — High-velocity dual cyan plasma stream with blazing fire rate.
+- **Special Ability [Q]**: **Szarża Plazmowa (Plasma Overdrive)** — Envelops in a hyper-speed blue energy aura with 2x fire rate and movement boost!
+- **Stats**: High Speed (95%), High Fire Rate (95%).
+
+### 2. **ALSOOMESE** — *The Deadly Ingenious*
+> *"PIĘKNA. SPRYTNA. NIEBEZPIECZNA. ZAWSZE."*
+- **Weapon**: **Działo Laserowe** — Heavy high-energy pink laser cannon. **Pierces through riot shields** and cuts through multiple enemies in a line!
+- **Special Ability [Q]**: **Promień Zagłady (Laser Beam Surge)** — High-energy mega beam surge that obliterates enemy ranks!
+- **Stats**: Maximum Firepower (100%), Shield Penetration.
+
+### 3. **MAREWIK** — *The Silent Tactician*
+> *"CISZA. TAKTYKA. KAMUFLAŻ. ZAWSZE."*
+- **Weapon**: **Ciężki Karabin (Futurystyczny)** — Armor-piercing green plasma rounds with heavy impact and knockback.
+- **Tactical Perk**: **Ghillie Suit Camouflage** — When crouching (<kbd>S</kbd>), Marewik transforms into a tactical ghillie camouflage bush, granting a 70% evasion bonus against enemy fire!
+- **Special Ability [Q]**: **Szarża Taktyczna (Tactical Overcharge)** — Temporary armor shell invulnerability and high-damage railgun slugs.
+- **Stats**: Maximum Armor (100%), +1 Bonus Starting Life.
+
+---
+
+## 🎮 How to Play
+
+Start a local server from the project root:
+
+```bash
+python -m http.server 8000
+```
+
+Open <http://127.0.0.1:8000/> and stop the server with `Ctrl+C` when finished. You can also open `index.html` directly for play. Use the local server for the browser test suite because its iframe must share the game page's HTTP origin.
+
+Select an operative and click **"DEPLOY HERO / START MISSION"** or press <kbd>ENTER</kbd>.
+
+---
+
+## 🕹️ Controls
+
+| Action | Keyboard | Touch / Mobile |
+| :--- | :--- | :--- |
+| **Select Hero** | <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> or <kbd>◄</kbd> <kbd>►</kbd> | Tap Hero Card |
+| **Move Left / Right** | <kbd>A</kbd> / <kbd>D</kbd> or <kbd>◄</kbd> <kbd>►</kbd> | D-Pad Left / Right |
+| **Aim Upwards** | <kbd>W</kbd> or <kbd>▲</kbd> | D-Pad Up |
+| **Crouch / Ghillie Camo** | <kbd>S</kbd> or <kbd>▼</kbd> (in mid-air to shoot down) | D-Pad Down |
+| **Fire Hero Weapon / Melee** | <kbd>J</kbd> or <kbd>Z</kbd> | **FIRE** |
+| **Jump** | <kbd>K</kbd>, <kbd>X</kbd>, or <kbd>Space</kbd> | **JUMP** |
+| **Throw Grenade** | <kbd>L</kbd> or <kbd>C</kbd> | **BOMB** |
+| **Special Ability [POWER]** | <kbd>Q</kbd> | **POWER** |
+| **Board / Eject SV-001 Tank** | <kbd>E</kbd> or <kbd>Enter</kbd> | **SLUG** |
+| **Change Hero** | Control Deck Button | **🎖️ CHANGE HERO** |
+| **Toggle Music (BGM)** | <kbd>M</kbd> | Control Deck Button |
+| **Pause Game** | <kbd>P</kbd> | Control Deck Button |
+| **Fullscreen** | <kbd>F</kbd> | Control Deck Button |
+
+---
+
+## 🚀 Vehicle & Weapon Power-ups
+
+- **SV-001 Metal Slug Tank**: Board the tank parked on the battlefield (<kbd>E</kbd>) to operate the 360° Twin Vulcan Minigun and heavy artillery cannon.
+- **Supply Crates from POWs**: Untie or shoot free hostages to equip the **Heavy Machine Gun (HMG)**, **Shotgun**, or **Rocket Launcher**.
+- **The Iron Behemoth Boss Arena**: Locking camera with red alert sirens, dual artillery guns, anti-air missile batteries, and multi-stage explosions upon defeat!
+
+---
+
+## Project layout
+
+- `index.html` — game canvas, hero selection, and touch controls
+- `css/style.css` — cabinet, menus, HUD, and responsive styling
+- `js/heroes.js` — operative configuration and weapon stats
+- `js/audio.js` — music and sound effects
+- `js/sprites.js` — sprite loading and drawing
+- `js/entities.js` — player, enemies, projectiles, vehicles, and boss entities
+- `js/game.js` — input, level setup, camera, game states, and render loop
+- `assets/` — portraits, sprite frames, and audio
+- `tests/unit_tests.html` — browser-based gameplay checks
+- `run_tests.ps1` — Windows static checks
+
+## Automated checks
+
+### Browser gameplay suite
+
+Start the local server from the project root, then open <http://127.0.0.1:8000/tests/unit_tests.html>. The suite checks hero data and menu layout, hero selection and deployment, keyboard start, audio fallback, player movement and rendering, and grenade impact. It needs the same local HTTP origin for both the test page and game iframe; opening the test page as `file://` is blocked by browser origin isolation.
+
+### Windows static checks
+
+Run `.\run_tests.ps1` from this folder in Windows PowerShell. It checks required files, hero definitions, UI markers, deployment code, sprite count, and basic brace balance. This lightweight check is not a JavaScript parser or a replacement for the browser suite.
+
+### JavaScript syntax
+
+With Node.js installed, check the game scripts with:
+
+```bash
+node --check js/heroes.js
+node --check js/audio.js
+node --check js/sprites.js
+node --check js/entities.js
+node --check js/game.js
+```
+
