@@ -127,6 +127,11 @@ class Game {
     this.victoryScheduled = false;
     this.gameOverScheduled = false;
 
+    // Mission stats
+    this.enemiesKilled = 0;
+    this.powsFreed = 0;
+    this.medalsCollected = 0;
+
     // 4 Multi-Wave Lockdown Battle Gates
     this.battleGates = [
       new BattleGate(2800, 750, "PLAŻA WUJASOWO - WYBRZEŻE", 8),
@@ -818,6 +823,7 @@ class Game {
       if (!pow.isFreed && Math.abs(this.player.x - pow.x) < 42 && Math.abs(this.player.y - pow.y) < 50) {
         pow.free(this.pickups, snd);
         this.player.score += 500;
+        this.powsFreed++;
         this.particles.push(new FloatingText(pow.x, pow.y - 25, '+500 POW', '#38bdf8'));
       }
     }
@@ -846,6 +852,7 @@ class Game {
           if (snd) snd.speak("Rocket Launcher!");
         } else if (item.type === 'MEDAL') {
           this.player.score += 1000;
+          this.medalsCollected++;
           this.particles.push(new FloatingText(item.x, item.y - 25, '+1000 MEDAL', '#f59e0b'));
         } else if (item.type === 'GRENADE') {
           this.player.grenades += 5;
@@ -978,6 +985,7 @@ class Game {
             if (killed) {
               const pts = (enemy.type === 'TANK' ? 800 : enemy.type === 'HELICOPTER' ? 600 : 200);
               this.player.score += pts;
+              this.enemiesKilled++;
               this.particles.push(new FloatingText(enemy.x, enemy.y - 25, `+${pts}`, '#facc15'));
               for (const gate of this.battleGates) {
                 if (gate.active && !gate.isCleared) {
@@ -1038,18 +1046,51 @@ class Game {
     if (!this.overlay) return;
     this.overlay.style.display = 'flex';
     this.overlay.classList.add('active');
+
+    // Points breakdown
+    const enemyPts = this.enemiesKilled * 200; // avg per enemy (infantry 200, heli 600, tank 800)
+    const powPts = this.powsFreed * 500;
+    const medalPts = this.medalsCollected * 1000;
+
     this.overlay.innerHTML = `
       <div class="title-container">
         <h1 class="game-title" style="color: #4ade80;">MISJA UKOŃCZONA!</h1>
         <p class="game-subtitle">ZHACKOWANA ROZWAŁKA W WUJASOWIE // ${this.selectedHero.name} ZWYCIĘŻYŁ</p>
-        <div style="font-size: 16px; color: #ffcc00; margin: 16px 0;">WYNIK KOŃCOWY: ${this.player.score} PKT</div>
+        <p class="game-subtitle" style="color: #ffcc00; margin-top: 8px;">ZABITYCH WROGÓW: ${this.enemiesKilled}</p>
+        <p class="game-subtitle" style="color: #38bdf8; margin-top: 4px;">POWÓW OWOCZYCH: ${this.powsFreed}</p>
+        <p class="game-subtitle" style="color: #f59e0b; margin-top: 4px;">MEDALEK ZEBRANYCH: ${this.medalsCollected}</p>
+        <hr style="border: none; border-top: 1px solid #334155; margin: 16px 0;">
+        <div style="font-size: 14px; color: #cbd5e1; margin-bottom: 4px;">WYNIKI:</div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 2px;">• Wrógów: ${this.enemiesKilled} × ~200 PKT = ${enemyPts}</div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 2px;">• POWÓW: ${this.powsFreed} × 500 PKT = ${powPts}</div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 2px;">• Medalek: ${this.medalsCollected} × 1000 PKT = ${medalPts}</div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 2px;">• Boss: 1 × 10000 PKT = 10000</div>
+        <div style="font-size: 18px; color: #ffcc00; font-weight: bold; margin: 12px 0;">WYNIK KOŃCOWY: ${this.player.score} PKT</div>
+        <div style="font-size: 12px; color: #64748b; margin-bottom: 16px;">Hero: ${this.selectedHero.name} | Granaty: ${this.player.grenades} | Życia: ${this.player.lives}</div>
+
         <button id="restart-btn" class="arcade-btn start-pulse">ZAGRAJ PONOWNIE</button>
+        <button id="menu-btn" class="arcade-btn start-pulse" style="margin-left: 12px; background: #1e293b; border-color: #38bdf8; color: #38bdf8;">MENU GŁÓWNY</button>
       </div>
     `;
     const restartBtn = document.getElementById('restart-btn');
     if (restartBtn) {
       restartBtn.addEventListener('click', () => {
         location.reload();
+      });
+    }
+    const menuBtn = document.getElementById('menu-btn');
+    if (menuBtn) {
+      menuBtn.addEventListener('click', () => {
+        this.state = 'TITLE';
+        this.overlay.innerHTML = this.initialOverlayHTML || '';
+        this.startBtn = document.getElementById('start-btn');
+        this.heroCards = document.querySelectorAll('.hero-card');
+        this.bindHeroOverlayEvents();
+        if (this.selectedHero) {
+          this.selectHero(this.selectedHero.id);
+        }
+        this.overlay.style.display = 'flex';
+        this.overlay.classList.add('active');
       });
     }
   }
@@ -1073,7 +1114,7 @@ class Game {
         <div style="margin-top: 24px; border-top: 2px solid #f59e0b; padding-top: 12px;">
           <h2 style="color: #ffcc00; margin-bottom: 10px; letter-spacing: 2px;">CREDITS</h2>
           <img src="assets/credits.gif" alt="Credits" style="max-width: 320px; border: 3px solid #f59e0b; border-radius: 6px; margin: 10px auto; display: block;">
-          <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px; letter-spacing: 1px;">AUTHOR: SInapur</div>
+          <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px; letter-spacing: 1px;">AUTHOR: SINgapur</div>
           <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 6px;">CREATED BY: AI SLop</div>
           <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px;">NOTHING DONE BY HAND</div>
           <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 16px;">"I'M TOO LAZY"</div>
