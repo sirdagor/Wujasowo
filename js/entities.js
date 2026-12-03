@@ -717,14 +717,21 @@ class Enemy {
         audio.playRocket();
       }
     } else if (this.type === 'HELICOPTER_ROCKET' || this.type === 'HELICOPTER_MINIGUN') {
-      // Helicopter hovers overhead and tracks the player
-      this.x += (player.x + 120 * this.facing - this.x) * dt * 1.2;
+      // Helicopter hovers overhead and chases the player, or the tank when the player is aboard
+      let targetX = player.x;
+      let targetY = player.y;
+      if (player.inTank && player.tankRef) {
+        targetX = player.tankRef.x;
+        targetY = player.tankRef.y;
+      }
+      const distToTarget = Math.hypot(targetX - this.x, targetY - this.y);
+      this.x += (targetX + 120 * this.facing - this.x) * dt * 1.2;
       this.y = this.baseY + Math.sin(Date.now() * 0.003) * 20;
 
-      if (this.attackCooldown <= 0 && distToPlayer < 700) {
+      if (this.attackCooldown <= 0 && distToTarget < 700) {
         if (this.type === 'HELICOPTER_ROCKET') {
           this.attackCooldown = 2.2;
-          // Fire a rocket toward the player
+          // Fire a rocket toward the player/tank
           bullets.push(new Bullet(this.x, this.y + 12, this.facing * 260, 180, 2, 'ROCKET', true));
           audio.playRocket();
         } else {

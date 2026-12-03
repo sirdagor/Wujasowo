@@ -258,18 +258,14 @@ class Game {
     this.spawnEnemy(500, 440, 'INFANTRY');
     this.spawnEnemy(750, 440, 'INFANTRY');
     this.spawnEnemy(1100, 330, 'INFANTRY');
-    this.spawnEnemy(1450, 440, 'INFANTRY');
-    this.spawnEnemy(1800, 440, 'INFANTRY');
     this.spawnEnemy(2150, 440, 'INFANTRY');
     this.spawnEnemy(2400, 180, 'HELICOPTER');
     // Shield enemies guarding the beach path
     this.spawnEnemy(600, 360, 'SHIELD');
     this.spawnEnemy(1300, 360, 'SHIELD');
 
-    // Rocket helicopters patrolling above each SV-001 tank (spread across the level)
-    this.spawnEnemy(5600, 180, 'HELICOPTER_ROCKET');
-    this.spawnEnemy(11200, 180, 'HELICOPTER_ROCKET');
-    this.spawnEnemy(18500, 180, 'HELICOPTER_ROCKET');
+    // Rocket helicopter patrolling above the first SV-001 tank
+    this.spawnEnemy(5600, 180, 'HELICOPTER');
 
     // Sector 2 Enemies: Ruiny
     this.spawnEnemy(3300, 440, 'INFANTRY');
@@ -283,6 +279,7 @@ class Game {
     this.spawnEnemy(5500, 360, 'SHIELD');
 
     // Sector 3 Enemies: Depot
+    this.spawnEnemy(2400, 180, 'HELICOPTER');
     this.spawnEnemy(6800, 440, 'INFANTRY');
     this.spawnEnemy(7500, 440, 'TANK');
     this.spawnEnemy(7850, 330, 'INFANTRY');
@@ -295,6 +292,7 @@ class Game {
     this.spawnEnemy(8600, 360, 'SHIELD');
 
     // Sector 5 Enemies: Bunker Podziemny
+    this.spawnEnemy(2400, 180, 'HELICOPTER');
     this.spawnEnemy(14200, 440, 'INFANTRY');
     this.spawnEnemy(14900, 440, 'TANK');
     this.spawnEnemy(15250, 330, 'INFANTRY');
