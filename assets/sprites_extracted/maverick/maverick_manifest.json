@@ -1,0 +1,346 @@
+{
+  "name": "maverick",
+  "source": "C:\\Users\\sirda\\Downloads\\Maverick.png",
+  "size": [
+    1376,
+    768
+  ],
+  "background": [
+    194,
+    194,
+    194
+  ],
+  "rows": 4,
+  "sprites": [
+    {
+      "name": "maverick_idle_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_idle_00.png",
+      "x": 58,
+      "y": 33,
+      "w": 73,
+      "h": 153,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 0
+    },
+    {
+      "name": "maverick_idle_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_idle_01.png",
+      "x": 198,
+      "y": 33,
+      "w": 73,
+      "h": 153,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 1
+    },
+    {
+      "name": "maverick_idle_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_idle_02.png",
+      "x": 335,
+      "y": 33,
+      "w": 74,
+      "h": 153,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 2
+    },
+    {
+      "name": "maverick_idle_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_idle_03.png",
+      "x": 473,
+      "y": 33,
+      "w": 74,
+      "h": 153,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 3
+    },
+    {
+      "name": "maverick_idle_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_idle_04.png",
+      "x": 603,
+      "y": 33,
+      "w": 71,
+      "h": 153,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 4
+    },
+    {
+      "name": "maverick_run_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_00.png",
+      "x": 59,
+      "y": 215,
+      "w": 78,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 0
+    },
+    {
+      "name": "maverick_run_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_01.png",
+      "x": 191,
+      "y": 215,
+      "w": 89,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 1
+    },
+    {
+      "name": "maverick_run_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_02.png",
+      "x": 326,
+      "y": 215,
+      "w": 93,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 2
+    },
+    {
+      "name": "maverick_run_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_03.png",
+      "x": 458,
+      "y": 215,
+      "w": 85,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 3
+    },
+    {
+      "name": "maverick_run_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_04.png",
+      "x": 595,
+      "y": 215,
+      "w": 83,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 4
+    },
+    {
+      "name": "maverick_run_05",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_05.png",
+      "x": 776,
+      "y": 215,
+      "w": 77,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 5
+    },
+    {
+      "name": "maverick_run_06",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_06.png",
+      "x": 909,
+      "y": 215,
+      "w": 93,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 6
+    },
+    {
+      "name": "maverick_run_07",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_07.png",
+      "x": 1066,
+      "y": 215,
+      "w": 79,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 7
+    },
+    {
+      "name": "maverick_run_08",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_run_08.png",
+      "x": 1216,
+      "y": 215,
+      "w": 79,
+      "h": 156,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 8
+    },
+    {
+      "name": "maverick_jump_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_00.png",
+      "x": 43,
+      "y": 431,
+      "w": 89,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 0
+    },
+    {
+      "name": "maverick_jump_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_01.png",
+      "x": 180,
+      "y": 431,
+      "w": 82,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 1
+    },
+    {
+      "name": "maverick_jump_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_02.png",
+      "x": 304,
+      "y": 431,
+      "w": 88,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 2
+    },
+    {
+      "name": "maverick_jump_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_03.png",
+      "x": 438,
+      "y": 431,
+      "w": 83,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 3
+    },
+    {
+      "name": "maverick_jump_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_04.png",
+      "x": 692,
+      "y": 431,
+      "w": 76,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 4
+    },
+    {
+      "name": "maverick_jump_05",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_05.png",
+      "x": 811,
+      "y": 431,
+      "w": 75,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 5
+    },
+    {
+      "name": "maverick_jump_06",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_06.png",
+      "x": 930,
+      "y": 431,
+      "w": 73,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 6
+    },
+    {
+      "name": "maverick_jump_07",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_07.png",
+      "x": 1062,
+      "y": 431,
+      "w": 72,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 7
+    },
+    {
+      "name": "maverick_jump_08",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_jump_08.png",
+      "x": 1190,
+      "y": 431,
+      "w": 82,
+      "h": 157,
+      "anim_type": "jump",
+      "row": 2,
+      "frame": 8
+    },
+    {
+      "name": "maverick_shoot_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_shoot_00.png",
+      "x": 45,
+      "y": 605,
+      "w": 87,
+      "h": 123,
+      "anim_type": "shoot",
+      "row": 3,
+      "frame": 0
+    },
+    {
+      "name": "maverick_shoot_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_shoot_01.png",
+      "x": 173,
+      "y": 605,
+      "w": 82,
+      "h": 123,
+      "anim_type": "shoot",
+      "row": 3,
+      "frame": 1
+    },
+    {
+      "name": "maverick_shoot_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_shoot_02.png",
+      "x": 296,
+      "y": 605,
+      "w": 74,
+      "h": 123,
+      "anim_type": "shoot",
+      "row": 3,
+      "frame": 2
+    },
+    {
+      "name": "maverick_shoot_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_shoot_03.png",
+      "x": 937,
+      "y": 605,
+      "w": 21,
+      "h": 123,
+      "anim_type": "shoot",
+      "row": 3,
+      "frame": 3
+    },
+    {
+      "name": "maverick_shoot_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_shoot_04.png",
+      "x": 1011,
+      "y": 605,
+      "w": 61,
+      "h": 123,
+      "anim_type": "shoot",
+      "row": 3,
+      "frame": 4
+    },
+    {
+      "name": "maverick_shoot_05",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_shoot_05.png",
+      "x": 1129,
+      "y": 605,
+      "w": 53,
+      "h": 123,
+      "anim_type": "shoot",
+      "row": 3,
+      "frame": 5
+    },
+    {
+      "name": "maverick_shoot_06",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\maverick\\maverick_shoot_06.png",
+      "x": 1233,
+      "y": 605,
+      "w": 59,
+      "h": 123,
+      "anim_type": "shoot",
+      "row": 3,
+      "frame": 6
+    }
+  ]
+}

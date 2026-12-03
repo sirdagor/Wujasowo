@@ -69,6 +69,16 @@ class Game {
     this.activeHeroLabel = document.getElementById('active-hero-label');
     this.heroCards = document.querySelectorAll('.hero-card');
 
+    this.groundPatterns = new Map();
+    // Godmode for testing — enabled via ?godmode=true
+    this.godMode = false;
+    if (typeof window !== 'undefined') {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('godmode') === 'true') this.godMode = true;
+      } catch (e) {}
+    }
+
     this.bindEvents();
     this.setupLevel();
   }
@@ -96,7 +106,6 @@ class Game {
     // Voice announcement & Theme Music
     try {
       audio.ensureContext();
-      audio.startBgm();
       audio.speak(this.selectedHero.name);
     } catch (err) {
       console.warn("Audio error in selectHero:", err);
@@ -110,6 +119,7 @@ class Game {
 
   setupLevel() {
     this.player = new Player(100, 400, this.selectedHero);
+    this.player.godMode = this.godMode;
     // Three SV-001 Metal Slug tanks positioned across the level
     this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
     this.boss = new Boss(14700, 360);
@@ -350,6 +360,7 @@ class Game {
     try {
       if (snd) {
         snd.ensureContext();
+        snd.stopMenuBgm();
         snd.startBgm();
       }
     } catch (err) {
@@ -377,6 +388,14 @@ class Game {
 
   openHeroSelect() {
     this.state = 'TITLE';
+    // Menu music on title screen; silence any in-game BGM
+    try {
+      const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+      if (snd) {
+        snd.stopBgm();
+        snd.startMenuBgm();
+      }
+    } catch (err) {}
     if (this.overlay) {
       if (!document.getElementById('hero-selection-deck') && this.initialOverlayHTML) {
         this.overlay.innerHTML = this.initialOverlayHTML;
@@ -762,7 +781,7 @@ class Game {
     const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
 
     if (this.screenShake > 0) {
-      this.screenShake -= dt * 30;
+      this.screenShake -= dt * 18;
       if (this.screenShake < 0) this.screenShake = 0;
     }
 
@@ -1004,6 +1023,8 @@ class Game {
             if (b.isExplosive) {
               this.particles.push(new ExplosionFX(b.x, b.y, 42));
               this.screenShake = 6;
+            } else if (b.type === 'PLASMA_GREEN') {
+              this.particles.push(new ExplosionFX(b.x, b.y, 24, 'GREEN', 0.22));
             }
 
             if (!b.isPiercing || !b.isAlive) break;
@@ -1022,6 +1043,9 @@ class Game {
             } else {
               b.isAlive = false;
               const killed = this.boss.takeDamage(b.damage, this.particles, snd);
+              if (b.type === 'PLASMA_GREEN') {
+                this.particles.push(new ExplosionFX(b.x, b.y, 24, 'GREEN', 0.22));
+              }
               if (killed) {
                 this.player.score += 10000;
                 this.particles.push(new FloatingText(this.boss.x, this.boss.y - 60, '+10000 BOSS DEFEATED!', '#ffcc00'));
@@ -1162,6 +1186,8 @@ class Game {
   render() {
     const ctx = this.ctx;
     ctx.save();
+    // Ostre, pikselowe krawędzie — brak rozmycia na pierwszym planie
+    ctx.imageSmoothingEnabled = false;
 
     if (this.screenShake > 0) {
       const shakeX = (Math.random() - 0.5) * this.screenShake;
@@ -1169,7 +1195,13 @@ class Game {
       ctx.translate(shakeX, shakeY);
     }
 
-    // 1. Draw Parallax Backgrounds
+    // 0. Distant parallax layer - desaturated hills & palms (parallax 0.15)
+    this.drawDistantLayer(ctx);
+
+    // 1. Mid ground layer - vegetation & destroyed infrastructure (parallax 0.25)
+    this.drawMidGround(ctx);
+
+    // 2. Draw Parallax Backgrounds (sky, sun, mountains)
     this.drawBackground(ctx);
 
     // Apply Camera translation for world entities
@@ -1179,7 +1211,10 @@ class Game {
     // --- Dynamic lighting & shadows (sun at top-right) ---
     this.drawLightAndShadows(ctx);
 
-    // 2. Draw Platforms & Scenery
+    // 3. Draw Foreground Ground (textured ground with soft shadow)
+    this.drawForegroundGround(ctx);
+
+    // 4. Draw Platforms (elevated only, textured)
     this.drawPlatforms(ctx);
 
     // 2.5 Draw BattleGates (Arenas)
@@ -1260,30 +1295,31 @@ class Game {
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length); // 0-8 for 9 sectors
 
-    // Sector-specific sky colors
+    // --- Sky gradient: sector-specific atmosphere ---
+    // sectorSkyColors[sectorIndex] = [deepTop, mid, lighter, warmHorizonGlow]
+    // 9 sectors matching sectorBounds: Beach, Ruins, Depot, Bridge, Bunker, Military, Fortress, Pre-Boss, Boss
     const sectorSkyColors = [
-      // Sector 1: Plaża - Beach, bright tropical
-      ['#0f3523', '#1b6b41', '#4ade80', '#d97706'],
-      // Sector 2: Ruiny - Ruins, muted earth tones
-      ['#2d2014', '#4a2e1b', '#78350f', '#b45309'],
-      // Sector 3: Depot - Earth tones, brown sky
-      ['#3e2727', '#5d4037', '#8d6e63', '#bca89c'],
-      // Sector 4: Most - Bridge, earth tones
-      ['#5d4037', '#795548', '#8d6e63', '#bca89c'],
-      // Sector 5: Bunker - Underground, earth brown/gray
-      ['#4e342a', '#6d4c43', '#8d6e63', '#bca89c'],
-      // Sector 6: Kompleks - Military, earth camo
-      ['#6d4c43', '#5d4037', '#8d6e63', '#a08979'],
-      // Sector 7: Forteca - Fortress, stone/earth
-      ['#5d4037', '#795548', '#8d6e63', '#bca89c'],
-      // Sector 8: Przed Konfrontacją - Pre-boss, ominous red
-      ['#1e181b', '#27272a', '#3f3f46', '#71717a'],
-      // Sector 9: Boss Arena - Red alert
-      ['#7f1d1d', '#991b1b', '#b91c1c', '#f15656'],
+      // Sector 0: Beach — clear blue sky
+      ['#02043b', '#2c3e50', '#5c6bc0', '#f97316'],
+      // Sector 1: Ruins — dusty overcast
+      ['#1f2937', '#4b5563', '#9ca3af', '#c26553'],
+      // Sector 2: Depot — jungle twilight
+      ['#14121b', '#3f2a21', '#6b5b76', '#b45309'],
+      // Sector 3: Bridge — industrial haze
+      ['#0f172a', '#334155', '#64748b', '#943d0e'],
+      // Sector 4: Bunker — stormy gray
+      ['#1e1a18', '#374151', '#5b6784', '#78350f'],
+      // Sector 5: Military — desert sunset
+      ['#2c1e1a', '#5d4037', '#8d6e63', '#c53010'],
+      // Sector 6: Fortress — twilight purple
+      ['#1a1a2e', '#372a43', '#6b4c93', '#be185d'],
+      // Sector 7: Pre-Boss — ominous dark
+      ['#0f172a', '#1e293b', '#334155', '#dc2626'],
+      // Sector 8: Boss — blood-red sky
+      ['#1a0a0a', '#3e2727', '#7b1a1a', '#dc2626'],
     ];
 
     const skyColors = sectorSkyColors[sectorIndex];
-    // --- Sky gradient: sector-specific atmosphere ---
     const skyGrad = ctx.createLinearGradient(0, 0, 0, this.height);
     skyGrad.addColorStop(0, skyColors[0]);   // deep top
     skyGrad.addColorStop(0.45, skyColors[1]); // mid
@@ -1292,8 +1328,8 @@ class Game {
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // --- Sun with glow and rays (parallax 0.05) ---
-    const sunX = this.width * 0.75 - this.cameraX * 0.05;
+    // --- Sun with glow and rays (no parallax) ---
+    const sunX = this.width * 0.75;
     const sunY = 140;
     const sunRadius = 70;
     // Outer glow
@@ -1323,316 +1359,440 @@ class Game {
       ctx.lineTo(sunX + Math.cos(a) * len2, sunY + Math.sin(a) * len2);
       ctx.stroke();
     }
+  }
 
-    // --- Far mountains layer (parallax 0.1) ---
-    const farMountainColor = sectorIndex < 4 ? '#14532a' : '#2d2014';
-    const farMountainColor2 = sectorIndex < 4 ? '#0f3523' : '#1e181b';
-    ctx.fillStyle = farMountainColor;
-    const farOffset = (this.cameraX * 0.1) % 400;
-    for (let x = -400; x < this.width + 400; x += 300) {
-      const rx = x - farOffset;
+  // =========================================================================
+  // 0. DISTANT PARALLAX LAYER — desaturated distant hills & palms (parallax 0.15)
+  // Drawn in screen space BEFORE camera translation. Faded, low-contrast.
+  // =========================================================================
+  drawDistantLayer(ctx) {
+    // Distant hills — stony, distant, low contrast (stonowane tło)
+    const hillStone = this.getGroundPattern('#4d5d36', '#374633');
+    ctx.fillStyle = hillStone;
+    const hillOffset = (this.cameraX * 0.15) % 400;
+    for (let x = -400; x < this.width + 400; x += 240) {
+      const hx = x - hillOffset;
       ctx.beginPath();
-      ctx.moveTo(rx, 340);
-      ctx.lineTo(rx + 70, 210);
-      ctx.lineTo(rx + 140, 340);
+      ctx.moveTo(hx, 340);
+      ctx.lineTo(hx + 60, 260);
+      ctx.lineTo(hx + 120, 340);
       ctx.fill();
-      // slightly darker second ridge behind
-      ctx.fillStyle = farMountainColor2;
       ctx.beginPath();
-      ctx.moveTo(rx + 30, 340);
-      ctx.lineTo(rx + 100, 240);
-      ctx.lineTo(rx + 170, 340);
+      ctx.moveTo(hx + 30, 340);
+      ctx.lineTo(hx + 90, 290);
+      ctx.lineTo(hx + 150, 340);
       ctx.fill();
-      ctx.fillStyle = farMountainColor;
     }
 
-    // --- Sector-specific terrain layer ---
-    // Sector 0: Beach - sand dunes, no trees
-    // Sector 1: Ruins - broken structures, rubble
-    // Sector 2+: Forest/industrial - trees with sector colors
-    if (sectorIndex === 0) {
-      // Beach: sand dunes (parallax 0.06)
-      const sandOffset = (this.cameraX * 0.06) % 200;
-      for (let x = -300; x < this.width + 300; x += 100) {
-        const sx = x - sandOffset;
-        // Sand dune shape
-        ctx.fillStyle = '#f4c286';
+    // Distant rocks — stony background detail
+    ctx.fillStyle = '#3d2e1c';
+    const rockOffset = (this.cameraX * 0.15) % 220;
+    for (let rx = -400; rx < this.width + 400; rx += 260) {
+      const rrx = rx - rockOffset;
+      ctx.beginPath();
+      ctx.arc(rrx, 346, 5, 0, Math.PI * 2);
+      ctx.arc(rrx + 4, 348, 6, 0, Math.PI * 2);
+      ctx.arc(rrx + 2, 352, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2d2014';
+      ctx.beginPath();
+      ctx.arc(rrx + 6, 350, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Distant tree silhouettes — dark, low contrast, behind the action
+    ctx.fillStyle = '#0f1d2b';
+    const dtOffset = (this.cameraX * 0.15) % 300;
+    for (let tx = -400; tx < this.width + 400; tx += 200) {
+      const sx = tx - dtOffset;
+      const h = 38 + Math.sin(sx * 0.06) * 10;
+      // trunk
+      ctx.fillStyle = '#0a141e';
+      ctx.fillRect(sx + 8, 340 - h + 8, 5, h - 8);
+      // pine canopy silhouette (two tiers)
+      ctx.fillStyle = '#0f1d2b';
+      ctx.beginPath();
+      ctx.moveTo(sx, 340);
+      ctx.lineTo(sx - 16, 340 - h);
+      ctx.lineTo(sx + 16, 340 - h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(sx, 340);
+      ctx.lineTo(sx - 10, 340 - h * 0.7);
+      ctx.lineTo(sx + 10, 340 - h * 0.7);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Distant palms — heavily desaturated, faded
+    ctx.fillStyle = '#1b4d3d';
+    const palmOffset = (this.cameraX * 0.15) % 200;
+    for (let px = -200; px < this.width + 200; px += 180) {
+      const tx = px - palmOffset;
+      const cx = tx + 16;
+      // Trunk — thin, dark
+      ctx.fillStyle = '#0f2a24';
+      ctx.fillRect(cx - 4, 300, 8, 42);
+      // Fronds — small, faded
+      ctx.fillStyle = '#1b4d3d';
+      ctx.beginPath();
+      ctx.moveTo(cx, 300);
+      ctx.quadraticCurveTo(cx - 14, 280, cx - 20, 300);
+      ctx.quadraticCurveTo(cx - 16, 290, cx - 8, 300);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx, 300);
+      ctx.quadraticCurveTo(cx + 14, 280, cx + 20, 300);
+      ctx.quadraticCurveTo(cx + 16, 290, cx + 8, 300);
+      ctx.fill();
+      // Dithered foliage specks
+      ctx.fillStyle = '#2e5d4d';
+      for (let d = 0; d < 3; d++) {
         ctx.beginPath();
-        ctx.moveTo(sx, 340);
-        ctx.quadraticCurveTo(sx + 30, 290, sx + 60, 340);
-        ctx.quadraticCurveTo(sx + 90, 340, sx + 120, 300);
-        ctx.lineTo(sx + 120, 340);
-        ctx.fill();
-        // Darker sand in dune troughs
-        ctx.fillStyle = '#e8b873';
-        ctx.beginPath();
-        ctx.moveTo(sx + 60, 340);
-        ctx.quadraticCurveTo(sx + 75, 320, sx + 90, 340);
-        ctx.lineTo(sx + 120, 340);
-        ctx.fill();
-        // Small beach grass tufts
-        ctx.fillStyle = '#84cc42';
-        ctx.beginPath();
-        ctx.arc(sx + 20, 338, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(sx + 50, 336, 4, 0, Math.PI * 2);
+        ctx.arc(cx - 6 + d * 6, 292, 2, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
 
-      // Palm trees on the beach (parallax 0.05) - matches the PLAŻA WUJASOWO sector theme
-      const palmOffset = (this.cameraX * 0.05) % 160;
-      for (let px = -200; px < this.width + 200; px += 150) {
-        const tx = px - palmOffset;
-        const cx = tx + 22; // trunk center x
-        const trunkW = 10;
-        const trunkH = 58;
-        // Textured trunk
-        ctx.fillStyle = '#6b4e2e';
-        ctx.fillRect(cx - trunkW / 2, 282, trunkW, trunkH);
-        ctx.fillStyle = '#4a321a';
-        for (let t = 0; t < 3; t++) {
-          ctx.fillRect(cx - 1 + t * 2, 282, 2, trunkH);
-        }
-        // Palm fronds radiating from the top of the trunk
-        ctx.fillStyle = '#1b6b41';
-        const fy = 282;
-        // Left frond
+    // Distant birds — tiny, faded
+    ctx.fillStyle = 'rgba(44, 62, 80, 0.4)';
+    const birdOffset = (this.cameraX * 0.15) % 250;
+    for (let bx = -300; bx < this.width + 300; bx += 190) {
+      const bxx = bx - birdOffset;
+      const by = 120 + Math.sin(bxx * 0.03) * 18;
+      ctx.beginPath();
+      ctx.moveTo(bxx - 5, by);
+      ctx.lineTo(bxx, by - 4);
+      ctx.lineTo(bxx + 5, by);
+      ctx.moveTo(bxx - 5, by + 3);
+      ctx.lineTo(bxx, by);
+      ctx.lineTo(bxx + 5, by + 3);
+      ctx.fill();
+    }
+  }
+
+  // =========================================================================
+  // 1. MID GROUND LAYER — vegetation & destroyed infrastructure (parallax 0.25)
+  // Drawn in screen space BEFORE camera translation. More detail than distant.
+  // =========================================================================
+  drawMidGround(ctx) {
+    // Sector-specific mid-ground details
+    const sectorX = this.cameraX + this.width / 2;
+    let sectorIndex = 0;
+    const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400];
+    for (let i = 0; i < sectorBounds.length; i++) {
+      if (sectorX < sectorBounds[i]) {
+        sectorIndex = i;
+        break;
+      }
+    }
+    sectorIndex = Math.min(sectorIndex, sectorBounds.length);
+
+    // Destroyed infrastructure / debris (all sectors)
+    ctx.fillStyle = '#3d2e1c';
+    const debrisOffset = (this.cameraX * 0.25) % 150;
+    for (let dx = -300; dx < this.width + 300; dx += 130) {
+      const rx = dx - debrisOffset;
+      // Broken concrete block
+      ctx.fillStyle = '#4a342a';
+      ctx.fillRect(rx, 335, 18, 10);
+      ctx.fillStyle = '#2d2014';
+      ctx.fillRect(rx + 2, 330, 6, 15);
+      // Rebar detail
+      ctx.fillStyle = '#1e1a18';
+      ctx.fillRect(rx + 8, 332, 2, 8);
+      // Small debris pile
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.arc(rx + 12, 343, 5, 0, Math.PI * 2);
+      ctx.fill();
+      // Dithered debris specks
+      ctx.fillStyle = '#5d4037';
+      for (let s = 0; s < 2; s++) {
         ctx.beginPath();
-        ctx.moveTo(cx, fy);
-        ctx.quadraticCurveTo(cx - 26, fy - 20, cx - 38, fy - 6);
-        ctx.quadraticCurveTo(cx - 28, fy - 2, cx - 10, fy + 4);
-        ctx.quadraticCurveTo(cx, fy, cx - 6, fy + 8);
+        ctx.arc(rx + 4 + s * 6, 340, 1.5, 0, Math.PI * 2);
         ctx.fill();
-        // Right frond
+      }
+    }
+
+    // Mid-ground tree silhouettes — denser, more detail than distant layer
+    ctx.fillStyle = '#0f2a24';
+    const mtOffset = (this.cameraX * 0.25) % 260;
+    for (let tx = -400; tx < this.width + 400; tx += 150) {
+      const sx = tx - mtOffset;
+      const h = 52 + Math.sin(sx * 0.08) * 12;
+      // trunk
+      ctx.fillStyle = '#2d2014';
+      ctx.fillRect(sx + 8, 340 - h + 12, 8, h - 12);
+      // canopy layers (oak/pine mix)
+      ctx.fillStyle = '#14532a';
+      ctx.beginPath();
+      ctx.moveTo(sx, 340);
+      ctx.lineTo(sx - 24, 340 - h * 0.55);
+      ctx.lineTo(sx + 24, 340 - h * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(sx, 340);
+      ctx.lineTo(sx - 16, 340 - h * 0.85);
+      ctx.lineTo(sx + 16, 340 - h * 0.85);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Sector-specific mid-ground vegetation
+    if (sectorIndex === 0) {
+      // Beach: faded palm clusters
+      ctx.fillStyle = '#1b4d3d';
+      const mgPalmOffset = (this.cameraX * 0.25) % 160;
+      for (let px = -200; px < this.width + 200; px += 140) {
+        const tx = px - mgPalmOffset;
+        const cx = tx + 14;
+        ctx.fillStyle = '#0f2a24';
+        ctx.fillRect(cx - 3, 310, 6, 30);
+        ctx.fillStyle = '#1b4d3d';
         ctx.beginPath();
-        ctx.moveTo(cx, fy);
-        ctx.quadraticCurveTo(cx + 26, fy - 20, cx + 38, fy - 6);
-        ctx.quadraticCurveTo(cx + 28, fy - 2, cx + 10, fy + 4);
-        ctx.quadraticCurveTo(cx, fy, cx + 6, fy + 8);
+        ctx.moveTo(cx, 310);
+        ctx.quadraticCurveTo(cx - 12, 290, cx - 16, 305);
+        ctx.quadraticCurveTo(cx - 14, 298, cx - 6, 310);
         ctx.fill();
-        // Top center frond
         ctx.beginPath();
-        ctx.moveTo(cx, fy);
-        ctx.quadraticCurveTo(cx, fy - 36, cx - 12, fy - 24);
-        ctx.quadraticCurveTo(cx - 4, fy - 8, cx, fy);
+        ctx.moveTo(cx, 310);
+        ctx.quadraticCurveTo(cx + 12, 290, cx + 16, 305);
+        ctx.quadraticCurveTo(cx + 14, 298, cx + 6, 310);
         ctx.fill();
       }
     } else if (sectorIndex === 1) {
-      // Ruins: broken stone structures (parallax 0.07)
-      const ruinOffset = (this.cameraX * 0.07) % 160;
-      for (let x = -300; x < this.width + 300; x += 120) {
-        const rx = x - ruinOffset;
-        // Broken wall fragments
-        ctx.fillStyle = '#4a2e1b';
-        ctx.fillRect(rx, 330, 20, 15);
-        ctx.fillRect(rx + 8, 300, 12, 30);
+      // Ruins: broken pillars and rubble
+      ctx.fillStyle = '#4e342a';
+      const ruinOffset = (this.cameraX * 0.25) % 130;
+      for (let rx = -300; rx < this.width + 300; rx += 110) {
+        const rr = rx - ruinOffset;
+        // Broken pillar
+        ctx.fillRect(rr, 320, 10, 25);
         ctx.fillStyle = '#2d2014';
-        ctx.fillRect(rx + 2, 315, 6, 20);
-        // Rubble piles
+        ctx.fillRect(rr + 2, 315, 4, 30);
+        // Rubble
         ctx.fillStyle = '#78350f';
         ctx.beginPath();
-        ctx.arc(rx + 10, 342, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(rx + 16, 346, 6, 0, Math.PI * 2);
+        ctx.arc(rr + 14, 343, 7, 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
-      // Forest/industrial sectors: trees (parallax 0.08)
-      const treeOffset = (this.cameraX * 0.08) % 140;
-      const treeCount = Math.ceil((this.width + 600) / 120);
-      for (let i = 0; i <= treeCount; i++) {
-        // Base grid position + small random jitter so trees don't look uniform
-        const jitter = (Math.sin(i * 0.7 + Date.now() * 0.001) * 25);
-        const tx = i * 120 - treeOffset + jitter;
-        const cx = tx + 44; // tree center x
-        const trunkW = 14;
-        const trunkH = 95 + (i % 3 === 0 ? 10 : 0); // slight height variation
-
-        // Trunk with texture (brown + vertical detail lines)
-        ctx.fillStyle = '#5d3e22';
-        ctx.fillRect(cx - trunkW / 2, 250, trunkW, trunkH);
-        ctx.fillStyle = '#4a2e1b';
-        for (let t = 0; t < 3; t++) {
-          ctx.fillRect(cx - 2 + t * 3, 250, 2, trunkH);
-        }
-        // Trunk base naturally blends into ground (no separate dark flare)
-        ctx.fillStyle = '#14532a';
-        // Bottom tier (widest)
-        const w1 = 48;
+      // Jungle/industrial: bushes and foliage
+      ctx.fillStyle = '#14532a';
+      const bushOffset = (this.cameraX * 0.25) % 120;
+      for (let bx = -200; bx < this.width + 200; bx += 100) {
+        const tbx = bx - bushOffset;
+        // Bush mass — denser cluster
         ctx.beginPath();
-        ctx.moveTo(cx - w1, 260);
-        ctx.lineTo(cx, 165 + (i % 2 === 0 ? 0 : 5));
-        ctx.lineTo(cx + w1, 260);
-        ctx.lineTo(cx + w1 - 8, 260);
-        ctx.lineTo(cx + w1 / 2 - 6, 280);
-        ctx.lineTo(cx - w1 / 2 + 6, 280);
-        ctx.lineTo(cx - w1 + 8, 260);
+        ctx.arc(tbx - 8, 348, 14, 0, Math.PI * 2);
+        ctx.arc(tbx, 344, 16, 0, Math.PI * 2);
+        ctx.arc(tbx + 8, 348, 14, 0, Math.PI * 2);
         ctx.fill();
-        // Middle tier
-        const w2 = 34;
-        ctx.beginPath();
-        ctx.moveTo(cx - w2, 225);
-        ctx.lineTo(cx, 145 + (i % 2 === 0 ? 0 : 5));
-        ctx.lineTo(cx + w2, 225);
-        ctx.lineTo(cx + w2 - 6, 225);
-        ctx.lineTo(cx + w2 / 2 - 4, 238);
-        ctx.lineTo(cx - w2 / 2 + 4, 238);
-        ctx.lineTo(cx - w2 + 6, 225);
-        ctx.fill();
-        // Top tier
-        const w3 = 22;
-        ctx.beginPath();
-        ctx.moveTo(cx - w3, 200);
-        ctx.lineTo(cx, 125 + (i % 2 === 0 ? 0 : 5));
-        ctx.lineTo(cx + w3, 200);
-        ctx.lineTo(cx + w3 - 4, 200);
-        ctx.lineTo(cx + w3 / 2 - 2, 210);
-        ctx.lineTo(cx - w3 / 2 + 2, 210);
-        ctx.lineTo(cx - w3 + 4, 200);
-        ctx.fill();
-
-        // Canopy highlight (lighter green on left side)
+        // Highlight
         ctx.fillStyle = '#22803d';
         ctx.beginPath();
-        ctx.moveTo(cx - w1, 260);
-        ctx.lineTo(cx - 18, 210);
-        ctx.lineTo(cx - 35, 250);
-        ctx.lineTo(cx - w1 - 4, 255);
+        ctx.arc(tbx - 4, 346, 8, 0, Math.PI * 2);
         ctx.fill();
-
-        // Vines hanging from branches (curved, natural)
-        ctx.strokeStyle = 'rgba(34, 97, 65, 0.4)';
-        ctx.lineWidth = 1;
-        const vineY = 215;
-        // Left vine
-        ctx.beginPath();
-        ctx.moveTo(cx - 14, vineY);
-        ctx.quadraticCurveTo(cx - 32, vineY + 35, cx - 44, vineY + 75);
-        ctx.stroke();
-        // Right vine
-        ctx.beginPath();
-        ctx.moveTo(cx + 14, vineY);
-        ctx.quadraticCurveTo(cx + 32, vineY + 30, cx + 44, vineY + 70);
-        ctx.stroke();
-
-        // Small branch details
-        ctx.strokeStyle = 'rgba(20, 83, 42, 0.5)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(cx - 10, 238);
-        ctx.lineTo(cx - 24, 250);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(cx + 10, 235);
-        ctx.lineTo(cx + 24, 248);
-        ctx.stroke();
-      }
-    }
-    // --- Mid mountains layer (parallax 0.3) ---
-    const midMountainColor = sectorIndex < 2 ? '#2d2014' : '#5d4037';
-    ctx.fillStyle = midMountainColor;
-    const midOffset = (this.cameraX * 0.3) % 500;
-    for (let x = -500; x < this.width + 500; x += 220) {
-      const mx = x - midOffset;
-      ctx.beginPath();
-      ctx.moveTo(mx, 340);
-      ctx.lineTo(mx + 55, 220);
-      ctx.lineTo(mx + 110, 340);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(mx + 25, 340);
-      ctx.lineTo(mx + 85, 260);
-      ctx.lineTo(mx + 145, 340);
-      ctx.fill();
-    }
-
-    // --- Sector-specific bushes / shrubs near ground (parallax 0.4) ---
-    const bushOffset = (this.cameraX * 0.4) % 130;
-    for (let x = -200; x < this.width + 200; x += 150) {
-      const bx = x - bushOffset;
-      if (sectorIndex === 0) {
-        // Beach: sparse beach grass tufts
-        ctx.fillStyle = '#84cc42';
-        ctx.beginPath();
-        ctx.arc(bx + 5, 348, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.arc(bx - 6, 344, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(bx + 12, 344, 6, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (sectorIndex === 1) {
-        // Ruins: rubble and debris piles
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath();
-        ctx.arc(bx + 5, 348, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#5d4037';
-        ctx.beginPath();
-        ctx.arc(bx - 4, 342, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(bx + 14, 342, 8, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Jungle/industrial bushes
-        ctx.fillStyle = '#1b6b41';
-        ctx.beginPath();
-        ctx.arc(bx + 5, 348, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#22803d';
-        ctx.beginPath();
-        ctx.arc(bx - 8, 342, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(bx + 18, 342, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.arc(bx, 338, 10, 0, Math.PI * 2);
-        ctx.fill();
-        // Small grass tufts at bush base
+        // Grass tufts — denser
         ctx.fillStyle = '#84cc42';
         for (let g = 0; g < 3; g++) {
           ctx.beginPath();
-          ctx.arc(bx - 6 + g * 6, 358, 5, 0, Math.PI * 2);
+          ctx.arc(tbx - 10 + g * 10, 356, 4, 0, Math.PI * 2);
           ctx.fill();
         }
+        // Reeds / small stalks
+        ctx.fillStyle = '#14532a';
+        ctx.fillRect(tbx - 2, 352, 3, 14);
+        ctx.fillRect(tbx + 4, 354, 2, 10);
+      }
+
+      // Terrain detail: small rocks and stumps (mid-ground only)
+      ctx.fillStyle = '#3d2e1c';
+      const rockOffset = (this.cameraX * 0.25) % 90;
+      for (let rk = -300; rk < this.width + 300; rk += 170) {
+        const xr = rk - rockOffset;
+        ctx.beginPath();
+        ctx.arc(xr, 346, 5, 0, Math.PI * 2);
+        ctx.arc(xr + 4, 348, 6, 0, Math.PI * 2);
+        ctx.arc(xr + 2, 352, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#2d2014';
+        ctx.beginPath();
+        ctx.arc(xr + 6, 350, 2.5, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
+  }
 
-    // --- Clouds layer (parallax 0.5) ---
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
-    const cloudOffset = (this.cameraX * 0.5) % 300;
-    for (let x = -400; x < this.width + 400; x += 260) {
-      const cx = x - cloudOffset;
-      const cy = 90 + Math.sin(x * 0.015 + Date.now() * 0.0008) * 24;
-      ctx.beginPath();
-      ctx.arc(cx - 34, cy, 26, 0, Math.PI * 2);
-      ctx.arc(cx - 12, cy - 10, 30, 0, Math.PI * 2);
-      ctx.arc(cx + 14, cy, 28, 0, Math.PI * 2);
-      ctx.arc(cx + 42, cy + 6, 22, 0, Math.PI * 2);
-      ctx.fill();
+  // =========================================================================
+  // HELPERS — textured ground blocks (pattern fill, jagged top edge, shadow
+  // underneath, scattered details). Hitbox (x,y,w,h) stays exact; visual
+  // details may extend slightly around it without affecting collision.
+  // =========================================================================
+  getGroundPattern(base, topEdge) {
+    const key = base + '|' + topEdge;
+    let pat = this.groundPatterns.get(key);
+    if (pat) return pat;
+    const tex = document.createElement('canvas');
+    tex.width = 32;
+    tex.height = 32;
+    const tctx = tex.getContext('2d');
+    tctx.fillStyle = base;
+    tctx.fillRect(0, 0, 32, 32);
+    tctx.fillStyle = topEdge;
+    for (let i = 0; i < 70; i++) {
+      const px = ((i * 17 + i * i) % 32);
+      const py = ((i * 31) % 32);
+      tctx.fillRect(px, py, 2, 2);
     }
+    tctx.fillStyle = 'rgba(255,255,255,0.15)';
+    for (let i = 0; i < 24; i++) {
+      const px = ((i * 29 + 13) % 32);
+      const py = ((i * 19 + 7) % 32);
+      tctx.fillRect(px, py, 1, 1);
+    }
+    pat = tctx.createPattern(tex, 'repeat');
+    this.groundPatterns.set(key, pat);
+    return pat;
+  }
 
-    // --- Distant birds / butterflies (parallax 0.7) ---
-    ctx.fillStyle = 'rgba(34, 97, 65, 0.35)';
-    const birdOffset = (this.cameraX * 0.7) % 250;
-    for (let x = -300; x < this.width + 300; x += 170) {
-      const bx = x - birdOffset;
-      const by = 115 + Math.sin(bx * 0.025 + Date.now() * 0.0015) * 22;
-      ctx.beginPath();
-      ctx.moveTo(bx - 7, by);
-      ctx.lineTo(bx, by - 5);
-      ctx.lineTo(bx + 7, by);
-      ctx.moveTo(bx - 7, by + 4);
-      ctx.lineTo(bx, by + 1);
-      ctx.lineTo(bx + 7, by + 4);
-      ctx.fill();
+  drawTexturedGroundBlock(ctx, x, y, w, h, colors, detOff = 0) {
+    ctx.save();
+    const [base, topEdge, detail] = colors;
+    const det = detOff;
+    // Shadow underneath (away from sun)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.fillRect(x, y + h, w, 10);
+    // Textured fill (sand / earth pattern)
+    ctx.fillStyle = this.getGroundPattern(base, topEdge);
+    ctx.fillRect(x, y, w, h);
+    // Subtle uneven top edge — natural contour without a prominent line
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let i = 0; i <= w; i += 11) {
+      const j = Math.sin(i * 0.14) * 1.5 + Math.cos(i * 0.08) * 1;
+      ctx.lineTo(x + i, y + j);
+    }
+    ctx.lineTo(x + w, y);
+    ctx.stroke();
+    // Scattered details: grass tufts, stones, cracks (deterministic by position)
+    for (let gx = x; gx < x + w; gx += 33) {
+      const seed = (gx * 13 + y * 7 + det) % 101;
+      if (seed < 22) {
+        // Grass tuft
+        ctx.fillStyle = detail;
+        ctx.beginPath();
+        ctx.arc(gx + 6, y + h - 4, 5, 0, Math.PI * 2);
+        ctx.arc(gx + 14, y + h - 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+        // Stone beside it
+        ctx.fillStyle = '#2d2014';
+        ctx.beginPath();
+        ctx.arc(gx + 20, y + h - 3, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (seed < 44) {
+        // Stone alone
+        ctx.fillStyle = '#3d2e1c';
+        ctx.beginPath();
+        ctx.arc(gx + 8, y + h - 5, 4, 0, Math.PI * 2);
+        ctx.arc(gx + 12, y + h - 3, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // Cracks (stable, camera-invariant)
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+    ctx.lineWidth = 1;
+    for (let gx = x + 4; gx < x + w - 4; gx += 61) {
+      const seed = (gx * 17 + y * 11) % 97;
+      if (seed < 18) {
+        const cx = gx + (seed % 12) - 6;
+        const cy = y + h - 6 + (seed % 8);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + 7, cy + 5);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 3. FOREGROUND GROUND — textured ground with soft shadow (parallax 0.4)
+  // Drawn in world space AFTER camera translation. Detailed, high contrast.
+  // =========================================================================
+  drawForegroundGround(ctx) {
+    // Determine current sector for terrain styling
+    const sectorX = this.cameraX + this.width / 2;
+    let sectorIndex = 0;
+    const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400];
+    for (let i = 0; i < sectorBounds.length; i++) {
+      if (sectorX < sectorBounds[i]) {
+        sectorIndex = i;
+        break;
+      }
+    }
+    sectorIndex = Math.min(sectorIndex, sectorBounds.length);
+
+    const ground = [
+      // Beach: sand
+      ['#f4c286', '#e8b873', '#d4a052'],
+      // Ruins: stone
+      ['#5d4037', '#4e342a', '#3d2e1c'],
+      // Depot: forest
+      ['#1b6b41', '#14532a', '#0e4b3a'],
+      // Bridge: steel
+      ['#374151', '#2c3e50', '#1a252f'],
+      // Bunker: dark
+      ['#2d3436', '#1b2734', '#0f1a21'],
+      // Military: camo
+      ['#4d5d36', '#374633', '#2a3224'],
+      // Fortress: stone
+      ['#6e6e73', '#5d6065', '#4a4a50'],
+      // Pre-boss: dark
+      ['#2d3436', '#1b2734', '#0f1a21'],
+      // Boss: red/dark
+      ['#3e2727', '#2e1111', '#1a0a0a'],
+    ][sectorIndex];
+
+    // Continuous ground — textured block (hitbox x,y,w,h stays exact)
+    const groundX = 0;
+    const groundY = 450;
+    const groundW = this.levelWidth;
+    const groundH = 90;
+    this.drawTexturedGroundBlock(ctx, groundX, groundY, groundW, groundH, ground, this.cameraX * 0.4);
+
+    // Grass/sand tufts along the ground line (detail & readability)
+    if (sectorIndex === 0) {
+      ctx.fillStyle = ground[2];
+      for (let i = groundX + 40; i < groundX + groundW; i += 55) {
+        // Sand tuft
+        ctx.beginPath();
+        ctx.arc(i + 8, groundY - 6, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(i + 28, groundY - 4, 7, 0, Math.PI * 2);
+        ctx.fill();
+        // Dithered specks
+        ctx.fillStyle = 'rgba(244, 194, 134, 0.6)';
+        ctx.beginPath();
+        ctx.arc(i + 15, groundY - 8, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = '#84cc42';
+      for (let i = groundX + 40; i < groundX + groundW; i += 55) {
+        ctx.beginPath();
+        ctx.arc(i + 8, groundY - 6, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(i + 28, groundY - 4, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
@@ -1675,57 +1835,11 @@ class Game {
 
     for (const plat of this.platforms) {
       if (plat.y === 450) {
-        // Ground surface - sector-specific
-        ctx.fillStyle = ground[0];
-        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-        ctx.fillStyle = ground[1];
-        ctx.fillRect(plat.x, plat.y, plat.w, 14);
-        // Sector-specific grass/sand tufts
-        if (sectorIndex === 0) {
-          // Beach: sand tufts + sand texture dots
-          ctx.fillStyle = ground[2];
-          for (let i = plat.x + 40; i < plat.x + plat.w; i += 60) {
-            ctx.beginPath();
-            ctx.arc(i + 10, plat.y - 8, 6, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(i + 30, plat.y - 6, 8, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // Fine sand grain texture
-          ctx.fillStyle = 'rgba(244, 194, 134, 0.5)';
-          for (let gx = plat.x; gx < plat.x + plat.w; gx += 22) {
-            for (let gy = plat.y - 10; gy < plat.y - 2; gy += 16) {
-              if ((gx + gy) % 37 === 0) {
-                ctx.beginPath();
-                ctx.arc(gx + 3, gy + 3, 2, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-          }
-        } else {
-          // Grass tufts for other sectors
-          ctx.fillStyle = '#84cc42';
-          for (let i = plat.x + 40; i < plat.x + plat.w; i += 60) {
-            ctx.beginPath();
-            ctx.arc(i + 10, plat.y - 8, 6, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(i + 30, plat.y - 6, 8, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      } else {
-        // Elevated platforms - sector-specific
-        ctx.fillStyle = ground[0];
-        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-        ctx.fillStyle = ground[1];
-        ctx.fillRect(plat.x, plat.y, plat.w, 4);
-        // Mossy edge detail
-        ctx.fillStyle = sectorIndex === 0 ? '#84cc42' : '#4ade80';
-        ctx.fillRect(plat.x + 10, plat.y + plat.h, 8, 450 - (plat.y + plat.h));
-        ctx.fillRect(plat.x + plat.w - 18, plat.y + plat.h, 8, 450 - (plat.y + plat.h));
+        // Continuous ground is drawn by drawForegroundGround — skip to avoid double-draw
+        continue;
       }
+      // Elevated platforms - sector-specific, textured (hitbox x,y,w,h exact)
+      this.drawTexturedGroundBlock(ctx, plat.x, plat.y, plat.w, plat.h, ground);
     }
     // --- Level End Marker (Flag Pole + Waving Flag at x = levelWidth) ---
     const endX = this.levelWidth;
@@ -1783,7 +1897,7 @@ class Game {
     // Ambient occlusion / vignette from light
     const vignette = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 520);
     vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.18)');
+    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.06)');
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, this.width, this.height);
 

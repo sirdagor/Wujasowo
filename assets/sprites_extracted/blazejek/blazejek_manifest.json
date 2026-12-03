@@ -1,0 +1,390 @@
+{
+  "name": "blazejek",
+  "source": "C:\\Users\\sirda\\Downloads\\Blazejek.png",
+  "size": [
+    1376,
+    768
+  ],
+  "background": [
+    193,
+    193,
+    193
+  ],
+  "rows": 6,
+  "sprites": [
+    {
+      "name": "blazejek_idle_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_00.png",
+      "x": 29,
+      "y": 24,
+      "w": 69,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 0
+    },
+    {
+      "name": "blazejek_idle_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_01.png",
+      "x": 118,
+      "y": 24,
+      "w": 66,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 1
+    },
+    {
+      "name": "blazejek_idle_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_02.png",
+      "x": 203,
+      "y": 24,
+      "w": 69,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 2
+    },
+    {
+      "name": "blazejek_idle_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_03.png",
+      "x": 292,
+      "y": 24,
+      "w": 67,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 3
+    },
+    {
+      "name": "blazejek_idle_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_04.png",
+      "x": 382,
+      "y": 24,
+      "w": 68,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 4
+    },
+    {
+      "name": "blazejek_idle_05",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_05.png",
+      "x": 475,
+      "y": 24,
+      "w": 73,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 5
+    },
+    {
+      "name": "blazejek_idle_06",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_06.png",
+      "x": 731,
+      "y": 24,
+      "w": 79,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 6
+    },
+    {
+      "name": "blazejek_idle_07",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_07.png",
+      "x": 851,
+      "y": 24,
+      "w": 72,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 7
+    },
+    {
+      "name": "blazejek_idle_08",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_08.png",
+      "x": 960,
+      "y": 24,
+      "w": 69,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 8
+    },
+    {
+      "name": "blazejek_idle_09",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_09.png",
+      "x": 1069,
+      "y": 24,
+      "w": 69,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 9
+    },
+    {
+      "name": "blazejek_idle_10",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_10.png",
+      "x": 1182,
+      "y": 24,
+      "w": 61,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 10
+    },
+    {
+      "name": "blazejek_idle_11",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_idle_11.png",
+      "x": 1272,
+      "y": 24,
+      "w": 61,
+      "h": 164,
+      "anim_type": "idle",
+      "row": 0,
+      "frame": 11
+    },
+    {
+      "name": "blazejek_run_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_00.png",
+      "x": 30,
+      "y": 215,
+      "w": 68,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 0
+    },
+    {
+      "name": "blazejek_run_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_01.png",
+      "x": 154,
+      "y": 215,
+      "w": 75,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 1
+    },
+    {
+      "name": "blazejek_run_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_02.png",
+      "x": 269,
+      "y": 215,
+      "w": 72,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 2
+    },
+    {
+      "name": "blazejek_run_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_03.png",
+      "x": 381,
+      "y": 215,
+      "w": 69,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 3
+    },
+    {
+      "name": "blazejek_run_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_04.png",
+      "x": 496,
+      "y": 215,
+      "w": 68,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 4
+    },
+    {
+      "name": "blazejek_run_05",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_05.png",
+      "x": 600,
+      "y": 215,
+      "w": 59,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 5
+    },
+    {
+      "name": "blazejek_run_06",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_06.png",
+      "x": 725,
+      "y": 215,
+      "w": 73,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 6
+    },
+    {
+      "name": "blazejek_run_07",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_07.png",
+      "x": 837,
+      "y": 215,
+      "w": 76,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 7
+    },
+    {
+      "name": "blazejek_run_08",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_08.png",
+      "x": 950,
+      "y": 215,
+      "w": 70,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 8
+    },
+    {
+      "name": "blazejek_run_09",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_09.png",
+      "x": 1062,
+      "y": 215,
+      "w": 65,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 9
+    },
+    {
+      "name": "blazejek_run_10",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_run_10.png",
+      "x": 1178,
+      "y": 215,
+      "w": 55,
+      "h": 159,
+      "anim_type": "run",
+      "row": 1,
+      "frame": 10
+    },
+    {
+      "name": "blazejek_crouch_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_crouch_00.png",
+      "x": 41,
+      "y": 417,
+      "w": 83,
+      "h": 144,
+      "anim_type": "crouch",
+      "row": 4,
+      "frame": 0
+    },
+    {
+      "name": "blazejek_crouch_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_crouch_01.png",
+      "x": 191,
+      "y": 417,
+      "w": 84,
+      "h": 144,
+      "anim_type": "crouch",
+      "row": 4,
+      "frame": 1
+    },
+    {
+      "name": "blazejek_crouch_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_crouch_02.png",
+      "x": 341,
+      "y": 417,
+      "w": 77,
+      "h": 144,
+      "anim_type": "crouch",
+      "row": 4,
+      "frame": 2
+    },
+    {
+      "name": "blazejek_crouch_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_crouch_03.png",
+      "x": 497,
+      "y": 417,
+      "w": 67,
+      "h": 144,
+      "anim_type": "crouch",
+      "row": 4,
+      "frame": 3
+    },
+    {
+      "name": "blazejek_crouch_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_crouch_04.png",
+      "x": 593,
+      "y": 417,
+      "w": 62,
+      "h": 144,
+      "anim_type": "crouch",
+      "row": 4,
+      "frame": 4
+    },
+    {
+      "name": "blazejek_crouch_05",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_crouch_05.png",
+      "x": 712,
+      "y": 417,
+      "w": 85,
+      "h": 144,
+      "anim_type": "crouch",
+      "row": 4,
+      "frame": 5
+    },
+    {
+      "name": "blazejek_shoot_00",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_shoot_00.png",
+      "x": 28,
+      "y": 609,
+      "w": 85,
+      "h": 154,
+      "anim_type": "shoot",
+      "row": 5,
+      "frame": 0
+    },
+    {
+      "name": "blazejek_shoot_01",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_shoot_01.png",
+      "x": 162,
+      "y": 609,
+      "w": 89,
+      "h": 154,
+      "anim_type": "shoot",
+      "row": 5,
+      "frame": 1
+    },
+    {
+      "name": "blazejek_shoot_02",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_shoot_02.png",
+      "x": 311,
+      "y": 609,
+      "w": 85,
+      "h": 154,
+      "anim_type": "shoot",
+      "row": 5,
+      "frame": 2
+    },
+    {
+      "name": "blazejek_shoot_03",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_shoot_03.png",
+      "x": 699,
+      "y": 609,
+      "w": 82,
+      "h": 154,
+      "anim_type": "shoot",
+      "row": 5,
+      "frame": 3
+    },
+    {
+      "name": "blazejek_shoot_04",
+      "file": "C:\\AI\\FPS\\assets\\sprites_extracted\\blazejek\\blazejek_shoot_04.png",
+      "x": 1053,
+      "y": 609,
+      "w": 87,
+      "h": 154,
+      "anim_type": "shoot",
+      "row": 5,
+      "frame": 4
+    }
+  ]
+}

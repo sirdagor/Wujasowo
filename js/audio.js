@@ -16,6 +16,7 @@ class SoundEngine {
     this.bgmStep = 0;
     this.speechAvailable = typeof window !== 'undefined' && 'speechSynthesis' in window;
     this.bgmAudio = null;
+    this.menuBgmAudio = null;
     // Narrator cooldown (ms) so the lector doesn't spam rapid-fire announcements
     this.lastSpeakTime = 0;
     this.speakCooldown = 1500;
@@ -24,6 +25,7 @@ class SoundEngine {
     // Keeps music and narrator from overpowering the game.
     this.masterVolume = 0.25;
     this.bgmVolume = 0.35;
+    this.menuVolume = 0.35;
     this.sfxVolume = 0.55;
 
     // Load persisted preferences if available
@@ -63,7 +65,7 @@ class SoundEngine {
       this.ctx = null;
     }
 
-    // Initialize the uploaded game theme MP3
+    // Load the uploaded game theme MP3
     try {
       this.bgmAudio = document.getElementById('bgm-theme');
       if (!this.bgmAudio && typeof Audio !== 'undefined') {
@@ -75,6 +77,20 @@ class SoundEngine {
       }
     } catch (e) {
       console.warn("BGM audio init error:", e);
+    }
+
+    // Load the menu / hero selection MP3
+    try {
+      this.menuBgmAudio = document.getElementById('bgm-menu');
+      if (!this.menuBgmAudio && typeof Audio !== 'undefined') {
+        this.menuBgmAudio = new Audio('assets/cybernetic-dawn.mp3');
+      }
+      if (this.menuBgmAudio) {
+        this.menuBgmAudio.loop = true;
+        this.menuBgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.menuVolume));
+      }
+    } catch (e) {
+      console.warn("Menu BGM audio init error:", e);
     }
 
     // Warm up speech synthesis voices
@@ -583,9 +599,38 @@ class SoundEngine {
     if (this.bgmAudio) {
       this.bgmAudio.pause();
     }
+    if (this.menuBgmAudio) {
+      this.menuBgmAudio.pause();
+    }
     if (this.bgmTimer) {
       clearTimeout(this.bgmTimer);
       this.bgmTimer = null;
+    }
+  }
+
+  // --- Menu / Hero Selection Background Music (Cybernetic Dawn) ---
+
+  startMenuBgm() {
+    if (this.isMutedBgm) return;
+    this.ensureContext();
+    if (!this.menuBgmAudio) {
+      this.menuBgmAudio = document.getElementById('bgm-menu') || (typeof Audio !== 'undefined' ? new Audio('assets/cybernetic-dawn.mp3') : null);
+    }
+    if (this.menuBgmAudio) {
+      this.menuBgmAudio.loop = true;
+      this.menuBgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.menuVolume));
+      const playPromise = this.menuBgmAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(err => {
+          console.warn("Menu MP3 playback was blocked by browser or failed:", err);
+        });
+      }
+    }
+  }
+
+  stopMenuBgm() {
+    if (this.menuBgmAudio) {
+      this.menuBgmAudio.pause();
     }
   }
 
@@ -711,6 +756,9 @@ class SoundEngine {
     if (this.bgmAudio) {
       this.bgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.bgmVolume));
     }
+    if (this.menuBgmAudio) {
+      this.menuBgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.menuVolume));
+    }
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem('wujasowo_master_vol', this.masterVolume);
     } catch (e) {}
@@ -726,6 +774,9 @@ class SoundEngine {
     }
     if (this.bgmAudio) {
       this.bgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.bgmVolume));
+    }
+    if (this.menuBgmAudio) {
+      this.menuBgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.menuVolume));
     }
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem('wujasowo_bgm_vol', this.bgmVolume);

@@ -74,10 +74,17 @@ class Player {
 
     // Who/what dealt the final damage (shown on Game Over)
     this.lastKiller = null;
+
+    // Godmode for testing
+    this.godMode = false;
   }
 
   update(dt, input, platforms, enemies, bullets, particles, audio) {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
+    if (this.godMode) {
+      this.ammo = Infinity;
+      this.grenades = Infinity;
+    }
     if (this.invulnerableTimer > 0) this.invulnerableTimer -= dt;
     if (this.fireCooldown > 0) this.fireCooldown -= dt;
     if (this.muzzleFlashTimer > 0) this.muzzleFlashTimer -= dt;
@@ -311,6 +318,7 @@ class Player {
         const greenBullet = new Bullet(bx, by, bvx, bvy, dmg, 'PLASMA_GREEN', false);
         greenBullet.isPiercing = true;
         greenBullet.pierceCount = 2;
+        greenBullet.isOvercharge = this.specialTimer > 0;
         bullets.push(greenBullet);
         audio.playPlasmaGreen();
 
@@ -352,6 +360,7 @@ class Player {
 
   takeDamage(amount, particles, audio) {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
+    if (this.godMode) return;
     if (this.invulnerableTimer > 0) return;
 
     if (this.inTank && this.tankRef) {
@@ -374,6 +383,9 @@ class Player {
       audio.playEnemyHit();
       return;
     }
+
+    // Impact screen shake on hit
+    if (typeof window !== 'undefined' && window.game) window.game.screenShake = 8;
 
     this.lives--;
     this.invulnerableTimer = 2.5;
@@ -1192,7 +1204,7 @@ class Grenade {
     }
 
     if (game) {
-      game.screenShake = 9;
+      game.screenShake = 8;
 
       if (this.isEnemy) {
         // Damage player if in blast radius
@@ -1241,12 +1253,13 @@ class Grenade {
 // FX & PARTICLES
 // ============================================================================
 class ExplosionFX {
-  constructor(x, y, radius = 30) {
+  constructor(x, y, radius = 30, variant = 'DEFAULT', maxDuration = 0.35) {
     this.x = x;
     this.y = y;
     this.radius = radius;
+    this.variant = variant;
     this.timer = 0;
-    this.maxDuration = 0.35;
+    this.maxDuration = maxDuration;
     this.isAlive = true;
   }
 
