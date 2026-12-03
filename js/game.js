@@ -259,7 +259,7 @@ class Game {
     this.spawnEnemy(750, 440, 'INFANTRY');
     this.spawnEnemy(1100, 330, 'INFANTRY');
     this.spawnEnemy(2150, 440, 'INFANTRY');
-    this.spawnEnemy(2400, 180, 'HELICOPTER');
+    this.spawnEnemy(2400, 180, 'HELICOPTER_MINIGUN');
     // Shield enemies guarding the beach path
     this.spawnEnemy(600, 360, 'SHIELD');
     this.spawnEnemy(1300, 360, 'SHIELD');
@@ -271,7 +271,7 @@ class Game {
     this.spawnEnemy(3300, 440, 'INFANTRY');
     this.spawnEnemy(4000, 440, 'TANK');
     this.spawnEnemy(4300, 330, 'INFANTRY');
-    this.spawnEnemy(4700, 180, 'HELICOPTER');
+    this.spawnEnemy(4700, 180, 'HELICOPTER_MINIGUN');
     this.spawnEnemy(5100, 440, 'INFANTRY');
     this.spawnEnemy(6200, 440, 'TANK');
     // Shield enemies in ruins
@@ -279,26 +279,24 @@ class Game {
     this.spawnEnemy(5500, 360, 'SHIELD');
 
     // Sector 3 Enemies: Depot
-    this.spawnEnemy(2400, 180, 'HELICOPTER');
     this.spawnEnemy(6800, 440, 'INFANTRY');
     this.spawnEnemy(7500, 440, 'TANK');
     this.spawnEnemy(7850, 330, 'INFANTRY');
     this.spawnEnemy(8200, 180, 'HELICOPTER');
     this.spawnEnemy(8950, 440, 'INFANTRY');
     this.spawnEnemy(9300, 440, 'TANK');
-    this.spawnEnemy(9650, 180, 'HELICOPTER');
+    this.spawnEnemy(9650, 180, 'HELICOPTER_MINIGUN');
     // Shield enemies at depot gates
     this.spawnEnemy(7200, 360, 'SHIELD');
     this.spawnEnemy(8600, 360, 'SHIELD');
 
     // Sector 5 Enemies: Bunker Podziemny
-    this.spawnEnemy(2400, 180, 'HELICOPTER');
     this.spawnEnemy(14200, 440, 'INFANTRY');
     this.spawnEnemy(14900, 440, 'TANK');
     this.spawnEnemy(15250, 330, 'INFANTRY');
     this.spawnEnemy(15600, 180, 'HELICOPTER');
     this.spawnEnemy(16300, 440, 'INFANTRY');
-    this.spawnEnemy(16650, 180, 'HELICOPTER');
+    this.spawnEnemy(16650, 180, 'HELICOPTER_MINIGUN');
     // Shield enemies in bunker
     this.spawnEnemy(14600, 360, 'SHIELD');
     this.spawnEnemy(15900, 360, 'SHIELD');
@@ -309,7 +307,7 @@ class Game {
     this.spawnEnemy(18650, 330, 'INFANTRY');
     this.spawnEnemy(19000, 180, 'HELICOPTER');
     this.spawnEnemy(19700, 440, 'INFANTRY');
-    this.spawnEnemy(20050, 180, 'HELICOPTER');
+    this.spawnEnemy(20050, 180, 'HELICOPTER_MINIGUN');
     // Shield enemies in military complex
     this.spawnEnemy(18000, 360, 'SHIELD');
     this.spawnEnemy(19400, 360, 'SHIELD');
@@ -318,7 +316,7 @@ class Game {
     this.spawnEnemy(21000, 440, 'INFANTRY');
     this.spawnEnemy(21700, 440, 'TANK');
     this.spawnEnemy(22050, 330, 'INFANTRY');
-    this.spawnEnemy(22400, 180, 'HELICOPTER');
+    this.spawnEnemy(22400, 180, 'HELICOPTER_MINIGUN');
     this.spawnEnemy(23100, 440, 'INFANTRY');
     this.spawnEnemy(23450, 440, 'TANK');
     // Shield enemies at fortress
@@ -331,7 +329,7 @@ class Game {
     this.spawnEnemy(25450, 330, 'INFANTRY');
     this.spawnEnemy(25800, 180, 'HELICOPTER');
     this.spawnEnemy(26500, 440, 'INFANTRY');
-    this.spawnEnemy(26850, 180, 'HELICOPTER');
+    this.spawnEnemy(26850, 180, 'HELICOPTER_MINIGUN');
     this.spawnEnemy(27200, 440, 'TANK');
     // Shield enemies before boss
     this.spawnEnemy(24800, 360, 'SHIELD');
@@ -584,6 +582,7 @@ class Game {
 
     const sfxBtn = document.getElementById('sfx-btn');
     if (sfxBtn) {
+      sfxBtn.textContent = '🔇 SFX OFF';
       sfxBtn.addEventListener('click', () => {
         const active = audio.toggleSfx();
         sfxBtn.textContent = active ? '💥 SFX ON' : '🔇 SFX OFF';
@@ -952,6 +951,8 @@ class Game {
         if (b instanceof Grenade) continue;
         const pHit = Math.abs(b.x - this.player.x) < 24 && Math.abs(b.y - this.player.y) < 32;
         if (pHit) {
+          // Record who/what killed the player for the Game Over summary
+          this.player.lastKiller = b.source ? `${b.source} (${b.type})` : b.type;
           b.isAlive = false;
           this.player.takeDamage(b.damage, this.particles, snd);
           this.screenShake = 8;
@@ -1060,11 +1061,24 @@ class Game {
     if (!this.overlay) return;
     this.overlay.style.display = 'flex';
     this.overlay.classList.add('active');
+    // Credits roll on death
     this.overlay.innerHTML = `
-      <div class="title-container">
+      <div class="title-container" style="text-align: center;">
         <h1 class="game-title" style="color: #ef4444;">KONIEC GRY</h1>
         <p class="game-subtitle">ZHACKOWANA ROZWAŁKA W WUJASOWIE // ${this.selectedHero.name} POLEGŁ</p>
+        <p class="game-subtitle" style="color: #fbbf24; margin-top: 6px;">ZABITĄ Cię: ${this.player.lastKiller || 'nieznany wróg'}</p>
         <div style="font-size: 14px; color: #fbbf24; margin: 16px 0;">WYNIK: ${this.player.score} PKT</div>
+
+        <!-- Credits roll -->
+        <div style="margin-top: 24px; border-top: 2px solid #f59e0b; padding-top: 12px;">
+          <h2 style="color: #ffcc00; margin-bottom: 10px; letter-spacing: 2px;">CREDITS</h2>
+          <img src="assets/credits.gif" alt="Credits" style="max-width: 320px; border: 3px solid #f59e0b; border-radius: 6px; margin: 10px auto; display: block;">
+          <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px; letter-spacing: 1px;">AUTHOR: SInapur</div>
+          <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 6px;">CREATED BY: AI SLop</div>
+          <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px;">NOTHING DONE BY HAND</div>
+          <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 16px;">"I'M TOO LAZY"</div>
+        </div>
+
         <div style="display: flex; gap: 16px; margin-top: 24px;">
           <button id="continue-btn" class="arcade-btn start-pulse" style="background: #ef4444; color: white;">KONTYNUUJ MISJĘ</button>
           <button id="retry-btn" class="arcade-btn start-pulse">SPRÓBUJ PONOWNIE</button>
@@ -1211,16 +1225,16 @@ class Game {
       ['#0f3523', '#1b6b41', '#4ade80', '#d97706'],
       // Sector 2: Ruiny - Ruins, muted earth tones
       ['#2d2014', '#4a2e1b', '#78350f', '#b45309'],
-      // Sector 3: Depot - Industrial, gray/blue
-      ['#1e293b', '#334155', '#64748b', '#94a3b8'],
-      // Sector 4: Most - Bridge, steel/blue
-      ['#1e40af', '#3b82f6', '#60a5fa', '#93a4fc'],
-      // Sector 5: Bunker - Underground, dark green/gray
-      ['#14532a', '#1b6b41', '#22803d', '#4ade80'],
-      // Sector 6: Kompleks - Military, camo/gray
-      ['#374633', '#4d5d36', '#6b7e4f', '#8ca86a'],
-      // Sector 7: Forteca - Fortress, stone/gray
-      ['#2d2014', '#4a2e1b', '#64748b', '#94a3b8'],
+      // Sector 3: Depot - Earth tones, brown sky
+      ['#3e2727', '#5d4037', '#8d6e63', '#bca89c'],
+      // Sector 4: Most - Bridge, earth tones
+      ['#5d4037', '#795548', '#8d6e63', '#bca89c'],
+      // Sector 5: Bunker - Underground, earth brown/gray
+      ['#4e342a', '#6d4c43', '#8d6e63', '#bca89c'],
+      // Sector 6: Kompleks - Military, earth camo
+      ['#6d4c43', '#5d4037', '#8d6e63', '#a08979'],
+      // Sector 7: Forteca - Fortress, stone/earth
+      ['#5d4037', '#795548', '#8d6e63', '#bca89c'],
       // Sector 8: Przed Konfrontacją - Pre-boss, ominous red
       ['#1e181b', '#27272a', '#3f3f46', '#71717a'],
       // Sector 9: Boss Arena - Red alert
@@ -1301,7 +1315,7 @@ class Game {
       for (let x = -300; x < this.width + 300; x += 100) {
         const sx = x - sandOffset;
         // Sand dune shape
-        ctx.fillStyle = '#d4a373';
+        ctx.fillStyle = '#f4c286';
         ctx.beginPath();
         ctx.moveTo(sx, 340);
         ctx.quadraticCurveTo(sx + 30, 290, sx + 60, 340);
@@ -1309,7 +1323,7 @@ class Game {
         ctx.lineTo(sx + 120, 340);
         ctx.fill();
         // Darker sand in dune troughs
-        ctx.fillStyle = '#b08961';
+        ctx.fillStyle = '#e8b873';
         ctx.beginPath();
         ctx.moveTo(sx + 60, 340);
         ctx.quadraticCurveTo(sx + 75, 320, sx + 90, 340);
@@ -1476,7 +1490,7 @@ class Game {
       }
     }
     // --- Mid mountains layer (parallax 0.3) ---
-    const midMountainColor = sectorIndex < 2 ? '#2d2014' : '#1b6b41';
+    const midMountainColor = sectorIndex < 2 ? '#2d2014' : '#5d4037';
     ctx.fillStyle = midMountainColor;
     const midOffset = (this.cameraX * 0.3) % 500;
     for (let x = -500; x < this.width + 500; x += 220) {
@@ -1596,12 +1610,12 @@ class Game {
 
     // Sector-specific ground colors
     const groundColors = [
-      // Beach: sand
-      ['#d4a373', '#b08961', '#f4c286'],
+      // Beach: sand (light tan/beige)
+      ['#f4c286', '#e8b873', '#f0e68c'],
       // Ruins: stone/rubble
       ['#5d4037', '#4e342a', '#795548'],
-      // Depot: concrete/gray
-      ['#455a64', '#37474f', '#607d8b'],
+      // Depot: green forest
+      ['#1b6b41', '#14532a', '#22803d'],
       // Bridge: steel/blue-gray
       ['#374151', '#2c3e50', '#546e7a'],
       // Bunker: dark green/gray
@@ -1627,7 +1641,7 @@ class Game {
         ctx.fillRect(plat.x, plat.y, plat.w, 14);
         // Sector-specific grass/sand tufts
         if (sectorIndex === 0) {
-          // Beach: sand tufts
+          // Beach: sand tufts + sand texture dots
           ctx.fillStyle = ground[2];
           for (let i = plat.x + 40; i < plat.x + plat.w; i += 60) {
             ctx.beginPath();
@@ -1636,6 +1650,17 @@ class Game {
             ctx.beginPath();
             ctx.arc(i + 30, plat.y - 6, 8, 0, Math.PI * 2);
             ctx.fill();
+          }
+          // Fine sand grain texture
+          ctx.fillStyle = 'rgba(244, 194, 134, 0.5)';
+          for (let gx = plat.x; gx < plat.x + plat.w; gx += 22) {
+            for (let gy = plat.y - 10; gy < plat.y - 2; gy += 16) {
+              if ((gx + gy) % 37 === 0) {
+                ctx.beginPath();
+                ctx.arc(gx + 3, gy + 3, 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
           }
         } else {
           // Grass tufts for other sectors

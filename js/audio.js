@@ -10,7 +10,7 @@ class SoundEngine {
     this.sfxGain = null;
     this.masterGain = null;
     this.isMutedBgm = false;
-    this.isMutedSfx = false;
+    this.isMutedSfx = true; // SFX muted by default
     this.bgmPlaying = false;
     this.bgmTimer = null;
     this.bgmStep = 0;

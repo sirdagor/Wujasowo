@@ -71,6 +71,9 @@ class Player {
     // Vehicle status
     this.inTank = false;
     this.tankRef = null;
+
+    // Who/what dealt the final damage (shown on Game Over)
+    this.lastKiller = null;
   }
 
   update(dt, input, platforms, enemies, bullets, particles, audio) {
@@ -659,14 +662,14 @@ class Enemy {
           this.attackCooldown = 2.0;
           setTimeout(() => {
             if (this.isAlive) {
-              bullets.push(new Grenade(this.x, this.y - 10, this.facing * 280, -320, true));
+              bullets.push(new Grenade(this.x, this.y - 10, this.facing * 280, -320, true, this.type));
               this.isThrowing = false;
             }
           }, 300);
         } else {
           // Fire rifle
           this.attackCooldown = 1.4;
-          bullets.push(new Bullet(this.x + this.facing * 16, this.y - 2, this.facing * 450, 0, 1, 'PISTOL', true));
+          bullets.push(new Bullet(this.x + this.facing * 16, this.y - 2, this.facing * 450, 0, 1, 'PISTOL', true, this.type));
           audio.playPistol();
         }
       }
@@ -683,7 +686,7 @@ class Enemy {
 
       if (this.attackCooldown <= 0 && distToPlayer < 400) {
         this.attackCooldown = 1.8;
-        bullets.push(new Bullet(this.x + this.facing * 18, this.y - 2, this.facing * 500, 0, 1, 'PISTOL', true));
+        bullets.push(new Bullet(this.x + this.facing * 18, this.y - 2, this.facing * 500, 0, 1, 'PISTOL', true, this.type));
         audio.playPistol();
       }
 
@@ -699,7 +702,7 @@ class Enemy {
 
       if (this.attackCooldown <= 0 && distToPlayer < 650) {
         this.attackCooldown = 2.5;
-        bullets.push(new Bullet(this.x + this.facing * 34, this.y - 12, this.facing * 400, 0, 2, 'TANK_SHELL', true));
+        bullets.push(new Bullet(this.x + this.facing * 34, this.y - 12, this.facing * 400, 0, 2, 'TANK_SHELL', true, this.type));
         audio.playSlugCannon();
       }
 
@@ -713,7 +716,7 @@ class Enemy {
       if (this.attackCooldown <= 0 && distToPlayer < 600) {
         this.attackCooldown = 2.2;
         // Fire homing/downward rocket
-        bullets.push(new Bullet(this.x, this.y + 12, this.facing * 260, 200, 2, 'ROCKET', true));
+        bullets.push(new Bullet(this.x, this.y + 12, this.facing * 260, 200, 2, 'ROCKET', true, this.type));
         audio.playRocket();
       }
     } else if (this.type === 'HELICOPTER_ROCKET' || this.type === 'HELICOPTER_MINIGUN') {
@@ -732,12 +735,19 @@ class Enemy {
         if (this.type === 'HELICOPTER_ROCKET') {
           this.attackCooldown = 2.2;
           // Fire a rocket toward the player/tank
-          bullets.push(new Bullet(this.x, this.y + 12, this.facing * 260, 180, 2, 'ROCKET', true));
+          bullets.push(new Bullet(this.x, this.y + 12, this.facing * 260, 180, 2, 'ROCKET', true, this.type));
           audio.playRocket();
         } else {
           this.attackCooldown = 0.5;
-          // Rapid minigun fire
-          bullets.push(new Bullet(this.x + this.facing * 12, this.y - 2, this.facing * 560, 0, 1, 'PISTOL', true));
+          // Rapid minigun fire - aim directly at the player/tank target
+          const bx = this.x + this.facing * 12;
+          const by = this.y - 2;
+          const dx = targetX - bx;
+          const dy = targetY - by;
+          const dist = Math.hypot(dx, dy) || 1;
+          const vx = (dx / dist) * 560;
+          const vy = (dy / dist) * 560;
+          bullets.push(new Bullet(bx, by, vx, vy, 1, 'PISTOL', true, this.type));
           audio.playMachineGun();
         }
       }
@@ -751,7 +761,7 @@ class Enemy {
         const dist = Math.hypot(dx, dy);
         const vx = (dx / dist) * 300;
         const vy = (dy / dist) * 160 - 260;
-        bullets.push(new Bullet(this.x, this.y - 20, vx, vy, 2, 'TANK_SHELL', true));
+        bullets.push(new Bullet(this.x, this.y - 20, vx, vy, 2, 'TANK_SHELL', true, this.type));
         audio.playSlugCannon();
       }
       this.applyPhysics(dt, platforms);
@@ -784,6 +794,12 @@ class Enemy {
 
   takeDamage(amount, particles, audio, bullet = null) {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
+
+    // Enemy tanks are only vulnerable to grenades and rocket launchers
+    if (this.type === 'TANK' && bullet && bullet.type !== 'ROCKET') {
+      return;
+    }
+
     // Shield Soldier has breakable shield
     if (this.type === 'SHIELD' && this.shieldHp > 0) {
       const hitFront = (bullet.vx > 0 && this.facing === -1) || (bullet.vx < 0 && this.facing === 1);
@@ -1084,7 +1100,7 @@ class Pickup {
 // BULLETS & GRENADES
 // ============================================================================
 class Bullet {
-  constructor(x, y, vx, vy, damage, type = 'PISTOL', isEnemy = false) {
+  constructor(x, y, vx, vy, damage, type = 'PISTOL', isEnemy = false, source = null) {
     this.x = x;
     this.y = y;
     this.vx = vx;
@@ -1092,6 +1108,8 @@ class Bullet {
     this.damage = damage;
     this.type = type;
     this.isEnemy = isEnemy;
+    // Enemy type that fired this bullet (shown on Game Over: "Zabił Cię: INFANTRY (PISTOL)")
+    this.source = source;
     this.isAlive = true;
     this.radius = type === 'SHOTGUN' ? 14 : type === 'TANK_SHELL' ? 8 : 4;
     this.isExplosive = type === 'ROCKET' || type === 'TANK_SHELL';
@@ -1112,12 +1130,14 @@ class Bullet {
 }
 
 class Grenade {
-  constructor(x, y, vx, vy, isEnemy = false) {
+  constructor(x, y, vx, vy, isEnemy = false, source = null) {
     this.x = x;
     this.y = y;
     this.vx = vx;
     this.vy = vy;
     this.isEnemy = isEnemy;
+    // Enemy type that threw this grenade (shown on Game Over)
+    this.source = source;
     this.isAlive = true;
     this.rot = 0;
     this.bounces = 0;
@@ -1178,6 +1198,8 @@ class Grenade {
         // Damage player if in blast radius
         const pDist = Math.hypot(game.player.x - this.x, game.player.y - this.y);
         if (pDist < 55) {
+          // Record who/what killed the player for the Game Over summary
+          game.player.lastKiller = this.source ? `${this.source} (GRANAT)` : 'GRANAT';
           game.player.takeDamage(1, particles, audio);
         }
       } else {

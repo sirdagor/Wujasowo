@@ -945,12 +945,17 @@ const Sprites = {
     ctx.roundRect(-42, 14, 84, 22, 10);
     ctx.fill();
 
-    // Wheels
+    // Wheels with spin animation (rotate faster when tank moves)
     ctx.fillStyle = '#64748b';
+    const wheelAngle = Date.now() * 0.015 + Math.abs(tank.vx) * 0.04;
     for (let i = -30; i <= 30; i += 15) {
+      ctx.save();
+      ctx.translate(i, 25);
+      ctx.rotate(wheelAngle * (tank.facing * -1));
       ctx.beginPath();
-      ctx.arc(i, 25, 7, 0, Math.PI * 2);
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
       ctx.fillStyle = '#334155';
       ctx.fillRect(i - 2, 23, 4, 4);
       ctx.fillStyle = '#64748b';
