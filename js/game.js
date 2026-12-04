@@ -163,15 +163,14 @@ class Game {
     // Ground & Elevated Platforms across 31,600px level
     this.platforms = [
       // Base continuous ground at y = 450
-      { x: 0, y: 450, w: this.levelWidth, h: 90 },
 
       // Sector 1: Plaża Wujasowo (x = 0..3000)
-      { x: 380, y: 380, w: 180, h: 20 },
-      { x: 750, y: 340, w: 200, h: 20 },
-      { x: 1200, y: 360, w: 240, h: 20 },
-      { x: 1700, y: 330, w: 220, h: 20 },
-      { x: 2250, y: 370, w: 200, h: 20 },
-      { x: 2650, y: 340, w: 240, h: 20 },
+      { x: 80, y: 420, w: 180, h: 20 },
+      { x: 750, y: 380, w: 200, h: 20 },
+      { x: 1200, y: 400, w: 240, h: 20 },
+      { x: 1700, y: 370, w: 220, h: 20 },
+      { x: 2250, y: 410, w: 200, h: 20 },
+      { x: 2650, y: 380, w: 240, h: 20 },
 
       // Sector 2: Ruiny Wujasowa (x = 3000..6500)
       { x: 3400, y: 360, w: 220, h: 20 },
@@ -1132,7 +1131,6 @@ class Game {
         <div style="font-size: 12px; color: #64748b; margin-bottom: 16px;">Hero: ${this.selectedHero.name} | Granaty: ${this.player.grenades} | Życia: ${this.player.lives}</div>
 
         <button id="restart-btn" class="arcade-btn start-pulse">ZAGRAJ PONOWNIE</button>
-        <button id="menu-btn" class="arcade-btn start-pulse" style="margin-left: 12px; background: #1e293b; border-color: #38bdf8; color: #38bdf8;">MENU GŁÓWNY</button>
       </div>
     `;
     const restartBtn = document.getElementById('restart-btn');
@@ -1177,14 +1175,11 @@ class Game {
         <div style="margin-top: 24px; border-top: 2px solid #f59e0b; padding-top: 12px;">
           <h2 style="color: #ffcc00; margin-bottom: 10px; letter-spacing: 2px;">CREDITS</h2>
           <img src="assets/credits.gif" alt="Credits" style="max-width: 320px; border: 3px solid #f59e0b; border-radius: 6px; margin: 10px auto; display: block;">
-          <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px; letter-spacing: 1px;">AUTHOR: SINgapur</div>
-          <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 6px;">CREATED BY: AI SLop</div>
-          <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px;">NOTHING DONE BY HAND</div>
-          <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 16px;">"I'M TOO LAZY"</div>
+          <div style="text-align: center; color: #cbd5e1; margin-bottom: 6px; letter-spacing: 1px;">AUTHOR: Sirdagor(Jebać łażeja!)</div>
+          <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 6px;">CREATED BY: Gemini/Lama/Olama i Osama</div>
+          <div style="text-align: center; color: #ffcc00; font-weight: bold; margin-bottom: 16px;">Craftowe AIje z Będzina</div>
         </div>
-
         <div style="display: flex; gap: 16px; margin-top: 24px;">
-          <button id="continue-btn" class="arcade-btn start-pulse" style="background: #ef4444; color: white;">KONTYNUUJ MISJĘ</button>
           <button id="retry-btn" class="arcade-btn start-pulse">SPRÓBUJ PONOWNIE</button>
         </div>
       </div>
@@ -1238,6 +1233,7 @@ class Game {
     this.drawBackground(ctx);
     const sceneX = this.cameraX + this.width / 2;
     const sceneBackdropActive = (sceneX < 3000 && SpriteSheet.get('background_beach')?.complete && SpriteSheet.get('background_beach')?.naturalWidth > 0)
+      || (sceneX >= 3000 && sceneX < 6500 && SpriteSheet.get('background_ruins')?.complete && SpriteSheet.get('background_ruins')?.naturalWidth > 0)
       || (sceneX >= 6500 && sceneX < 10200 && SpriteSheet.get('background_forest')?.complete && SpriteSheet.get('background_forest')?.naturalWidth > 0);
     if (!sceneBackdropActive) {
       this.drawDistantLayer(ctx);
@@ -1247,9 +1243,6 @@ class Game {
     // Apply Camera translation for world entities
     ctx.save();
     ctx.translate(-Math.floor(this.cameraX), 0);
-
-    // --- Dynamic lighting & shadows (sun at top-right) ---
-    this.drawLightAndShadows(ctx);
 
     // 3. Draw Foreground Ground (textured ground with soft shadow)
     this.drawForegroundGround(ctx);
@@ -1338,7 +1331,8 @@ class Game {
 
     const sceneBackdrop = sectorIndex === 0
       ? { image: SpriteSheet.get('background_beach'), start: 0, end: 3000 }
-      : (sectorIndex === 2 ? { image: SpriteSheet.get('background_forest'), start: 6500, end: 10200 } : null);
+      : (sectorIndex === 1 ? { image: SpriteSheet.get('background_ruins'), start: 3000, end: 6500 }
+      : (sectorIndex === 2 ? { image: SpriteSheet.get('background_forest'), start: 6500, end: 10200 } : null));
     if (sceneBackdrop?.image?.complete && sceneBackdrop.image.naturalWidth > 0) {
       const image = sceneBackdrop.image;
       const drawWidth = this.height * image.naturalWidth / image.naturalHeight;
@@ -1504,7 +1498,8 @@ class Game {
   drawDistantLayer(ctx) {
     const sectorX = this.cameraX + this.width / 2;
     const sceneBackdrop = sectorX < 3000 ? SpriteSheet.get('background_beach')
-      : (sectorX >= 6500 && sectorX < 10200 ? SpriteSheet.get('background_forest') : null);
+      : (sectorX >= 3000 && sectorX < 6500 ? SpriteSheet.get('background_ruins')
+      : (sectorX >= 6500 && sectorX < 10200 ? SpriteSheet.get('background_forest') : null));
     if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
     const isBeach = sectorX < 3000;
     const isJungle = sectorX >= 6500 && sectorX < 10200;
@@ -1654,7 +1649,8 @@ class Game {
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length);
     const sceneBackdrop = sectorIndex === 0 ? SpriteSheet.get('background_beach')
-      : (sectorIndex === 2 ? SpriteSheet.get('background_forest') : null);
+      : (sectorIndex === 1 ? SpriteSheet.get('background_ruins')
+      : (sectorIndex === 2 ? SpriteSheet.get('background_forest') : null));
     if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
 
     // Inland sectors use local rubble; the beach gets driftwood and obstacles.
@@ -1936,9 +1932,7 @@ class Game {
     ctx.save();
     const [base, topEdge, detail] = colors;
     const det = detOff;
-    // Shadow underneath (away from sun)
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-    ctx.fillRect(x, y + h, w, 10);
+    // Shadow underneath (away from sun) — REMOVED
     // Textured fill (sand / earth pattern)
     ctx.fillStyle = this.getGroundPattern(base, topEdge);
     ctx.fillRect(x, y, w, h);
@@ -2011,7 +2005,8 @@ class Game {
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length);
     const sceneBackdrop = sectorIndex === 0 ? SpriteSheet.get('background_beach')
-      : (sectorIndex === 2 ? SpriteSheet.get('background_forest') : null);
+      : (sectorIndex === 1 ? SpriteSheet.get('background_ruins')
+      : (sectorIndex === 2 ? SpriteSheet.get('background_forest') : null));
     if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
 
     const ground = [
@@ -2161,93 +2156,7 @@ class Game {
     ctx.stroke();
   }
 
-  // --- Dynamic lighting & shadows from the sun (top-right) ---
-  // Simulates ray-traced shadows: every object casts a shadow away from the sun.
-  drawLightAndShadows(ctx) {
-    // Sun position (screen coords, matched to drawBackground)
-    const sunX = this.width * 0.75 - this.cameraX * 0.05;
-    const sunY = 140;
-
-    // Sun glare / lens flare
-    const flareGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 220);
-    flareGrad.addColorStop(0, 'rgba(254, 240, 138, 0.25)');
-    flareGrad.addColorStop(0.35, 'rgba(254, 240, 138, 0.08)');
-    flareGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-    ctx.fillStyle = flareGrad;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 220, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ambient occlusion / vignette from light
-    const vignette = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 520);
-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.06)');
-    ctx.fillStyle = vignette;
-    ctx.fillRect(0, 0, this.width, this.height);
-
-    ctx.save();
-    ctx.translate(-Math.floor(this.cameraX), 0);
-
-    const shadowColor = 'rgba(0, 0, 0, 0.28)';
-
-    // Platform ground shadows (cast bottom-left, away from sun)
-    for (const plat of this.platforms) {
-      const sx = plat.x - 12;
-      const sy = plat.y + plat.h + 10;
-      ctx.fillStyle = shadowColor;
-      ctx.fillRect(sx, sy, plat.w, 10);
-    }
-
-    // Player shadow
-    if (this.player && !this.player.inTank) {
-      const sx = this.player.x - 10;
-      const sy = this.player.y + this.player.height + 7;
-      ctx.fillStyle = shadowColor;
-      ctx.beginPath();
-      ctx.ellipse(sx + this.player.width / 2, sy, this.player.width / 2, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Enemy shadows
-    for (const enemy of this.enemies) {
-      if (enemy.isAlive) {
-        const sx = enemy.x - 8;
-        const sy = enemy.y + enemy.height / 2 + 7;
-        ctx.fillStyle = shadowColor;
-        ctx.beginPath();
-        ctx.ellipse(sx + enemy.width / 2, sy, enemy.width / 2, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Tank shadows
-    for (const tank of this.slugTanks) {
-      if (tank) {
-        const sx = tank.x - 12;
-        const sy = tank.y + tank.height + 10;
-        ctx.fillStyle = shadowColor;
-        ctx.fillRect(sx, sy, tank.width, 12);
-      }
-    }
-
-    // Havoc shadow
-    if (this.havoc && this.havoc.active && this.havoc.isAlive) {
-      ctx.fillStyle = shadowColor; ctx.beginPath();
-      ctx.ellipse(this.havoc.x, this.havoc.y + this.havoc.height / 2 + 12, this.havoc.width / 2, 9, 0, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Boss shadow
-    if (this.boss && this.boss.active && this.boss.isAlive) {
-      const sx = this.boss.x - 16;
-      const sy = this.boss.y + this.boss.height / 2 + 11;
-      ctx.fillStyle = shadowColor;
-      ctx.beginPath();
-      ctx.ellipse(sx + this.boss.width / 2, sy, this.boss.width / 2, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
+  // Removed: dynamic lighting & shadows (sun at top-right)
 
   drawHUD(ctx) {
     if (!this.player) return;
@@ -2257,6 +2166,7 @@ class Game {
 
     const sceneX = this.cameraX + this.width / 2;
     const hasScreenshotBackdrop = (sceneX < 3000 && SpriteSheet.get('background_beach')?.naturalWidth > 0)
+      || (sceneX >= 3000 && sceneX < 6500 && SpriteSheet.get('background_ruins')?.naturalWidth > 0)
       || (sceneX >= 6500 && sceneX < 10200 && SpriteSheet.get('background_forest')?.naturalWidth > 0);
     if (hasScreenshotBackdrop) {
       // The reference screenshots contain a baked-in HUD; this live panel masks it.
@@ -2409,8 +2319,6 @@ class Game {
       ctx.font = '22px "Press Start 2P", monospace';
       ctx.fillStyle = '#ffcc00';
       ctx.textAlign = 'center';
-      ctx.shadowBlur = 15;
-      ctx.shadowColor = '#dc2626';
       ctx.fillText('ZHACKOWANA ROZWAŁKA: START!', this.width / 2, this.height / 2 - 40);
       ctx.restore();
     }
@@ -2424,8 +2332,6 @@ class Game {
       ctx.font = '24px "Press Start 2P", monospace';
       ctx.fillStyle = '#ffcc00';
       ctx.textAlign = 'center';
-      ctx.shadowBlur = 20;
-      ctx.shadowColor = '#ff0000';
       ctx.fillText('WARNING! BOSS APPROACHING!', this.width / 2, this.height / 2 - 20);
       ctx.font = '12px "Press Start 2P", monospace';
       ctx.fillStyle = '#ffffff';
