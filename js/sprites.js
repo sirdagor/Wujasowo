@@ -136,10 +136,6 @@ const SpriteSheet = {
       marewik_crouch_shoot3: 'assets/sprites/marewik_crouch_shoot3.png',
 
       // Explosions & Marewik Green Plasma FX
-      explosion_1: 'assets/sprites/explosion_1.png',
-      explosion_2: 'assets/sprites/explosion_2.png',
-      explosion_3: 'assets/sprites/explosion_3.png',
-      explosion_smoke: 'assets/sprites/explosion_smoke.png',
       marewik_muzzle1: 'assets/sprites/marewik_muzzle1.png',
       marewik_muzzle2: 'assets/sprites/marewik_muzzle2.png',
       marewik_ring: 'assets/sprites/marewik_ring.png',
@@ -148,18 +144,10 @@ const SpriteSheet = {
       marewik_explosion3: 'assets/sprites/marewik_explosion3.png',
 
       // Projectiles
-      bullet_badziejek: 'assets/sprites/bullet_badziejek.png',
-      bullet_alsoomese: 'assets/sprites/bullet_alsoomese.png',
       bullet_marewik: 'assets/sprites/bullet_marewik.png',
       bullet_marewik_heavy: 'assets/sprites/bullet_marewik_heavy.png',
 
-      // Items & Pickups
-      item_medkit: 'assets/sprites/item_medkit.png',
-      item_ammo: 'assets/sprites/item_ammo.png',
-      item_crate: 'assets/sprites/item_crate.png',
-      item_heart: 'assets/sprites/item_heart.png',
-      item_medal: 'assets/sprites/item_medal.png',
-      item_grenade: 'assets/sprites/item_grenade.png',
+      // Items without a local PNG use the procedural renderer below.
       enemy_soldier_idle_1: 'assets/sprites/enemy_soldier_idle_1.png',
       enemy_soldier_idle_2: 'assets/sprites/enemy_soldier_idle_2.png',
       enemy_soldier_idle_3: 'assets/sprites/enemy_soldier_idle_3.png',
@@ -1600,9 +1588,11 @@ const Sprites = {
       const frame = Math.min(5, Math.floor((0.25 - tank.mgAnimTimer) / 0.05) + 1);
       spriteKey = 'player_tank_mg_' + Math.max(1, frame);
     } else if (moving) {
-      spriteKey = 'player_tank_move_' + ((Math.floor((tank.animTimer || 0) * 8) % 3) + 1);
+      // The changing source frames make the entire hull bob; keep a single
+      // grounded movement pose while the physics moves the tank.
+      spriteKey = 'player_tank_move_2';
     } else {
-      spriteKey = 'player_tank_idle_' + ((Math.floor((tank.animTimer || 0) * 4) % 3) + 1);
+      spriteKey = 'player_tank_idle_1';
     }
 
     const tankSprite = SpriteSheet.get(spriteKey);
@@ -1794,9 +1784,11 @@ const Sprites = {
       const frame = Math.min(6, Math.floor(elapsed / 0.08) + 1);
       spriteKey = `enemy_tank_fire_${Math.max(1, frame)}`;
     } else if (moving) {
-      spriteKey = `enemy_tank_move_${(Math.floor((e.animTimer || 0) * 7) % 3) + 1}`;
+      // Frame 1 contains a stray label; a stable grounded frame removes the
+      // distracting bounce while the physics moves the tank.
+      spriteKey = 'enemy_tank_move_2';
     } else {
-      spriteKey = `enemy_tank_idle_${(Math.floor((e.animTimer || 0) * 3) % 5) + 1}`;
+      spriteKey = 'enemy_tank_idle_2';
     }
 
     const img = SpriteSheet.get(spriteKey) || SpriteSheet.get('enemy_tank_idle_1');
@@ -1806,10 +1798,9 @@ const Sprites = {
     if (e.facing === -1) ctx.scale(-1, 1);
     if (e.flashTimer > 0) ctx.filter = 'brightness(1.4)';
     ctx.imageSmoothingEnabled = false;
-    const scale = 1.05;
     const groundLine = (e.height || 70) / 2;
-    const drawWidth = img.width * scale;
-    const drawHeight = img.height * scale;
+    const drawWidth = 150;
+    const drawHeight = 82;
     ctx.drawImage(img, -drawWidth / 2, groundLine - drawHeight, drawWidth, drawHeight);
     ctx.restore();
   },
@@ -1841,8 +1832,13 @@ const Sprites = {
       const w = spriteImg.width * scale;
       const h = spriteImg.height * scale;
 
-      const pivotX = manifest ? manifest.pivotX * scale : w / 2;
-      const pivotY = manifest ? manifest.pivotY * scale : h;
+      // SpritePadder adds 12 transparent pixels on every side, so convert the
+      // original-image pivot to padded-image coordinates before positioning.
+      const pad = 12;
+      const pivotSourceX = manifest ? manifest.pivotX + pad : spriteImg.width / 2;
+      const pivotSourceY = manifest ? manifest.pivotY + pad : spriteImg.height;
+      const pivotX = pivotSourceX * scale;
+      const pivotY = pivotSourceY * scale;
       const yOffset = manifest ? manifest.yOffset * scale : 0;
 
       // Align sprite pivot (fuselage center) to helicopter position
@@ -1871,13 +1867,12 @@ const Sprites = {
       const mastX = 82;
       const mastY = 18;
       const phase = (e.animTimer || 0) * 32;
-      const wobble = Math.sin(phase) * 0.018;
       const sideShift = Math.sin(phase + Math.PI / 2) * 0.45;
+      const verticalShift = Math.sin(phase) * 0.45;
       const mastWorldX = (mastX - pivotSourceX) * scale;
       const mastWorldY = drawY + mastY * scale;
       ctx.save();
-      ctx.translate(mastWorldX + sideShift, mastWorldY);
-      ctx.rotate(wobble);
+      ctx.translate(mastWorldX + sideShift, mastWorldY + verticalShift);
       ctx.drawImage(
         spriteImg,
         rotorX, rotorY, rotorWidth, rotorHeight,
@@ -2184,6 +2179,7 @@ const Sprites = {
   drawPOW(ctx, pow) {
     ctx.save();
     ctx.translate(Math.floor(pow.x), Math.floor(pow.y));
+    if (pow.facing === -1) ctx.scale(-1, 1);
 
     const freedFrameCount = 5;
     const releaseDuration = 1.0;

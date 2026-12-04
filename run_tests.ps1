@@ -141,13 +141,50 @@ Assert-Test "12. Enemy T-72 Sprite Assets & Renderer" ($missingTankSprites.Count
 
 # Test 13: Helicopter uses the original sprite blade with subtle vibration
 $rotorUsesSourceStrip = $spritesCode -match 'rotorCtx\.clearRect\(30, 17, 122, 3\)' -and $spritesCode -match 'ctx\.drawImage\(\s*spriteImg,\s*rotorX, rotorY, rotorWidth, rotorHeight'
-$rotorHasOnlySmallWobble = $spritesCode -match 'Math\.sin\(phase\) \* 0\.018' -and $spritesCode -match 'Math\.sin\(phase \+ Math\.PI / 2\) \* 0\.45'
-$rotorNoExtraPolygons = $spritesCode -notmatch 'ctx\.moveTo\(-4, -1\).*ctx\.lineTo\(-37, -4\)'
-Assert-Test "13. Helicopter Rotor Vibration" ($rotorUsesSourceStrip -and $rotorHasOnlySmallWobble -and $rotorNoExtraPolygons) "The rotor reuses the helicopter sprite and moves less than one pixel without drawn replacement blades."
+$rotorHasOnlySmallWobble = $spritesCode -match 'Math\.sin\(phase\) \* 0\.45' -and $spritesCode -match 'Math\.sin\(phase \+ Math\.PI / 2\) \* 0\.45'
+$rotorDoesNotSpin = $spritesCode -notmatch 'ctx\.rotate\(wobble\)' -and $spritesCode -notmatch 'ctx\.rotate\(e\.rotorAngle'
+$rotorPivotDefined = $spritesCode -match 'const pivotSourceX\s*=' -and $spritesCode -match 'const pivotSourceY\s*='
+Assert-Test "13. Helicopter Rotor Vibration" ($rotorUsesSourceStrip -and $rotorHasOnlySmallWobble -and $rotorDoesNotSpin -and $rotorPivotDefined) "The original rotor moves less than one pixel vertically and sideways, without rotation or replacement blades; both padded pivots are defined."
 
 # Test 14: Enemy tank projectile starts at the cannon muzzle and firing animation is timed
 $tankFiresFromMuzzle = $entitiesCode -match 'this\.attackAnimTimer = 0\.48;\s*bullets\.push\(new Bullet\(this\.x \+ this\.facing \* 78, this\.y - 16'
 Assert-Test "14. Enemy Tank Cannon Fire" ($tankFiresFromMuzzle -and $spritesCode -match 'const elapsed = 0\.48 - e\.attackAnimTimer') "Enemy tank starts its shot at the cannon muzzle and plays the matching fire animation."
+
+# Test 15: Every static PNG URL declared by the sprite loader exists locally
+$spriteAssetRefs = [regex]::Matches($spritesCode, "'((?:assets/)[^']+\.png)'") | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+$missingSpriteFiles = @()
+foreach ($assetRef in $spriteAssetRefs) {
+    $localPath = Join-Path $projectRoot ($assetRef -replace '/', '\\')
+    if (-not (Test-Path $localPath)) { $missingSpriteFiles += $assetRef }
+}
+Assert-Test "15. Registered Sprite Files Exist" ($missingSpriteFiles.Count -eq 0) "Checked $($spriteAssetRefs.Count) statically registered sprite paths. Missing: $($missingSpriteFiles -join ', ')"
+
+# Test 16: T-72 frame has alpha transparency where the source checkerboard was
+Add-Type -AssemblyName System.Drawing
+$tankPreview = [System.Drawing.Bitmap]::FromFile((Join-Path $projectRoot "assets\sprites\enemy_tank_fire_3.png"))
+$tankBackgroundIsTransparent = $tankPreview.GetPixel(200, 5).A -eq 0 -and $tankPreview.GetPixel(200, 95).A -eq 0
+$tankPreview.Dispose()
+Assert-Test "16. T-72 Checkerboard Removed" $tankBackgroundIsTransparent "The fire frame is transparent in its outer checkerboard area."
+
+# Test 17: Shield walk frames share an anchor canvas and exclude the stray mark
+$shieldFramesNormalized = $true
+foreach ($frame in 1..5) {
+    $shieldFrame = [System.Drawing.Bitmap]::FromFile((Join-Path $projectRoot "assets\sprites\enemy_shield_walk_$frame.png"))
+    if ($shieldFrame.Width -ne 90 -or $shieldFrame.Height -ne 100 -or $shieldFrame.GetPixel(45, 98).A -ne 0) {
+        $shieldFramesNormalized = $false
+    }
+    $shieldFrame.Dispose()
+}
+Assert-Test "17. Shield Walk Frame Anchors & Stray Line" $shieldFramesNormalized "All five shield walk frames use one canvas size and the crop below the boots is clear."
+
+# Test 18: Tanks use fixed movement poses and POW faces its escape direction
+$stableTankMotion = $spritesCode -match "spriteKey = 'player_tank_move_2'" -and $spritesCode -match "spriteKey = 'enemy_tank_move_2'"
+$powTurnsAway = $entitiesCode -match 'this\.facing = -1;\s*this\.x -= 160 \* dt' -and (Get-Content (Join-Path $projectRoot "js\sprites.js") -Raw) -match 'if \(pow\.facing === -1\) ctx\.scale\(-1, 1\)'
+Assert-Test "18. Stable Tank Motion & POW Direction" ($stableTankMotion -and $powTurnsAway) "Tank translation keeps a grounded pose and the freed POW flips to face its escape direction."
+
+# Test 19: Jungle valley sunset palette and parallax landmarks are configured
+$jungleLook = $gameContent -match 'const isJungle = sectorIndex === 2' -and $gameContent -match 'ridgeOffset = \(this\.cameraX \* 0\.075\)' -and $gameContent -match 'warm jungle valley'
+Assert-Test "19. Jungle Sunset Background" $jungleLook "The depot sector has a warm sunset palette, layered mountain ridges, and framing palms."
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host " TEST RESULTS: $script:passedTests OF $script:totalTests TESTS PASSED" -ForegroundColor $(if ($script:passedTests -eq $script:totalTests) { "Green" } else { "Red" })

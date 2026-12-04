@@ -1174,6 +1174,7 @@ class POW {
     this.vy = 0;
     this.width = 36;
     this.height = 76;
+    this.facing = 1;
   }
 
   snapToGround(platforms) {
@@ -1197,6 +1198,7 @@ class POW {
       this.fleeTimer += dt;
       // Start running after the release sequence and keep moving along the ground.
       if (this.fleeTimer > 1.0) {
+        this.facing = -1;
         this.x -= 160 * dt;
         if (this.x < -100) this.isDone = true;
       }
@@ -1218,6 +1220,7 @@ class POW {
   free(pickups, audio) {
     if (this.isFreed) return;
     this.isFreed = true;
+    this.facing = 1;
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
     audio.playPowSalute();
 

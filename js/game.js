@@ -152,7 +152,7 @@ class Game {
     this.battleGates = [
       new BattleGate(2800, 750, "PLAŻA WUJASOWO - WYBRZEŻE", 8),
       new BattleGate(6400, 800, "RUINY DZIELNICY WUJASOWO", 10),
-      new BattleGate(10000, 850, "DEPOT ZAOPATRZENIOWY", 12),
+      new BattleGate(10000, 850, "LESNY SZLAK WUJASOWO", 12),
       new BattleGate(13200, 800, "FORTECA MOSTOWA WUJASOWO", 10),
       new BattleGate(16800, 850, "BUNKER PODZIEMIEŃSZY", 12),
       new BattleGate(20400, 800, "KOMPLEKS SAMOZNICTWA", 10),
@@ -181,7 +181,7 @@ class Game {
       { x: 5550, y: 370, w: 220, h: 20 },
       { x: 6100, y: 330, w: 240, h: 20 },
 
-      // Sector 3: Depot Zaopatrzeniowy (x = 6500..10200)
+      // Sector 3: Lesny szlak Wujasowo (x = 6500..10200)
       { x: 6900, y: 360, w: 240, h: 20 },
       { x: 7450, y: 330, w: 260, h: 20 },
       { x: 8050, y: 350, w: 220, h: 20 },
@@ -302,7 +302,7 @@ class Game {
     this.spawnEnemy(3700, 360, 'SHIELD');
     this.spawnEnemy(5500, 360, 'SHIELD');
 
-    // Sector 3 Enemies: Depot
+    // Sector 3 Enemies: Forest trail
     this.spawnEnemy(6800, 440, 'INFANTRY');
     this.spawnEnemy(7500, 440, 'TANK');
     this.spawnEnemy(7850, 330, 'INFANTRY');
@@ -310,7 +310,7 @@ class Game {
     this.spawnEnemy(8950, 440, 'INFANTRY');
     this.spawnEnemy(9300, 440, 'TANK');
     this.spawnEnemy(9650, 180, 'HELICOPTER_MINIGUN');
-    // Shield enemies at depot gates
+    // Shield enemies guard the forest ruins
     this.spawnEnemy(7200, 360, 'SHIELD');
     this.spawnEnemy(8600, 360, 'SHIELD');
 
@@ -1333,14 +1333,14 @@ class Game {
 
     // --- Sky gradient: sector-specific atmosphere ---
     // sectorSkyColors[sectorIndex] = [deepTop, mid, lighter, warmHorizonGlow]
-    // 9 sectors matching sectorBounds: Beach, Ruins, Depot, Bridge, Bunker, Military, Fortress, Pre-Boss, Boss
+    // 9 sectors matching sectorBounds: Beach, Ruins, Forest, Bridge, Bunker, Military, Fortress, Pre-Boss, Boss
     const sectorSkyColors = [
-      // Sector 0: Beach — clear blue sky
-      ['#34283d', '#76515f', '#d08075', '#ffc47d'],
+      // Sector 0: Beach — warm coastal sunset
+      ['#203b45', '#626072', '#e58a63', '#ffd39a'],
       // Sector 1: Ruins — dusty overcast
       ['#1f2937', '#4b5563', '#9ca3af', '#c26553'],
-      // Sector 2: Depot — jungle twilight
-      ['#14121b', '#3f2a21', '#6b5b76', '#b45309'],
+      // Sector 2: Forest — sunset canopy
+      ['#172c2a', '#4b414e', '#a96257', '#ffb56e'],
       // Sector 3: Bridge — industrial haze
       ['#0f172a', '#334155', '#64748b', '#943d0e'],
       // Sector 4: Bunker — stormy gray
@@ -1365,6 +1365,7 @@ class Game {
     ctx.fillRect(0, 0, this.width, this.height);
 
     const isBeach = sectorIndex === 0;
+    const isJungle = sectorIndex === 2;
     if (isBeach) {
       const seaGrad = ctx.createLinearGradient(0, 245, 0, 450);
       seaGrad.addColorStop(0, '#735c6c');
@@ -1404,17 +1405,54 @@ class Game {
       ctx.strokeStyle = 'rgba(255, 223, 190, 0.48)';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, 250); ctx.quadraticCurveTo(this.width * 0.52, 244, this.width, 252); ctx.stroke();
+
+      // Canyon walls and distant peaks frame the first beach area.
+      const mountainDrift = (this.cameraX * 0.045) % 760;
+      for (let x = -760; x < this.width + 760; x += 760) {
+        const mx = x - mountainDrift;
+        ctx.fillStyle = '#795663';
+        ctx.beginPath();
+        ctx.moveTo(mx, 300); ctx.lineTo(mx + 110, 228); ctx.lineTo(mx + 215, 260);
+        ctx.lineTo(mx + 340, 166); ctx.lineTo(mx + 460, 254); ctx.lineTo(mx + 590, 194);
+        ctx.lineTo(mx + 760, 300); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#594454';
+        ctx.beginPath();
+        ctx.moveTo(mx + 50, 304); ctx.lineTo(mx + 180, 285); ctx.lineTo(mx + 310, 306);
+        ctx.lineTo(mx + 450, 220); ctx.lineTo(mx + 610, 286); ctx.lineTo(mx + 790, 304);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 188, 130, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(mx + 330, 170); ctx.lineTo(mx + 350, 236); ctx.lineTo(mx + 390, 252);
+        ctx.lineTo(mx + 365, 203); ctx.closePath(); ctx.fill();
+      }
+    }
+
+    if (isJungle) {
+      const ridgeOffset = (this.cameraX * 0.075) % 520;
+      for (let x = -520; x < this.width + 520; x += 520) {
+        const rx = x - ridgeOffset;
+        ctx.fillStyle = '#795064';
+        ctx.beginPath();
+        ctx.moveTo(rx, 350); ctx.lineTo(rx + 85, 270); ctx.lineTo(rx + 165, 292);
+        ctx.lineTo(rx + 270, 178); ctx.lineTo(rx + 350, 260); ctx.lineTo(rx + 430, 225);
+        ctx.lineTo(rx + 520, 350); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#52394f';
+        ctx.beginPath();
+        ctx.moveTo(rx + 80, 350); ctx.lineTo(rx + 185, 282); ctx.lineTo(rx + 275, 310);
+        ctx.lineTo(rx + 390, 220); ctx.lineTo(rx + 500, 300); ctx.lineTo(rx + 570, 350);
+        ctx.closePath(); ctx.fill();
+      }
     }
 
     // --- Sun with glow and rays (no parallax) ---
-    const sunX = isBeach ? this.width * 0.72 - (this.cameraX * 0.035) % this.width : this.width * 0.75;
-    const sunY = isBeach ? 248 : 140;
-    const sunRadius = isBeach ? 47 : 70;
-    const sunColor = isBeach ? '#ffe0ad' : '#fbbf24';
+    const sunX = isBeach ? this.width * 0.72 - (this.cameraX * 0.035) % this.width : (isJungle ? this.width * 0.52 : this.width * 0.75);
+    const sunY = isBeach ? 220 : (isJungle ? 224 : 140);
+    const sunRadius = isBeach ? 76 : (isJungle ? 78 : 70);
+    const sunColor = isBeach || isJungle ? '#ffe0ad' : '#fbbf24';
     // Outer glow
     const glowGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius * 1.6);
-    glowGrad.addColorStop(0, isBeach ? 'rgba(255, 202, 157, 0.68)' : 'rgba(254, 240, 138, 0.5)');
-    glowGrad.addColorStop(0.4, isBeach ? 'rgba(255, 169, 145, 0.24)' : 'rgba(254, 240, 138, 0.15)');
+    glowGrad.addColorStop(0, isBeach || isJungle ? 'rgba(255, 202, 157, 0.68)' : 'rgba(254, 240, 138, 0.5)');
+    glowGrad.addColorStop(0.4, isBeach || isJungle ? 'rgba(255, 169, 145, 0.24)' : 'rgba(254, 240, 138, 0.15)');
     glowGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
     ctx.fillStyle = glowGrad;
     ctx.beginPath();
@@ -1445,11 +1483,13 @@ class Game {
   // Drawn in screen space BEFORE camera translation. Faded, low-contrast.
   // =========================================================================
   drawDistantLayer(ctx) {
-    const isBeach = this.cameraX + this.width / 2 < 3000;
+    const sectorX = this.cameraX + this.width / 2;
+    const isBeach = sectorX < 3000;
+    const isJungle = sectorX >= 6500 && sectorX < 10200;
     // Distant hills — stony, distant, low contrast (stonowane tło)
     const hillStone = isBeach
       ? this.getGroundPattern('#66515b', '#574652')
-      : this.getGroundPattern('#4d5d36', '#374633');
+      : (isJungle ? '#654659' : this.getGroundPattern('#4d5d36', '#374633'));
     ctx.fillStyle = hillStone;
     const hillOffset = (this.cameraX * 0.15) % 400;
     for (let x = -400; x < this.width + 400; x += 240) {
@@ -1483,7 +1523,7 @@ class Game {
     }
 
     // Distant tree silhouettes — dark, low contrast, behind the action
-    if (!isBeach) {
+    if (!isBeach && !isJungle) {
       ctx.fillStyle = '#0f1d2b';
       const dtOffset = (this.cameraX * 0.15) % 300;
       for (let tx = -400; tx < this.width + 400; tx += 200) {
@@ -1506,6 +1546,25 @@ class Game {
       ctx.lineTo(sx + 10, 340 - h * 0.7);
       ctx.closePath();
       ctx.fill();
+      }
+    }
+
+    if (isJungle) {
+      // Framed palms and a broken canopy make the forest read as a sunset valley.
+      const canopyOffset = (this.cameraX * 0.11) % 420;
+      for (let x = -420; x < this.width + 420; x += 420) {
+        const cx = x - canopyOffset + 70;
+        if (cx > this.width * 0.22 && cx < this.width * 0.78) continue;
+        ctx.strokeStyle = '#182b27';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(cx, 345); ctx.quadraticCurveTo(cx - 8, 300, cx + 4, 250); ctx.stroke();
+        ctx.lineWidth = 4;
+        for (let frond = 0; frond < 6; frond++) {
+          const angle = -Math.PI + frond * Math.PI / 5;
+          const tipX = cx + Math.cos(angle) * 55;
+          const tipY = 250 + Math.sin(angle) * 33;
+          ctx.beginPath(); ctx.moveTo(cx + 4, 250); ctx.quadraticCurveTo(cx + Math.cos(angle) * 26, tipY - 5, tipX, tipY); ctx.stroke();
+        }
       }
     }
 
@@ -1573,8 +1632,8 @@ class Game {
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length);
 
-    // Inland sectors use concrete rubble; the beach gets driftwood and obstacles.
-    if (sectorIndex !== 0) {
+    // Inland sectors use local rubble; the beach gets driftwood and obstacles.
+    if (sectorIndex !== 0 && sectorIndex !== 2) {
     ctx.fillStyle = '#3d2e1c';
     const debrisOffset = (this.cameraX * 0.25) % 150;
     for (let dx = -300; dx < this.width + 300; dx += 130) {
@@ -1616,7 +1675,7 @@ class Game {
       }
     }
 
-    if (sectorIndex !== 0) {
+    if (sectorIndex !== 0 && sectorIndex !== 2) {
     ctx.fillStyle = '#0f2a24';
     const mtOffset = (this.cameraX * 0.25) % 260;
     for (let tx = -400; tx < this.width + 400; tx += 150) {
@@ -1664,27 +1723,40 @@ class Game {
         ctx.quadraticCurveTo(cx + 14, 298, cx + 6, 310);
         ctx.fill();
       }
-      // Broken landing pier and low coastal bunker silhouettes from the reference.
-      const pierOffset = (this.cameraX * 0.25) % 540;
-      const pierX = this.width * 0.55 - pierOffset;
-      for (const wrapX of [pierX, pierX + 540, pierX - 540]) {
-        ctx.fillStyle = '#3c3438';
-        ctx.fillRect(wrapX, 315, 108, 6);
-        ctx.fillStyle = '#6f5548';
-        ctx.fillRect(wrapX + 4, 313, 96, 3);
-        ctx.fillStyle = '#302b31';
-        for (let post = 0; post < 5; post++) ctx.fillRect(wrapX + 10 + post * 22, 319, 5, 25);
-
-        const bunkerX = wrapX - 230;
-        ctx.fillStyle = '#514b4c';
-        ctx.fillRect(bunkerX, 296, 94, 39);
-        ctx.fillStyle = '#37343a';
-        ctx.fillRect(bunkerX + 8, 305, 40, 14);
-        ctx.fillRect(bunkerX + 53, 302, 32, 5);
-        ctx.fillStyle = '#75645d';
-        ctx.fillRect(bunkerX + 4, 292, 84, 5);
-        ctx.fillStyle = '#282a31';
-        ctx.fillRect(bunkerX + 13, 308, 31, 8);
+      // Sandstone temple gates and broken columns line the beach canyon.
+      const ruinOffset = (this.cameraX * 0.22) % 620;
+      for (let x = -620; x < this.width + 620; x += 620) {
+        const rx = x - ruinOffset + 70;
+        const tall = Math.sin((x + 620) * 0.013) > 0.2;
+        const top = tall ? 270 : 292;
+        const stone = '#80634d';
+        const litStone = '#b28a5e';
+        ctx.fillStyle = '#372f31';
+        ctx.fillRect(rx + 16, top + 24, 62, 54);
+        ctx.fillStyle = stone;
+        ctx.fillRect(rx + 8, top + 18, 14, 64);
+        ctx.fillRect(rx + 72, top + 18, 14, 64);
+        ctx.fillRect(rx, top + 12, 94, 12);
+        ctx.fillRect(rx + 9, top + 3, 76, 8);
+        ctx.fillRect(rx + 20, top - 4, 54, 7);
+        ctx.fillStyle = litStone;
+        ctx.fillRect(rx + 4, top + 10, 86, 4);
+        ctx.fillRect(rx + 11, top + 20, 5, 55);
+        ctx.fillRect(rx + 76, top + 20, 5, 55);
+        ctx.fillStyle = '#443832';
+        ctx.fillRect(rx + 28, top + 32, 38, 48);
+        ctx.fillStyle = '#b28a5e';
+        ctx.fillRect(rx + 31, top + 30, 32, 4);
+        ctx.fillStyle = '#344b34';
+        ctx.fillRect(rx + 4, top + 58, 5, 25);
+        ctx.fillRect(rx + 81, top + 48, 4, 31);
+        ctx.fillStyle = '#655344';
+        ctx.fillRect(rx - 8, 337, 112, 7);
+        ctx.fillStyle = '#52623a';
+        for (let tuft = 0; tuft < 4; tuft++) {
+          const gx = rx - 8 + tuft * 31;
+          ctx.beginPath(); ctx.moveTo(gx, 337); ctx.lineTo(gx + 5, 326 - (tuft % 2) * 5); ctx.lineTo(gx + 10, 337); ctx.fill();
+        }
       }
     } else if (sectorIndex === 1) {
       // Ruins: broken pillars and rubble
@@ -1701,6 +1773,59 @@ class Game {
         ctx.beginPath();
         ctx.arc(rr + 14, 343, 7, 0, Math.PI * 2);
         ctx.fill();
+      }
+    } else if (sectorIndex === 2) {
+      // Forest: layered trunks, broad canopies, vines, and overgrown stonework.
+      const groveOffset = (this.cameraX * 0.19) % 310;
+      for (let x = -310; x < this.width + 310; x += 155) {
+        const tx = x - groveOffset;
+        const trunkHeight = 62 + Math.sin(x * 0.03) * 18;
+        ctx.fillStyle = '#302b28';
+        ctx.fillRect(tx + 18, 344 - trunkHeight, 13, trunkHeight);
+        ctx.fillStyle = '#514135';
+        ctx.fillRect(tx + 21, 344 - trunkHeight, 4, trunkHeight - 8);
+        ctx.fillStyle = '#163d2d';
+        ctx.beginPath();
+        ctx.arc(tx + 14, 344 - trunkHeight, 29, 0, Math.PI * 2);
+        ctx.arc(tx + 38, 338 - trunkHeight, 34, 0, Math.PI * 2);
+        ctx.arc(tx + 62, 346 - trunkHeight, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#285238';
+        ctx.beginPath();
+        ctx.arc(tx + 29, 337 - trunkHeight, 13, 0, Math.PI * 2);
+        ctx.arc(tx + 54, 343 - trunkHeight, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#243c2b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(tx + 26, 287); ctx.quadraticCurveTo(tx + 2, 315, tx + 10, 343); ctx.stroke();
+      }
+
+      const templeOffset = (this.cameraX * 0.13) % 720;
+      for (let x = -720; x < this.width + 720; x += 720) {
+        const rx = x - templeOffset + 245;
+        ctx.fillStyle = '#48423a';
+        ctx.fillRect(rx, 303, 92, 40);
+        ctx.fillRect(rx - 8, 297, 108, 8);
+        ctx.fillStyle = '#292a27';
+        ctx.fillRect(rx + 27, 316, 38, 27);
+        ctx.fillStyle = '#77684d';
+        ctx.fillRect(rx + 3, 301, 8, 34);
+        ctx.fillRect(rx + 81, 301, 8, 34);
+        ctx.fillStyle = '#3a5638';
+        ctx.fillRect(rx + 12, 300, 6, 42);
+        ctx.fillRect(rx + 73, 291, 5, 50);
+      }
+
+      // Ferns and broken leaves break up the forest floor without blocking combat.
+      for (let x = -180; x < this.width + 180; x += 92) {
+        const fx = x - (this.cameraX * 0.26) % 92;
+        ctx.fillStyle = '#315f36';
+        for (let leaf = 0; leaf < 5; leaf++) {
+          const lx = fx + leaf * 4;
+          ctx.beginPath(); ctx.moveTo(lx, 355); ctx.lineTo(lx - 9, 342 - Math.abs(2 - leaf) * 3); ctx.lineTo(lx + 2, 354); ctx.fill();
+        }
+        ctx.fillStyle = '#668044';
+        ctx.fillRect(fx + 8, 350, 2, 6);
       }
     } else {
       // Jungle/industrial: bushes and foliage
@@ -1866,8 +1991,8 @@ class Game {
       ['#f4c286', '#e8b873', '#d4a052'],
       // Ruins: stone
       ['#5d4037', '#4e342a', '#3d2e1c'],
-      // Depot: forest
-      ['#1b6b41', '#14532a', '#0e4b3a'],
+      // Forest: earth path with mossy edges
+      ['#66513b', '#4d4a32', '#30452f'],
       // Bridge: steel
       ['#374151', '#2c3e50', '#1a252f'],
       // Bunker: dark
@@ -1889,22 +2014,30 @@ class Game {
     const groundH = 90;
     this.drawTexturedGroundBlock(ctx, groundX, groundY, groundW, groundH, ground, this.cameraX * 0.4);
 
-    // Grass/sand tufts along the ground line (detail & readability)
+    // Sparse shoreline grit and forest grass keep the playable edge readable.
     if (sectorIndex === 0) {
-      ctx.fillStyle = ground[2];
-      for (let i = groundX + 40; i < groundX + groundW; i += 55) {
-        // Sand tuft
+      for (let i = groundX + 40; i < groundX + groundW; i += 83) {
+        ctx.fillStyle = i % 2 ? '#a8784f' : '#f1cf94';
+        ctx.fillRect(i + 7, groundY - 5, 5, 2);
+        ctx.fillRect(i + 24, groundY - 9, 2, 2);
+        ctx.fillStyle = 'rgba(244, 194, 134, 0.55)';
+        ctx.fillRect(i + 43, groundY - 4, 3, 1);
+      }
+    } else if (sectorIndex === 2) {
+      for (let i = groundX + 30; i < groundX + groundW; i += 44) {
+        const height = 5 + ((i / 44) % 4) * 2;
+        ctx.strokeStyle = i % 3 ? '#53633a' : '#87934d';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(i + 8, groundY - 6, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(i + 28, groundY - 4, 7, 0, Math.PI * 2);
-        ctx.fill();
-        // Dithered specks
-        ctx.fillStyle = 'rgba(244, 194, 134, 0.6)';
-        ctx.beginPath();
-        ctx.arc(i + 15, groundY - 8, 1.5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(i + 8, groundY);
+        ctx.lineTo(i + 5, groundY - height);
+        ctx.moveTo(i + 8, groundY);
+        ctx.lineTo(i + 12, groundY - height - 2);
+        ctx.stroke();
+        if (i % 5 === 0) {
+          ctx.fillStyle = '#786348';
+          ctx.fillRect(i + 25, groundY - 3, 7, 2);
+        }
       }
     } else {
       ctx.fillStyle = '#84cc42';
@@ -1938,8 +2071,8 @@ class Game {
       ['#f4c286', '#e8b873', '#f0e68c'],
       // Ruins: stone/rubble
       ['#5d4037', '#4e342a', '#795548'],
-      // Depot: green forest
-      ['#1b6b41', '#14532a', '#22803d'],
+      // Forest: moss-covered earth and stone
+      ['#66513b', '#4d4a32', '#78804a'],
       // Bridge: steel/blue-gray
       ['#374151', '#2c3e50', '#546e7a'],
       // Bunker: dark green/gray
@@ -2323,7 +2456,7 @@ class Game {
     const sectors = [
       { name: 'PLAŻA', pct: 0.0, color: '#38bdf8' },
       { name: 'RUINY', pct: 0.22, color: '#facc15' },
-      { name: 'DEPOT', pct: 0.45, color: '#4ade80' },
+      { name: 'LAS', pct: 0.45, color: '#4ade80' },
       { name: 'MOST', pct: 0.70, color: '#fb923c' },
       { name: 'BEHEMOT', pct: 0.95, color: '#ef4444' }
     ];
