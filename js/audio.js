@@ -10,7 +10,7 @@ class SoundEngine {
     this.sfxGain = null;
     this.masterGain = null;
     this.isMutedBgm = false;
-    this.isMutedSfx = true; // SFX muted by default
+    this.isMutedSfx = false; // SFX unmuted by default
     this.bgmPlaying = false;
     this.bgmTimer = null;
     this.bgmStep = 0;
@@ -23,10 +23,10 @@ class SoundEngine {
 
     // Default comfortable sound levels (Master: 25%, BGM: 35%, SFX: 55%)
     // Keeps music and narrator from overpowering the game.
-    this.masterVolume = 0.25;
+    this.masterVolume = 1.0;
     this.bgmVolume = 0.35;
     this.menuVolume = 0.35;
-    this.sfxVolume = 0.55;
+    this.sfxVolume = 1.0;
 
     // Load persisted preferences if available
     try {

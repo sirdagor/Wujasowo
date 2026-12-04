@@ -31,7 +31,11 @@ const SpriteSheet = {
     const assets = {
       // Full-scene parallax plates (HUD in the source art is covered by the live HUD panel)
       background_beach: 'assets/backgrounds/beach-area.webp',
+      background_ruins: 'assets/backgrounds/ruins-area.jpg',
       background_forest: 'assets/backgrounds/forest-area.webp',
+      background_jungle_village: 'assets/backgrounds/jungle-village.jpg',
+      background_battlefield: 'assets/backgrounds/battlefield-sunset.png',
+      background_temple: 'assets/backgrounds/temple-ruins.webp',
 
       // Portraits
       portrait_badziejek: 'assets/portraits/badziejek.png',
@@ -292,6 +296,7 @@ const SpriteSheet = {
       havoc_move_3: 'assets/sprites/havoc_move_3.png',
       havoc_move_4: 'assets/sprites/havoc_move_4.png',
       havoc_move_5: 'assets/sprites/havoc_move_5.png',
+      havoc_boss: 'assets/sprites/havoc_boss.jpg',
 
       // Helicopter sprites (extracted from helicopter.webp)
       helicopter_hover1:  'assets/sprites/helicopter_hover1.png',
@@ -2337,53 +2342,21 @@ const Sprites = {
     ctx.translate(Math.floor(boss.x), Math.floor(boss.y));
     if (boss.flashTimer > 0) ctx.filter = 'brightness(1.8)';
 
-    const attacking = (boss.attackAnimTimer || 0) > 0;
-    const facing = attacking && boss.attackFacing ? boss.attackFacing : boss.facing;
-    const group = Math.abs(boss.vx || 0) > 20 ? 'move' : 'hover';
-    const count = 5;
-    const elapsed = boss.animTimer || 0;
-    const frame = (Math.floor(elapsed * 7) % count) + 1;
-    const img = SpriteSheet.get('havoc_' + group + '_' + frame) || SpriteSheet.get('havoc_hover_1');
+    const img = SpriteSheet.get('havoc_boss');
     if (img && img.complete && img.naturalWidth) {
-      const targetX = attacking ? (boss.shotTargetX ?? boss.targetX ?? boss.x - 1) : (boss.targetX ?? boss.x - 1);
-      const targetY = attacking ? (boss.shotTargetY ?? boss.targetY ?? boss.y) : (boss.targetY ?? boss.y);
-      const muzzleX = boss.x + facing * 55;
-      const muzzleY = boss.y + 16;
-      const targetAngle = Math.atan2(targetY - (attacking ? muzzleY : boss.y), targetX - (attacking ? muzzleX : boss.x));
-      const baseAngle = facing === 1 ? 0 : Math.PI;
-      let bank = targetAngle - baseAngle;
-      while (bank > Math.PI) bank -= Math.PI * 2;
-      while (bank < -Math.PI) bank += Math.PI * 2;
-      bank = Math.max(-0.3, Math.min(0.3, bank * 0.35));
-      ctx.rotate(bank);
-      // Source helicopter faces right; mirror only when the target is to its left.
-      if (facing === -1) ctx.scale(-1, 1);
       ctx.imageSmoothingEnabled = false;
-      const drawWidth = 230;
-      const drawHeight = 115;
-      ctx.drawImage(img, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
+      
+      // Determine facing
+      const attacking = (boss.attackAnimTimer || 0) > 0;
+      const facing = attacking && boss.attackFacing ? boss.attackFacing : boss.facing;
+      if (facing === -1) ctx.scale(-1, 1);
 
-      // Use the clean hover/move body and draw a compact muzzle burst aimed at
-      // the same target as the actual shells or napalm rockets.
-      if (attacking) {
-        const localAngle = facing === 1 ? targetAngle - bank : Math.PI - targetAngle + bank;
-        const duration = boss.attackAnimType === 'rocket' ? 0.8 : 0.65;
-        const progress = Math.max(0, Math.min(1, 1 - boss.attackAnimTimer / duration));
-        const pulse = 0.55 + Math.sin(progress * Math.PI) * 0.45;
-        ctx.save();
-        ctx.translate(55, 16);
-        ctx.rotate(localAngle);
-        ctx.globalAlpha = pulse;
-        ctx.shadowColor = boss.attackAnimType === 'rocket' ? '#ff6b22' : '#ffd166';
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = boss.attackAnimType === 'rocket' ? '#ff6b22' : '#ffd166';
-        ctx.beginPath();
-        ctx.moveTo(-2, -5); ctx.lineTo(13, -8); ctx.lineTo(24, 0);
-        ctx.lineTo(13, 8); ctx.lineTo(-2, 5); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fff7cf';
-        ctx.beginPath(); ctx.arc(1, 0, 4 + pulse * 2, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
+      // Scale to fit the original boss dimensions (approx 230x115)
+      const scale = 0.6; 
+      const drawWidth = img.naturalWidth * scale;
+      const drawHeight = img.naturalHeight * scale;
+      
+      ctx.drawImage(img, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
     }
     ctx.restore();
   },

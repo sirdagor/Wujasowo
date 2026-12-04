@@ -206,6 +206,10 @@ html, body {
    SCREEN BEZEL & CANVAS CONTAINER
    ========================================================================== */
 #screen-bezel {
+  background-image: url('assets/backgrounds/bg1.jpg');
+  background-size: cover;
+  background-position: center;
+
   flex: 1;
   background: radial-gradient(circle at center, #182026 0%, #080a0c 100%);
   display: flex;

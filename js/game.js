@@ -1320,19 +1320,23 @@ class Game {
     // Determine current sector based on camera position
     const sectorX = this.cameraX + this.width / 2;
     let sectorIndex = 0;
-    const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400];
+    const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400, 31000, 34400, 37800];
     for (let i = 0; i < sectorBounds.length; i++) {
       if (sectorX < sectorBounds[i]) {
         sectorIndex = i;
         break;
       }
     }
-    sectorIndex = Math.min(sectorIndex, sectorBounds.length); // 0-8 for 9 sectors
+    sectorIndex = Math.min(sectorIndex, sectorBounds.length); // 0-11 for 12 sectors
 
-    const sceneBackdrop = sectorIndex === 0
-      ? { image: SpriteSheet.get('background_beach'), start: 0, end: 3000 }
-      : (sectorIndex === 1 ? { image: SpriteSheet.get('background_ruins'), start: 3000, end: 6500 }
-      : (sectorIndex === 2 ? { image: SpriteSheet.get('background_forest'), start: 6500, end: 10200 } : null));
+    const sceneBackdrop =
+      sectorIndex === 0 ? { image: SpriteSheet.get('background_beach'), start: 0, end: 3000 } :
+      sectorIndex === 1 ? { image: SpriteSheet.get('background_ruins'), start: 3000, end: 6500 } :
+      sectorIndex === 2 ? { image: SpriteSheet.get('background_forest'), start: 6500, end: 10200 } :
+      sectorIndex === 9 ? { image: SpriteSheet.get('background_jungle_village'), start: 31000, end: 34400 } :
+      sectorIndex === 10 ? { image: SpriteSheet.get('background_battlefield'), start: 34400, end: 37800 } :
+      sectorIndex === 11 ? { image: SpriteSheet.get('background_temple'), start: 37800, end: 41200 } :
+      null;
     if (sceneBackdrop?.image?.complete && sceneBackdrop.image.naturalWidth > 0) {
       const image = sceneBackdrop.image;
       const drawWidth = this.height * image.naturalWidth / image.naturalHeight;
@@ -1366,6 +1370,12 @@ class Game {
       ['#0f172a', '#1e293b', '#334155', '#dc2626'],
       // Sector 8: Boss — blood-red sky
       ['#1a0a0a', '#3e2727', '#7b1a1a', '#dc2626'],
+      // Sector 9: Jungle Village — lush green sunset
+      ['#064e3b', '#065f46', '#059669', '#fcd34d'],
+      // Sector 10: Battlefield — dusty orange
+      ['#451a03', '#78350f', '#92400e', '#fbbf24'],
+      // Sector 11: Temple — ancient twilight
+      ['#1e1b4b', '#312e81', '#4338ca', '#f472b6'],
     ];
 
     const skyColors = sectorSkyColors[sectorIndex];
