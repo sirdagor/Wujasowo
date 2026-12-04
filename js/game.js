@@ -46,6 +46,7 @@ class Game {
     this.player = null;
     this.slugTanks = [];
     this.boss = null;
+    this.havoc = null;
     this.enemies = [];
     this.battleGates = [];
     this.pows = [];
@@ -59,6 +60,8 @@ class Game {
     this.levelWidth = 31600;
     this.bossTriggerX = 28000;
     this.bossSpawned = false;
+    this.havocTriggerX = 14800;
+    this.havocSpawned = false;
     this.victoryScheduled = false;
     this.gameOverScheduled = false;
 
@@ -123,6 +126,7 @@ class Game {
     // Three SV-001 Metal Slug tanks positioned across the level
     this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
     this.boss = new Boss(14700, 360);
+    this.havoc = new HavocBoss(15400, 180);
 
     this.enemies = [];
     this.battleGates = [];
@@ -133,6 +137,8 @@ class Game {
     this.cameraX = 0;
     this.screenShake = 0;
     this.bossSpawned = false;
+    this.havocSpawned = false;
+    this.bossWarningName = 'HAVOC';
     this.bossWarningTimer = 0;
     this.victoryScheduled = false;
     this.gameOverScheduled = false;
@@ -142,7 +148,7 @@ class Game {
     this.powsFreed = 0;
     this.medalsCollected = 0;
 
-    // 4 Multi-Wave Lockdown Battle Gates
+    // Lockdown encounter gates
     this.battleGates = [
       new BattleGate(2800, 750, "PLAŻA WUJASOWO - WYBRZEŻE", 8),
       new BattleGate(6400, 800, "RUINY DZIELNICY WUJASOWO", 10),
@@ -268,6 +274,9 @@ class Game {
       new POW(26500, 330, 'GRENADE'),
       new POW(31800, 320, 'GRENADE'),
     ];
+
+    // Place each captive on the nearest supporting surface at mission start.
+    for (const pow of this.pows) pow.snapToGround(this.platforms);
 
     // Sector 1 Enemies: Plaża
     this.spawnEnemy(500, 440, 'INFANTRY');
@@ -687,17 +696,7 @@ class Game {
     if (this.canvas) {
       this.canvas.addEventListener('mousedown', (e) => {
         if (this.state === 'PLAYING') {
-          // Grenade Throw Button (top-right)
-          const btnX = this.width - 240;
-          const btnY = 20;
-          const btnW = 100;
-          const btnH = 24;
-          const rect = this.canvas.getBoundingClientRect();
-          const mx = e.clientX - rect.left;
-          const my = e.clientY - rect.top;
-          if (mx >= btnX && mx <= btnX + btnW && my >= btnY && my <= btnY + btnH) {
-            this.keys.grenade = true;
-          } else if (e.button === 0) {
+          if (e.button === 0) {
             this.keys.fire = true;
           } else if (e.button === 2) {
             this.keys.grenade = true;
@@ -705,7 +704,10 @@ class Game {
         }
       });
       window.addEventListener('mouseup', (e) => {
-        if (e.button === 0) this.keys.fire = false;
+        if (e.button === 0) {
+          this.keys.fire = false;
+          this.keys.grenade = false;
+        }
         if (e.button === 2) this.keys.grenade = false;
       });
       this.canvas.addEventListener('contextmenu', (e) => {
@@ -810,11 +812,21 @@ class Game {
       gate.update(dt, this.player, this, snd);
     }
 
+    // Mid-level Havoc helicopter boss
+    if (this.havoc && this.player) {
+      if (this.player.x > this.havocTriggerX && !this.havocSpawned) {
+        this.havocSpawned = true; this.havoc.active = true; this.bossWarningName = 'HAVOC'; this.bossWarningTimer = 4.0;
+        if (snd) { snd.playBossAlarm(); snd.speak('Havoc boss detected!'); }
+      }
+      this.havoc.update(dt, this.player, this.bullets, this.particles, snd);
+    }
+
     // Update Boss
     if (this.boss && this.player) {
       if (this.player.x > this.bossTriggerX && !this.bossSpawned) {
         this.bossSpawned = true;
         this.boss.active = true;
+        this.bossWarningName = 'IRON BEHEMOTH';
         this.bossWarningTimer = 4.0;
         if (snd) {
           snd.playBossAlarm();
@@ -829,14 +841,28 @@ class Game {
 
     // Update Enemies
     for (const enemy of this.enemies) {
-      if (enemy.isAlive) {
-        enemy.update(dt, this.player, this.platforms, this.bullets, this.particles, snd);
-      }
+      if (!enemy.isAlive) continue;
+      const isHelicopter = enemy.type === 'HELICOPTER' || enemy.type === 'HELICOPTER_ROCKET' || enemy.type === 'HELICOPTER_MINIGUN';
+      // Activate helicopters only near their authored encounter point so distant aircraft
+      // do not all chase the player and bunch up at the start of the mission.
+      if (isHelicopter && Math.abs(enemy.x - this.player.x) > 950) continue;
+      enemy.update(dt, this.player, this.platforms, this.bullets, this.particles, snd);
+    }
+
+    // Keep nearby aircraft in separate lanes so multiple encounters stay readable.
+    const nearbyHelicopters = this.enemies
+      .filter(e => e.isAlive && (e.type === 'HELICOPTER' || e.type === 'HELICOPTER_ROCKET' || e.type === 'HELICOPTER_MINIGUN') && Math.abs(e.x - this.player.x) <= 1100)
+      .sort((a, b) => a.x - b.x);
+    for (let i = 1; i < nearbyHelicopters.length; i++) {
+      const previous = nearbyHelicopters[i - 1];
+      const current = nearbyHelicopters[i];
+      const minGap = 300;
+      if (current.x - previous.x < minGap) current.x = previous.x + minGap;
     }
 
     // Update POWs
     for (const pow of this.pows) {
-      pow.update(dt, this.pickups, snd);
+      pow.update(dt, this.platforms, this.pickups, snd);
 
       // Check if player reaches POW to untie
       if (!pow.isFreed && Math.abs(this.player.x - pow.x) < 42 && Math.abs(this.player.y - pow.y) < 50) {
@@ -893,7 +919,7 @@ class Game {
     }
 
     // Check Victory Condition
-    if (this.bossSpawned && !this.boss.isAlive && this.state === 'PLAYING' && !this.victoryScheduled) {
+    if (this.bossSpawned && !this.boss.isAlive && this.havocSpawned && !this.havoc.isAlive && this.state === 'PLAYING' && !this.victoryScheduled) {
       this.victoryScheduled = true;
       setTimeout(() => {
         if (this.state === 'PLAYING') this.showVictory();
@@ -910,8 +936,8 @@ class Game {
   }
 
   updateCamera() {
-    if (this.bossSpawned) {
-      const targetX = this.bossTriggerX - 100;
+    if (this.bossSpawned || (this.havocSpawned && this.havoc && this.havoc.isAlive)) {
+      const targetX = this.bossSpawned ? this.bossTriggerX - 100 : this.havocTriggerX - 100;
       this.cameraX += (targetX - this.cameraX) * 0.08;
       if (this.player.x < this.cameraX + 20) this.player.x = this.cameraX + 20;
       if (this.player.x > this.cameraX + this.width - 40) this.player.x = this.cameraX + this.width - 40;
@@ -981,7 +1007,8 @@ class Game {
           this.player.lastKiller = b.source ? `${b.source} (${b.type})` : b.type;
           b.isAlive = false;
           this.player.takeDamage(b.damage, this.particles, snd);
-          this.screenShake = 8;
+          if (b.isNapalm) this.particles.push(new ExplosionFX(b.x, b.y, 26, 'DEFAULT', 0.3));
+          this.screenShake = b.isNapalm ? 5 : 8;
           this.bullets.splice(i, 1);
           continue;
         }
@@ -1028,6 +1055,18 @@ class Game {
             }
 
             if (!b.isPiercing || !b.isAlive) break;
+          }
+        }
+
+        if (!hit && this.havoc && this.havoc.active && this.havoc.isAlive) {
+          if (b.x > this.havoc.x - this.havoc.width / 2 && b.x < this.havoc.x + this.havoc.width / 2 && b.y > this.havoc.y - this.havoc.height / 2 && b.y < this.havoc.y + this.havoc.height / 2) {
+            if (b instanceof Grenade) b.explode(this.particles, snd, this);
+            else {
+              b.isAlive = false; const killed = this.havoc.takeDamage(b.damage, this.particles, snd);
+              if (killed) { this.player.score += 7000; this.particles.push(new FloatingText(this.havoc.x, this.havoc.y - 60, '+7000 HAVOC DOWN!', '#ffcc00')); }
+              this.screenShake = 4;
+            }
+            hit = true;
           }
         }
 
@@ -1195,14 +1234,10 @@ class Game {
       ctx.translate(shakeX, shakeY);
     }
 
-    // 0. Distant parallax layer - desaturated hills & palms (parallax 0.15)
-    this.drawDistantLayer(ctx);
-
-    // 1. Mid ground layer - vegetation & destroyed infrastructure (parallax 0.25)
-    this.drawMidGround(ctx);
-
-    // 2. Draw Parallax Backgrounds (sky, sun, mountains)
+    // Paint the sky and sea first, then layer parallax scenery over them.
     this.drawBackground(ctx);
+    this.drawDistantLayer(ctx);
+    this.drawMidGround(ctx);
 
     // Apply Camera translation for world entities
     ctx.save();
@@ -1245,7 +1280,8 @@ class Game {
       }
     }
 
-    // 6. Draw Boss
+    // 6. Draw Bosses
+    if (this.havoc && this.havoc.active && this.havoc.isAlive) Sprites.drawHavoc(ctx, this.havoc);
     if (this.boss.active && this.boss.isAlive) {
       Sprites.drawBoss(ctx, this.boss);
     }
@@ -1300,7 +1336,7 @@ class Game {
     // 9 sectors matching sectorBounds: Beach, Ruins, Depot, Bridge, Bunker, Military, Fortress, Pre-Boss, Boss
     const sectorSkyColors = [
       // Sector 0: Beach — clear blue sky
-      ['#02043b', '#2c3e50', '#5c6bc0', '#f97316'],
+      ['#34283d', '#76515f', '#d08075', '#ffc47d'],
       // Sector 1: Ruins — dusty overcast
       ['#1f2937', '#4b5563', '#9ca3af', '#c26553'],
       // Sector 2: Depot — jungle twilight
@@ -1328,28 +1364,71 @@ class Game {
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
+    const isBeach = sectorIndex === 0;
+    if (isBeach) {
+      const seaGrad = ctx.createLinearGradient(0, 245, 0, 450);
+      seaGrad.addColorStop(0, '#735c6c');
+      seaGrad.addColorStop(0.35, '#4e6673');
+      seaGrad.addColorStop(1, '#283d4b');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, 245, this.width, 205);
+
+      // Distant island silhouettes frame the sunset horizon.
+      const drift = (this.cameraX * 0.035) % this.width;
+      const islands = [
+        [this.width * 0.18 - drift, 265, 70, 18],
+        [this.width * 0.51 - drift, 251, 94, 24],
+        [this.width * 0.87 - drift, 267, 62, 16]
+      ];
+      for (const [ix, iy, iw, ih] of islands) {
+        for (const wrapX of [ix, ix + this.width, ix - this.width]) {
+          ctx.fillStyle = 'rgba(57, 48, 63, 0.82)';
+          ctx.beginPath();
+          ctx.moveTo(wrapX - iw, iy + ih);
+          ctx.quadraticCurveTo(wrapX - iw * 0.46, iy - ih, wrapX, iy);
+          ctx.quadraticCurveTo(wrapX + iw * 0.46, iy - ih * 0.2, wrapX + iw, iy + ih);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+
+      // Broken bands of reflected sunset light shimmer on the water.
+      const sunScreenX = this.width * 0.72 - (this.cameraX * 0.035) % this.width;
+      for (let row = 0; row < 9; row++) {
+        const y = 282 + row * 17;
+        const halfWidth = Math.max(12, 72 - row * 6);
+        const shimmer = Math.sin(Date.now() * 0.002 + row * 1.7) * 12;
+        ctx.fillStyle = `rgba(255, 190, 132, ${0.24 - row * 0.018})`;
+        ctx.fillRect(sunScreenX - halfWidth + shimmer, y, halfWidth * 2 - row * 3, 2);
+        ctx.fillRect(sunScreenX - halfWidth * 0.55 - shimmer, y + 5, halfWidth, 1);
+      }
+      ctx.strokeStyle = 'rgba(255, 223, 190, 0.48)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 250); ctx.quadraticCurveTo(this.width * 0.52, 244, this.width, 252); ctx.stroke();
+    }
+
     // --- Sun with glow and rays (no parallax) ---
-    const sunX = this.width * 0.75;
-    const sunY = 140;
-    const sunRadius = 70;
+    const sunX = isBeach ? this.width * 0.72 - (this.cameraX * 0.035) % this.width : this.width * 0.75;
+    const sunY = isBeach ? 248 : 140;
+    const sunRadius = isBeach ? 47 : 70;
+    const sunColor = isBeach ? '#ffe0ad' : '#fbbf24';
     // Outer glow
     const glowGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius * 1.6);
-    glowGrad.addColorStop(0, 'rgba(254, 240, 138, 0.5)');
-    glowGrad.addColorStop(0.4, 'rgba(254, 240, 138, 0.15)');
+    glowGrad.addColorStop(0, isBeach ? 'rgba(255, 202, 157, 0.68)' : 'rgba(254, 240, 138, 0.5)');
+    glowGrad.addColorStop(0.4, isBeach ? 'rgba(255, 169, 145, 0.24)' : 'rgba(254, 240, 138, 0.15)');
     glowGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
     ctx.fillStyle = glowGrad;
     ctx.beginPath();
     ctx.arc(sunX, sunY, sunRadius * 1.6, 0, Math.PI * 2);
     ctx.fill();
     // Sun body
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = sunColor;
     ctx.beginPath();
     ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
     ctx.fill();
     // Sun rays with varying lengths
-    ctx.strokeStyle = 'rgba(254, 240, 138, 0.5)';
+    ctx.strokeStyle = isBeach ? 'rgba(254, 240, 138, 0.24)' : 'rgba(254, 240, 138, 0.5)';
     ctx.lineWidth = 2.5;
-    for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+    for (let a = 0; !isBeach && a < Math.PI * 2; a += Math.PI / 8) {
       const len1 = sunRadius * 1.15 + Math.sin(a * 3) * 12;
       const len2 = sunRadius * 1.45 + Math.cos(a * 2) * 18;
       ctx.beginPath();
@@ -1366,15 +1445,18 @@ class Game {
   // Drawn in screen space BEFORE camera translation. Faded, low-contrast.
   // =========================================================================
   drawDistantLayer(ctx) {
+    const isBeach = this.cameraX + this.width / 2 < 3000;
     // Distant hills — stony, distant, low contrast (stonowane tło)
-    const hillStone = this.getGroundPattern('#4d5d36', '#374633');
+    const hillStone = isBeach
+      ? this.getGroundPattern('#66515b', '#574652')
+      : this.getGroundPattern('#4d5d36', '#374633');
     ctx.fillStyle = hillStone;
     const hillOffset = (this.cameraX * 0.15) % 400;
     for (let x = -400; x < this.width + 400; x += 240) {
       const hx = x - hillOffset;
       ctx.beginPath();
       ctx.moveTo(hx, 340);
-      ctx.lineTo(hx + 60, 260);
+      ctx.lineTo(hx + 60, isBeach ? 276 : 260);
       ctx.lineTo(hx + 120, 340);
       ctx.fill();
       ctx.beginPath();
@@ -1401,9 +1483,10 @@ class Game {
     }
 
     // Distant tree silhouettes — dark, low contrast, behind the action
-    ctx.fillStyle = '#0f1d2b';
-    const dtOffset = (this.cameraX * 0.15) % 300;
-    for (let tx = -400; tx < this.width + 400; tx += 200) {
+    if (!isBeach) {
+      ctx.fillStyle = '#0f1d2b';
+      const dtOffset = (this.cameraX * 0.15) % 300;
+      for (let tx = -400; tx < this.width + 400; tx += 200) {
       const sx = tx - dtOffset;
       const h = 38 + Math.sin(sx * 0.06) * 10;
       // trunk
@@ -1423,6 +1506,7 @@ class Game {
       ctx.lineTo(sx + 10, 340 - h * 0.7);
       ctx.closePath();
       ctx.fill();
+      }
     }
 
     // Distant palms — heavily desaturated, faded
@@ -1489,7 +1573,8 @@ class Game {
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length);
 
-    // Destroyed infrastructure / debris (all sectors)
+    // Inland sectors use concrete rubble; the beach gets driftwood and obstacles.
+    if (sectorIndex !== 0) {
     ctx.fillStyle = '#3d2e1c';
     const debrisOffset = (this.cameraX * 0.25) % 150;
     for (let dx = -300; dx < this.width + 300; dx += 130) {
@@ -1517,6 +1602,21 @@ class Game {
     }
 
     // Mid-ground tree silhouettes — denser, more detail than distant layer
+    } else {
+      const driftwoodOffset = (this.cameraX * 0.25) % 310;
+      for (let x = -250; x < this.width + 350; x += 310) {
+        const dx = x - driftwoodOffset;
+        ctx.strokeStyle = '#49382f'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(dx, 343); ctx.lineTo(dx + 42, 336); ctx.stroke();
+        ctx.strokeStyle = '#8b6550'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(dx + 5, 340); ctx.lineTo(dx + 37, 335); ctx.stroke();
+        ctx.strokeStyle = '#332d2d'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(dx + 115, 344); ctx.lineTo(dx + 146, 320); ctx.moveTo(dx + 118, 320); ctx.lineTo(dx + 145, 344); ctx.stroke();
+        ctx.fillStyle = '#78604f'; ctx.fillRect(dx + 109, 342, 43, 5);
+      }
+    }
+
+    if (sectorIndex !== 0) {
     ctx.fillStyle = '#0f2a24';
     const mtOffset = (this.cameraX * 0.25) % 260;
     for (let tx = -400; tx < this.width + 400; tx += 150) {
@@ -1541,6 +1641,7 @@ class Game {
       ctx.fill();
     }
 
+    }
     // Sector-specific mid-ground vegetation
     if (sectorIndex === 0) {
       // Beach: faded palm clusters
@@ -1562,6 +1663,28 @@ class Game {
         ctx.quadraticCurveTo(cx + 12, 290, cx + 16, 305);
         ctx.quadraticCurveTo(cx + 14, 298, cx + 6, 310);
         ctx.fill();
+      }
+      // Broken landing pier and low coastal bunker silhouettes from the reference.
+      const pierOffset = (this.cameraX * 0.25) % 540;
+      const pierX = this.width * 0.55 - pierOffset;
+      for (const wrapX of [pierX, pierX + 540, pierX - 540]) {
+        ctx.fillStyle = '#3c3438';
+        ctx.fillRect(wrapX, 315, 108, 6);
+        ctx.fillStyle = '#6f5548';
+        ctx.fillRect(wrapX + 4, 313, 96, 3);
+        ctx.fillStyle = '#302b31';
+        for (let post = 0; post < 5; post++) ctx.fillRect(wrapX + 10 + post * 22, 319, 5, 25);
+
+        const bunkerX = wrapX - 230;
+        ctx.fillStyle = '#514b4c';
+        ctx.fillRect(bunkerX, 296, 94, 39);
+        ctx.fillStyle = '#37343a';
+        ctx.fillRect(bunkerX + 8, 305, 40, 14);
+        ctx.fillRect(bunkerX + 53, 302, 32, 5);
+        ctx.fillStyle = '#75645d';
+        ctx.fillRect(bunkerX + 4, 292, 84, 5);
+        ctx.fillStyle = '#282a31';
+        ctx.fillRect(bunkerX + 13, 308, 31, 8);
       }
     } else if (sectorIndex === 1) {
       // Ruins: broken pillars and rubble
@@ -1946,6 +2069,12 @@ class Game {
       }
     }
 
+    // Havoc shadow
+    if (this.havoc && this.havoc.active && this.havoc.isAlive) {
+      ctx.fillStyle = shadowColor; ctx.beginPath();
+      ctx.ellipse(this.havoc.x, this.havoc.y + this.havoc.height / 2 + 12, this.havoc.width / 2, 9, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
     // Boss shadow
     if (this.boss && this.boss.active && this.boss.isAlive) {
       const sx = this.boss.x - 16;
@@ -1996,7 +2125,10 @@ class Game {
     let weaponName = this.selectedHero.weaponTitle;
     let weaponColor = heroColor;
 
-    if (this.player.currentWeapon === 'HEAVY_MACHINE_GUN') {
+    if (this.player.inTank) {
+      weaponName = 'LEOPARD: ARMATA + MG';
+      weaponColor = '#4ade80';
+    } else if (this.player.currentWeapon === 'HEAVY_MACHINE_GUN') {
       weaponName = 'HEAVY M.G.';
       weaponColor = '#facc15';
     } else if (this.player.currentWeapon === 'SHOTGUN') {
@@ -2027,48 +2159,28 @@ class Game {
       ctx.fillText(`POWER: ${this.player.specialCooldown.toFixed(0)}s`, 74, 78);
     }
 
-    // Grenades & Lives - Show 3 hearts + lives count
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillText(`BOMB: ${this.player.grenades}`, this.width - 180, 28);
-
-    // Grenade Throw Button (dedicated UI button)
-    const btnX = this.width - 240;
-    const btnY = 20;
-    const btnW = 100;
-    const btnH = 24;
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(btnX, btnY, btnW, btnH);
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(btnX, btnY, btnW, btnH);
-    ctx.fillStyle = '#ef4444';
-    ctx.font = '10px "Press Start 2P", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('THROW [L]', btnX + btnW / 2, btnY + 17);
-    ctx.textAlign = 'left';
-
-    // Draw 3 heart icons for lives
-    const heartX = this.width - 200;
-    const heartY = 50;
-    const heartSize = 16;
-    const hearts = 3;
+    // Lives display: three evenly spaced icons and the exact remaining count.
     const lives = this.player.lives;
-
-    for (let i = 0; i < hearts; i++) {
+    const heartStartX = this.width - 150;
+    const heartY = 52;
+    for (let i = 0; i < 3; i++) {
+      const cx = heartStartX + i * 23;
       const isFilled = i < lives;
-      ctx.fillStyle = isFilled ? '#ef4444' : '#334155';
+      ctx.fillStyle = isFilled ? '#fb3d5d' : '#263449';
+      ctx.strokeStyle = isFilled ? '#fecdd3' : '#64748b';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(heartX + i * 22, heartY);
-      ctx.bezierCurveTo(heartX + i * 22 - 8, heartY - 8, heartX + i * 22 - 12, heartY - 4, heartX + i * 22, heartY);
-      ctx.bezierCurveTo(heartX + i * 22 + 12, heartY - 4, heartX + i * 22 + 8, heartY - 8, heartX + i * 22, heartY);
-      ctx.bezierCurveTo(heartX + i * 22 + 8, heartY - 8, heartX + i * 22 + 4, heartY - 4, heartX + i * 22, heartY + 8);
-      ctx.bezierCurveTo(heartX + i * 22 - 4, heartY - 4, heartX + i * 22 - 8, heartY - 8, heartX + i * 22, heartY);
+      ctx.moveTo(cx, heartY + 8);
+      ctx.bezierCurveTo(cx - 2, heartY + 6, cx - 10, heartY, cx - 10, heartY - 5);
+      ctx.bezierCurveTo(cx - 10, heartY - 12, cx - 2, heartY - 13, cx, heartY - 7);
+      ctx.bezierCurveTo(cx + 2, heartY - 13, cx + 10, heartY - 12, cx + 10, heartY - 5);
+      ctx.bezierCurveTo(cx + 10, heartY, cx + 2, heartY + 6, cx, heartY + 8);
       ctx.fill();
+      ctx.stroke();
     }
-
-    ctx.fillStyle = '#ef4444';
-    ctx.font = '9px "Press Start 2P", monospace';
-    ctx.fillText(`LIVES: ${lives}`, this.width - 140, 58);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.fillText(`× ${lives}`, this.width - 66, 56);
 
     ctx.restore();
 
@@ -2079,11 +2191,21 @@ class Game {
       ctx.font = '9px "Press Start 2P", monospace';
       ctx.fillStyle = '#4ade80';
       ctx.fillText(`SLUG ARMOR: [${'♥'.repeat(Math.max(0, activeTank.hp))}]`, this.width - 260, 76);
+      if (activeTank.reloadTimer > 0) {
+        const barX = this.width - 260, barY = 84, barW = 220, barH = 12;
+        const progress = 1 - activeTank.reloadTimer / activeTank.reloadDuration;
+        ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(barX - 3, barY - 2, barW + 6, barH + 14);
+        ctx.fillStyle = '#1f2937'; ctx.fillRect(barX, barY, barW, barH);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, progress)), barH);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.strokeRect(barX, barY, barW, barH);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '7px "Press Start 2P", monospace'; ctx.fillText('RELOADING', barX, barY + 22);
+      }
       ctx.restore();
     }
 
     // Boss Health Bar
-    if (this.boss.active && this.boss.isAlive) {
+    const activeBoss = this.havoc && this.havoc.active && this.havoc.isAlive ? this.havoc : this.boss;
+    if (activeBoss && activeBoss.active && activeBoss.isAlive) {
       const barWidth = 420;
       const barHeight = 16;
       const barX = (this.width - barWidth) / 2;
@@ -2094,12 +2216,12 @@ class Game {
 
       ctx.font = '10px "Press Start 2P", monospace';
       ctx.fillStyle = '#ef4444';
-      ctx.fillText('BOSS: IRON BEHEMOTH', barX, barY - 4);
+      ctx.fillText('BOSS: ' + (activeBoss.isHavoc ? 'HAVOC' : 'IRON BEHEMOTH'), barX, barY - 4);
 
       ctx.fillStyle = '#450a0a';
       ctx.fillRect(barX, barY, barWidth, barHeight);
 
-      const hpPct = Math.max(0, this.boss.hp / this.boss.maxHp);
+      const hpPct = Math.max(0, activeBoss.hp / activeBoss.maxHp);
       ctx.fillStyle = hpPct > 0.4 ? '#ef4444' : '#eab308';
       ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
 
@@ -2134,7 +2256,7 @@ class Game {
       ctx.fillText('WARNING! BOSS APPROACHING!', this.width / 2, this.height / 2 - 20);
       ctx.font = '12px "Press Start 2P", monospace';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('TARGET: THE IRON BEHEMOTH BATTLESHIP', this.width / 2, this.height / 2 + 10);
+      ctx.fillText('TARGET: ' + (this.bossWarningName || 'HAVOC'), this.width / 2, this.height / 2 + 10);
       ctx.restore();
     }
 

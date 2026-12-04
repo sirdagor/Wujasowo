@@ -113,6 +113,95 @@ html, body {
   text-shadow: 0 0 5px rgba(251, 191, 36, 0.5);
 }
 
+/* Refined arcade marquee */
+#arcade-marquee {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(14px, 2.4vw, 36px);
+  min-height: 92px;
+  padding: 10px clamp(16px, 2.5vw, 36px);
+}
+
+.marquee-logo {
+  min-width: 0;
+  gap: clamp(6px, 0.8vw, 14px);
+  flex-wrap: wrap;
+  align-items: center;
+  line-height: 0.95;
+}
+
+.marquee-logo .metal { font-size: clamp(30px, 3.2vw, 48px); }
+.marquee-logo .slug { font-size: clamp(34px, 3.7vw, 54px); }
+
+.marquee-logo .badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 8px 11px;
+  font-size: clamp(7px, 0.58vw, 9px);
+  letter-spacing: 0.04em;
+  transform: translateY(2px);
+}
+
+.marquee-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  width: max-content;
+  max-width: 30vw;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.marquee-sub span:first-child {
+  color: #fbbf24;
+  letter-spacing: 0.14em;
+}
+
+.marquee-sub span:nth-child(2) {
+  color: #fff3c4;
+  letter-spacing: 0.08em;
+}
+
+.marquee-sub small {
+  padding-top: 5px;
+  border-top: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fca5a5;
+  font: 8px/1.5 var(--font-arcade);
+  letter-spacing: 0.04em;
+}
+
+.marquee-sub .creator-credit {
+  padding-top: 0;
+  border-top: 0;
+  color: #cbd5e1;
+  font-size: 5px;
+  letter-spacing: 0.02em;
+  opacity: 0.72;
+}
+
+@media (max-width: 900px) {
+  #arcade-marquee {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .marquee-logo { justify-content: center; }
+  .marquee-sub {
+    width: 100%;
+    max-width: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 12px;
+    text-align: center;
+    font-size: 8px;
+  }
+  .marquee-sub small { padding-top: 0; border-top: 0; }
+}
+
 /* ==========================================================================
    SCREEN BEZEL & CANVAS CONTAINER
    ========================================================================== */

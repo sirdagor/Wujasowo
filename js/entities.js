@@ -265,24 +265,23 @@ class Player {
   fireWeapon(bullets, particles, audio) {
     this.muzzleFlashTimer = 0.08;
 
-    // Origin of bullet
-    let bx = this.x + (this.facing * 18);
-    let by = this.y - 4;
+    // Keep projectile origins on the same muzzle point used by the flash effect.
+    const muzzle = this.getMuzzleOffset();
+    let bx = this.x + (this.facing * muzzle.x);
+    let by = this.y + muzzle.y;
     let bvx = this.facing * 880;
     let bvy = 0;
 
     if (this.aimDir === 'UP') {
-      bx = this.x + (this.facing * 5);
-      by = this.y - 32;
+      bx = this.x + (this.facing * muzzle.x);
+      by = this.y + muzzle.y;
       bvx = 0;
       bvy = -880;
     } else if (this.aimDir === 'DOWN' && !this.onGround) {
-      bx = this.x + (this.facing * 5);
-      by = this.y + 26;
+      bx = this.x + (this.facing * muzzle.x);
+      by = this.y + muzzle.y;
       bvx = 0;
       bvy = 880;
-    } else if (this.isCrouching) {
-      by = this.y + 7;
     }
 
     // Eject Brass Shell Casing
@@ -358,6 +357,15 @@ class Player {
     }
   }
 
+  getMuzzleOffset() {
+    const heroId = (this.hero && this.hero.id ? this.hero.id : 'BADZIEJEK').toLowerCase();
+    if (this.aimDir === 'UP') return { x: 4, y: -38 };
+    if (this.aimDir === 'DOWN') return { x: 4, y: 30 };
+    const x = heroId === 'alsoomese' ? 42 : heroId === 'badziejek' ? 34 : 32;
+    const y = this.isCrouching ? -2 : heroId === 'alsoomese' ? -24 : heroId === 'badziejek' ? -22 : -14;
+    return { x, y };
+  }
+
   takeDamage(amount, particles, audio) {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
     if (this.godMode) return;
@@ -430,8 +438,8 @@ class SlugTank {
     this.y = y;
     this.vx = 0;
     this.vy = 0;
-    this.width = 105;
-    this.height = 62;
+    this.width = 195;
+    this.height = 92;
     this.facing = 1;
     this.hp = 4;
     this.maxHp = 4;
@@ -442,8 +450,16 @@ class SlugTank {
     this.fireCooldown = 0;
     this.cannonCooldown = 0;
     this.vulcanFlashTimer = 0;
+    this.animTimer = 0;
+    this.mgAnimTimer = 0;
+    this.cannonAnimTimer = 0;
+    this.hitAnimTimer = 0;
     this.invulnerableTimer = 0;
-    this.cannonAmmo = 15;
+    this.cannonAmmo = Infinity;
+    this.shotsSinceReload = 0;
+    this.shotsPerReload = 10;
+    this.reloadDuration = 2.0;
+    this.reloadTimer = 0;
   }
 
   update(dt, input, player, platforms, bullets, particles, audio) {
@@ -452,6 +468,11 @@ class SlugTank {
     if (this.fireCooldown > 0) this.fireCooldown -= dt;
     if (this.cannonCooldown > 0) this.cannonCooldown -= dt;
     if (this.vulcanFlashTimer > 0) this.vulcanFlashTimer -= dt;
+    if (this.mgAnimTimer > 0) this.mgAnimTimer = Math.max(0, this.mgAnimTimer - dt);
+    if (this.cannonAnimTimer > 0) this.cannonAnimTimer = Math.max(0, this.cannonAnimTimer - dt);
+    if (this.hitAnimTimer > 0) this.hitAnimTimer = Math.max(0, this.hitAnimTimer - dt);
+    if (this.reloadTimer > 0) this.reloadTimer = Math.max(0, this.reloadTimer - dt);
+    this.animTimer += dt;
 
     const gravity = 1200;
 
@@ -481,12 +502,12 @@ class SlugTank {
       }
 
       // Fire Twin Vulcan Minigun - Rockets instead of bullets
-      if (input.fire && this.fireCooldown <= 0) {
+      if (input.fire && this.fireCooldown <= 0 && this.reloadTimer <= 0) {
         this.fireVulcan(bullets, audio);
       }
 
       // Fire Heavy Tank Cannon
-      if (input.grenade && this.cannonCooldown <= 0 && this.cannonAmmo > 0) {
+      if (input.grenade && this.cannonCooldown <= 0 && this.reloadTimer <= 0) {
         this.fireCannon(bullets, particles, audio);
       }
 
@@ -528,45 +549,41 @@ class SlugTank {
   }
 
   fireVulcan(bullets, audio) {
-    this.fireCooldown = 0.5; // Significant delay between rocket salvos
+    this.fireCooldown = 0.5;
+    this.mgAnimTimer = 0.25;
     this.vulcanFlashTimer = 0.08;
-
-    const angle = this.facing === 1 ? this.cannonAngle : Math.PI - this.cannonAngle;
-    const bvx = Math.cos(angle) * 700;
-    const bvy = Math.sin(angle) * 700;
-
-    const bx = this.x + Math.cos(angle) * 36;
-    const by = this.y - 12 + Math.sin(angle) * 36;
-
-    // Tank fires rockets instead of bullets
-    const rocket = new Bullet(bx, by, bvx, bvy, 5, 'ROCKET', false);
-    rocket.radius = 10; // Larger rocket projectile
-    bullets.push(rocket);
-    audio.playRocket();
+    const bx = this.x + this.facing * 55;
+    const by = this.y - 12;
+    bullets.push(new Bullet(bx, by, this.facing * 700, 0, 1, 'PISTOL', false));
+    this.registerTankShot();
+    audio.playMachineGun();
   }
 
   fireCannon(bullets, particles, audio) {
     this.cannonCooldown = 0.6;
-    this.cannonAmmo--;
+    this.cannonAnimTimer = 0.36;
+    const angle = this.facing === 1 ? this.cannonAngle : Math.PI - this.cannonAngle;
+    const cx = this.x + Math.cos(angle) * 100;
+    const cy = this.y - 9 + Math.sin(angle) * 100;
+    const rocket = new Bullet(cx, cy, Math.cos(angle) * 620, Math.sin(angle) * 620, 10, 'ROCKET', false);
+    rocket.radius = 10;
+    rocket.life = 3.5;
+    rocket.isPlayerTankRocket = true;
+    bullets.push(rocket);
+    this.registerTankShot();
+    audio.playRocket();
 
-    const cx = this.x + this.facing * 48;
-    const cy = this.y;
-    const cvx = this.facing * 750;
+    this.vx = -this.facing * 35;
+    for (let i = 0; i < 10; i++) {
+      particles.push(new Particle(cx, cy, Math.cos(angle) * (80 + Math.random() * 120), Math.sin(angle) * (80 + Math.random() * 120) + (Math.random() - 0.5) * 60, '#f59e0b', 0.35));
+    }
+  }
 
-    bullets.push(new Bullet(cx, cy, cvx, 0, 10, 'TANK_SHELL', false));
-    audio.playSlugCannon();
-
-    // Recoil knockback
-    this.vx = -this.facing * 180;
-
-    // Muzzle blast smoke
-    for (let i = 0; i < 12; i++) {
-      particles.push(new Particle(
-        cx, cy,
-        this.facing * (100 + Math.random() * 150),
-        (Math.random() - 0.5) * 80,
-        '#f59e0b', 0.4
-      ));
+  registerTankShot() {
+    this.shotsSinceReload++;
+    if (this.shotsSinceReload >= this.shotsPerReload) {
+      this.shotsSinceReload = 0;
+      this.reloadTimer = this.reloadDuration;
     }
   }
 
@@ -574,6 +591,7 @@ class SlugTank {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
     if (this.invulnerableTimer > 0) return;
     this.hp -= amount;
+    this.hitAnimTimer = 0.42;
     this.invulnerableTimer = 1.5;
     audio.playExplosion(0.8);
 
@@ -602,6 +620,9 @@ class Enemy {
     this.isAlive = true;
     this.flashTimer = 0;
     this.animTimer = 0;
+    this.attackAnimTimer = 0;
+    this.attackDidHit = false;
+    this.hitAnimTimer = 0;
 
     if (type === 'INFANTRY') {
       this.width = 34;
@@ -616,8 +637,8 @@ class Enemy {
       this.shieldHp = 4; // Shield breaks after 4 hits
       this.attackCooldown = 1.0; // Faster firing
     } else if (type === 'TANK') {
-      this.width = 105;
-      this.height = 56;
+      this.width = 142;
+      this.height = 72;
       this.hp = 18;
       this.attackCooldown = 1.6; // Faster firing
     } else if (type === 'HELICOPTER') {
@@ -652,8 +673,15 @@ class Enemy {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
 
     if (this.flashTimer > 0) this.flashTimer -= dt;
+    if (this.attackAnimTimer > 0) this.attackAnimTimer = Math.max(0, this.attackAnimTimer - dt);
+    if (this.hitAnimTimer > 0) this.hitAnimTimer = Math.max(0, this.hitAnimTimer - dt);
     this.attackCooldown -= dt;
     this.animTimer += dt;
+    if (this.type === 'HELICOPTER' || this.type === 'HELICOPTER_ROCKET' || this.type === 'HELICOPTER_MINIGUN') {
+      // The sprite uses a tiny blade wobble for a pixel-art motion illusion,
+      // not a full rotating rotor.
+      this.rotorAngle = Math.sin(this.animTimer * 32) * 0.018;
+    }
 
     // Face player
     this.facing = player.x < this.x ? -1 : 1;
@@ -689,17 +717,30 @@ class Enemy {
       this.applyPhysics(dt, platforms);
 
     } else if (this.type === 'SHIELD') {
-      // Shield trooper advances steadily
-      if (distToPlayer < 400 && distToPlayer > 80) {
+      // The shield trooper closes distance, stops, then completes a full bash.
+      if (this.attackAnimTimer > 0) {
+        this.vx = 0;
+        if (!this.attackDidHit && this.attackAnimTimer <= 0.28) {
+          this.attackDidHit = true;
+          const verticalDistance = Math.abs(player.y - this.y);
+          if (distToPlayer <= 62 && verticalDistance < 58 && (player.x - this.x) * this.facing > 0) {
+            player.takeDamage(1, particles, audio);
+            audio.playKnife();
+            for (let i = 0; i < 5; i++) {
+              particles.push(new Particle(this.x + this.facing * 22, this.y - 5, this.facing * (50 + Math.random() * 80), (Math.random() - 0.5) * 90, '#cbd5e1', 0.22));
+            }
+          }
+        }
+      } else if (distToPlayer < 400 && distToPlayer > 62) {
         this.vx = this.facing * 45;
       } else {
         this.vx = 0;
       }
 
-      if (this.attackCooldown <= 0 && distToPlayer < 400) {
-        this.attackCooldown = 1.8;
-        bullets.push(new Bullet(this.x + this.facing * 18, this.y - 2, this.facing * 500, 0, 1, 'PISTOL', true, this.type));
-        audio.playPistol();
+      if (this.attackAnimTimer <= 0 && this.attackCooldown <= 0 && distToPlayer <= 62) {
+        this.attackCooldown = 1.45;
+        this.attackAnimTimer = 0.56;
+        this.attackDidHit = false;
       }
 
       this.applyPhysics(dt, platforms);
@@ -714,7 +755,8 @@ class Enemy {
 
       if (this.attackCooldown <= 0 && distToPlayer < 650) {
         this.attackCooldown = 2.5;
-        bullets.push(new Bullet(this.x + this.facing * 34, this.y - 12, this.facing * 400, 0, 2, 'TANK_SHELL', true, this.type));
+        this.attackAnimTimer = 0.48;
+        bullets.push(new Bullet(this.x + this.facing * 78, this.y - 16, this.facing * 400, 0, 2, 'TANK_SHELL', true, this.type));
         audio.playSlugCannon();
       }
 
@@ -854,6 +896,7 @@ class Enemy {
 
     this.hp -= amount;
     this.flashTimer = 0.08;
+    if (this.type === 'TANK') this.hitAnimTimer = 0.42;
     audio.playEnemyHit();
 
     if (this.hp <= 0) {
@@ -895,6 +938,11 @@ class Boss {
     this.moveDirection = 1; // 1 = right, -1 = left
     this.moveTimer = 0;
     this.specialAttackTimer = 0;
+    this.attackAnimTimer = 0;
+    this.attackAnimType = 'cannon';
+    this.facing = -1;
+    this.animTimer = 0;
+    this.vx = 0;
   }
 
   update(dt, player, bullets, particles, audio) {
@@ -902,8 +950,14 @@ class Boss {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
 
     if (this.flashTimer > 0) this.flashTimer -= dt;
+    if (this.attackAnimTimer > 0) this.attackAnimTimer = Math.max(0, this.attackAnimTimer - dt);
     this.attackTimer -= dt;
     this.moveTimer += dt;
+    this.animTimer += dt;
+    const previousX = this.x;
+    this.facing = player.x < this.x ? -1 : 1;
+    this.targetX = player.x;
+    this.targetY = player.y;
 
     // Aggressive movement pattern - move towards player and back
     const targetX = player.x + 200;
@@ -914,15 +968,18 @@ class Boss {
       this.x += Math.sin(Date.now() * 0.002) * 45 * dt;
     }
 
-    // Phase checks (3 phases)
+    this.vx = dt > 0 ? (this.x - previousX) / dt : 0;
+
+    // Phase checks (3 phases); initialize the phase-three timer only once on entry.
+    const previousPhase = this.phase;
     if (this.hp < this.maxHp * 0.35) {
       this.phase = 3; // Red Overdrive Frenzy
-      this.specialAttackTimer = 0;
     } else if (this.hp < this.maxHp * 0.70) {
       this.phase = 2; // Armored Barrage
     } else {
       this.phase = 1;
     }
+    if (this.phase === 3 && previousPhase < 3) this.specialAttackTimer = 2.5;
 
     // Faster attacks in higher phases
     if (this.attackTimer <= 0) {
@@ -1022,7 +1079,7 @@ class Boss {
       this.isAlive = false;
       this.hp = 0;
       audio.playExplosion(2.0);
-      audio.speak("Mission Complete!");
+      if (!this.isHavoc) audio.speak("Mission Complete!");
 
       // Massive chain of victory explosions
       for (let i = 0; i < 24; i++) {
@@ -1041,6 +1098,67 @@ class Boss {
   }
 }
 
+class HavocBoss extends Boss {
+  constructor(x, y) {
+    super(x, y);
+    this.width = 280; this.height = 150;
+    this.hp = 1500; this.maxHp = 1500;
+    this.attackTimer = 2.0;
+    this.isHavoc = true;
+  }
+
+  performAttack(player, bullets, audio) {
+    this.attackFacing = player.x < this.x ? -1 : 1;
+    this.facing = this.attackFacing;
+    this.shotTargetX = player.x;
+    this.shotTargetY = player.y - 20;
+    const cannonX = this.x + (player.x < this.x ? -55 : 55);
+    const cannonY = this.y + 16;
+    const dx = player.x - cannonX;
+    const dy = (player.y - 20) - cannonY;
+    this.attackAnimType = Math.random() < 0.48 ? 'cannon' : 'rocket';
+    this.attackAnimTimer = this.attackAnimType === 'rocket' ? 0.8 : 0.65;
+    if (this.attackAnimType === 'cannon') {
+      audio.playSlugCannon();
+      for (const spread of [-0.12, 0, 0.12]) {
+        const angle = Math.atan2(dy, dx) + spread;
+        bullets.push(new Bullet(cannonX, cannonY, Math.cos(angle) * 520, Math.sin(angle) * 520, 2, 'TANK_SHELL', true, 'HAVOC'));
+      }
+      return;
+    }
+
+    audio.playRocket();
+    const count = this.phase >= 3 ? 2 : 1;
+    for (let i = 0; i < count; i++) {
+      const spread = (i - (count - 1) / 2) * 0.12;
+      const angle = Math.atan2(dy, dx) + spread;
+      const missile = new Bullet(cannonX, cannonY, Math.cos(angle) * 340, Math.sin(angle) * 340, 2, 'ROCKET', true, 'HAVOC NAPALM');
+      missile.radius = 8; missile.life = 3.2; missile.isNapalm = true;
+      bullets.push(missile);
+    }
+  }
+
+  performSpecialFrenzy(player, bullets, audio) {
+    // A compact, player-directed napalm volley replaces the heavy screen-filling barrage.
+    this.attackFacing = player.x < this.x ? -1 : 1;
+    this.facing = this.attackFacing;
+    this.shotTargetX = player.x;
+    this.shotTargetY = player.y - 18;
+    this.attackAnimTimer = 0.8;
+    this.attackAnimType = 'rocket';
+    audio.playRocket();
+    const cannonX = this.x + (player.x < this.x ? -55 : 55);
+    const cannonY = this.y + 16;
+    const baseAngle = Math.atan2((player.y - 18) - cannonY, player.x - cannonX);
+    for (const spread of [-0.10, 0.10]) {
+      const angle = baseAngle + spread;
+      const missile = new Bullet(cannonX, cannonY, Math.cos(angle) * 360, Math.sin(angle) * 360, 3, 'ROCKET', true, 'HAVOC NAPALM');
+      missile.radius = 9; missile.life = 3.5; missile.isNapalm = true;
+      bullets.push(missile);
+    }
+  }
+}
+
 // ============================================================================
 // PRISONER OF WAR (POW)
 // ============================================================================
@@ -1052,15 +1170,47 @@ class POW {
     this.isFreed = false;
     this.isDone = false;
     this.fleeTimer = 0;
+    this.animTimer = Math.random() * 2;
+    this.vy = 0;
+    this.width = 36;
+    this.height = 76;
   }
 
-  update(dt, pickups, audio) {
+  snapToGround(platforms) {
+    const feet = this.y + 30;
+    let landing = null;
+    for (const platform of platforms || []) {
+      const overlaps = this.x + this.width / 2 > platform.x && this.x - this.width / 2 < platform.x + platform.w;
+      if (overlaps && platform.y >= feet && (!landing || platform.y < landing.y)) landing = platform;
+    }
+    this.y = (landing ? landing.y : 450) - 30;
+    this.vy = 0;
+  }
+
+  update(dt, platforms, pickups, audio) {
+    this.animTimer = (this.animTimer || 0) + dt;
+    const previousFeet = this.y + 30;
+    this.vy = Math.min(900, this.vy + 1200 * dt);
+    this.y += this.vy * dt;
+
     if (this.isFreed && !this.isDone) {
       this.fleeTimer += dt;
-      // Salutes, then runs off screen to the left!
-      if (this.fleeTimer > 1.2) {
+      // Start running after the release sequence and keep moving along the ground.
+      if (this.fleeTimer > 1.0) {
         this.x -= 160 * dt;
         if (this.x < -100) this.isDone = true;
+      }
+    }
+
+    const currentFeet = this.y + 30;
+    if (this.vy >= 0) {
+      for (const platform of platforms || []) {
+        const overlaps = this.x + this.width / 2 > platform.x && this.x - this.width / 2 < platform.x + platform.w;
+        if (overlaps && previousFeet <= platform.y && currentFeet >= platform.y) {
+          this.y = platform.y - 30;
+          this.vy = 0;
+          break;
+        }
       }
     }
   }
@@ -1134,9 +1284,10 @@ class Bullet {
     this.life -= dt;
     if (this.life <= 0) this.isAlive = false;
 
-    // Rocket smoke trail
-    if (this.type === 'ROCKET' && Math.random() < 0.6 && particles) {
-      particles.push(new Particle(this.x, this.y, -this.vx * 0.1, -this.vy * 0.1, '#94a3b8', 0.25));
+    // Keep ordinary rockets smoky; Havoc napalm leaves a lighter orange flame trail.
+    if (this.type === 'ROCKET' && particles && Math.random() < (this.isNapalm ? 0.28 : 0.6)) {
+      const color = this.isNapalm ? (Math.random() < 0.5 ? '#fb923c' : '#7c2d12') : '#94a3b8';
+      particles.push(new Particle(this.x, this.y, -this.vx * 0.1, -this.vy * 0.1, color, this.isNapalm ? 0.32 : 0.25));
     }
   }
 }
@@ -1237,6 +1388,14 @@ class Grenade {
         }
 
         // Damage boss if close
+        if (game.havoc && game.havoc.active && game.havoc.isAlive) {
+          const hDist = Math.hypot(game.havoc.x - this.x, game.havoc.y - this.y);
+          if (hDist < 150) {
+            const killed = game.havoc.takeDamage(8, particles, audio);
+            if (killed) game.player.score += 7000;
+          }
+        }
+
         if (game.boss && game.boss.active && game.boss.isAlive) {
           const bDist = Math.hypot(game.boss.x - this.x, game.boss.y - this.y);
           if (bDist < 130) {
@@ -1339,12 +1498,12 @@ class BattleGate {
     this.barrierX = x + width;
     this.width = width;
     this.name = name;
-    this.requiredKills = requiredKills;
+    // Keep each lockdown brisk: 4–6 opponents total, scaled to the original arena size.
+    this.requiredKills = Math.max(4, Math.min(6, Math.ceil(requiredKills * 0.4)));
     this.kills = 0;
     this.active = false;
     this.isCleared = false;
     this.clearBannerTimer = 0;
-    this.spawnTimer = 1.0;
     this.spawnedCount = 0;
   }
 
@@ -1357,6 +1516,9 @@ class BattleGate {
     // Trigger lockdown when player approaches
     if (!this.active && player.x >= this.triggerX) {
       this.active = true;
+      // Put the full encounter on the field as soon as the gate closes so the
+      // player can fight continuously instead of waiting for timed waves.
+      while (this.spawnedCount < this.requiredKills) this.spawnReinforcement(game);
       if (audio) {
         try {
           audio.playBossAlarm();
@@ -1369,13 +1531,6 @@ class BattleGate {
       // Prevent player from walking past the active barrier
       if (player.x > this.barrierX - 45) {
         player.x = this.barrierX - 45;
-      }
-
-      // Reinforcement wave spawns
-      this.spawnTimer -= dt;
-      if (this.spawnTimer <= 0 && this.spawnedCount < this.requiredKills) {
-        this.spawnTimer = 2.4;
-        this.spawnReinforcement(game);
       }
 
       // Check if arena is cleared
@@ -1401,13 +1556,12 @@ class BattleGate {
   spawnReinforcement(game) {
     if (!game) return;
     this.spawnedCount++;
-    const types = ['INFANTRY', 'INFANTRY', 'INFANTRY', 'TANK'];
-    if (this.spawnedCount % 3 === 0) types.push('TANK');
-    if (this.spawnedCount % 4 === 0) types.push('HELICOPTER');
-    const type = types[Math.floor(Math.random() * types.length)];
-    const spawnX = this.barrierX - 60 - Math.random() * 220;
-    const spawnY = type === 'HELICOPTER' ? 175 : 440;
-    game.spawnEnemy(spawnX, spawnY, type);
+    const isFinalHeavy = this.spawnedCount === this.requiredKills && this.requiredKills >= 5;
+    const type = isFinalHeavy ? 'TANK' : Math.random() < 0.18 ? 'SHIELD' : 'INFANTRY';
+    const slot = this.spawnedCount - 1;
+    const spacing = this.width / Math.max(1, this.requiredKills);
+    const spawnX = this.x + 45 + spacing * slot + (Math.random() - 0.5) * 24;
+    game.spawnEnemy(spawnX, 440, type);
   }
 }
 

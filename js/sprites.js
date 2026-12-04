@@ -34,50 +34,75 @@ const SpriteSheet = {
       portrait_alsoomese: 'assets/portraits/alsoomese.png',
       portrait_marewik: 'assets/portraits/marewik.png',
 
-      // Badziejek Full Animation Frames
-      badziejek_idle: 'assets/sprites/badziejek_idle.png',
+      // Blazejek (Badziejek) animation frames
+      badziejek_idle: 'assets/sprites/badziejek_idle1.png',
       badziejek_idle1: 'assets/sprites/badziejek_idle1.png',
       badziejek_idle2: 'assets/sprites/badziejek_idle2.png',
       badziejek_idle3: 'assets/sprites/badziejek_idle3.png',
       badziejek_idle4: 'assets/sprites/badziejek_idle4.png',
+      badziejek_idle5: 'assets/sprites/badziejek_idle5.png',
+      badziejek_idle6: 'assets/sprites/badziejek_idle6.png',
       badziejek_run1: 'assets/sprites/badziejek_run1.png',
       badziejek_run2: 'assets/sprites/badziejek_run2.png',
       badziejek_run3: 'assets/sprites/badziejek_run3.png',
       badziejek_run4: 'assets/sprites/badziejek_run4.png',
-      badziejek_jump: 'assets/sprites/badziejek_jump.png',
+      badziejek_run5: 'assets/sprites/badziejek_run5.png',
+      badziejek_run6: 'assets/sprites/badziejek_run6.png',
+      badziejek_run7: 'assets/sprites/badziejek_run7.png',
+      badziejek_run8: 'assets/sprites/badziejek_run8.png',
+      badziejek_run9: 'assets/sprites/badziejek_run9.png',
+      badziejek_run10: 'assets/sprites/badziejek_run10.png',
+      badziejek_run11: 'assets/sprites/badziejek_run11.png',
+      badziejek_run12: 'assets/sprites/badziejek_run12.png',
+      badziejek_run13: 'assets/sprites/badziejek_run13.png',
+      badziejek_run14: 'assets/sprites/badziejek_run14.png',
+      badziejek_run15: 'assets/sprites/badziejek_run15.png',
+      badziejek_run16: 'assets/sprites/badziejek_run16.png',
+      badziejek_run17: 'assets/sprites/badziejek_run17.png',
+      badziejek_run18: 'assets/sprites/badziejek_run18.png',
       badziejek_jump1: 'assets/sprites/badziejek_jump1.png',
       badziejek_jump2: 'assets/sprites/badziejek_jump2.png',
       badziejek_jump3: 'assets/sprites/badziejek_jump3.png',
-      badziejek_shoot: 'assets/sprites/badziejek_shoot.png',
       badziejek_shoot1: 'assets/sprites/badziejek_shoot1.png',
       badziejek_shoot2: 'assets/sprites/badziejek_shoot2.png',
       badziejek_shoot3: 'assets/sprites/badziejek_shoot3.png',
-      badziejek_crouch: 'assets/sprites/badziejek_crouch.png',
+      badziejek_shoot4: 'assets/sprites/badziejek_shoot4.png',
       badziejek_crouch1: 'assets/sprites/badziejek_crouch1.png',
       badziejek_crouch2: 'assets/sprites/badziejek_crouch2.png',
+      badziejek_crouch3: 'assets/sprites/badziejek_crouch3.png',
 
-      // Alsoomese Full Animation Frames
-      alsoomese_idle: 'assets/sprites/alsoomese_idle.png',
+      // Alomese (Alsoomese) animation frames
+      alsoomese_idle: 'assets/sprites/alsoomese_idle1.png',
       alsoomese_idle1: 'assets/sprites/alsoomese_idle1.png',
       alsoomese_idle2: 'assets/sprites/alsoomese_idle2.png',
       alsoomese_idle3: 'assets/sprites/alsoomese_idle3.png',
       alsoomese_idle4: 'assets/sprites/alsoomese_idle4.png',
+      alsoomese_idle5: 'assets/sprites/alsoomese_idle5.png',
       alsoomese_run1: 'assets/sprites/alsoomese_run1.png',
       alsoomese_run2: 'assets/sprites/alsoomese_run2.png',
       alsoomese_run3: 'assets/sprites/alsoomese_run3.png',
       alsoomese_run4: 'assets/sprites/alsoomese_run4.png',
-      alsoomese_jump: 'assets/sprites/alsoomese_jump.png',
+      alsoomese_run5: 'assets/sprites/alsoomese_run5.png',
+      alsoomese_run6: 'assets/sprites/alsoomese_run6.png',
+      alsoomese_run7: 'assets/sprites/alsoomese_run7.png',
+      alsoomese_run8: 'assets/sprites/alsoomese_run8.png',
+      alsoomese_run9: 'assets/sprites/alsoomese_run9.png',
       alsoomese_jump1: 'assets/sprites/alsoomese_jump1.png',
       alsoomese_jump2: 'assets/sprites/alsoomese_jump2.png',
       alsoomese_jump3: 'assets/sprites/alsoomese_jump3.png',
-      alsoomese_shoot: 'assets/sprites/alsoomese_shoot.png',
       alsoomese_shoot1: 'assets/sprites/alsoomese_shoot1.png',
       alsoomese_shoot2: 'assets/sprites/alsoomese_shoot2.png',
       alsoomese_shoot3: 'assets/sprites/alsoomese_shoot3.png',
-      alsoomese_crouch: 'assets/sprites/alsoomese_crouch.png',
+      alsoomese_shoot4: 'assets/sprites/alsoomese_shoot4.png',
+      alsoomese_shoot5: 'assets/sprites/alsoomese_shoot5.png',
+      alsoomese_shoot6: 'assets/sprites/alsoomese_shoot6.png',
+      alsoomese_shoot7: 'assets/sprites/alsoomese_shoot7.png',
+      alsoomese_shoot8: 'assets/sprites/alsoomese_shoot8.png',
+      alsoomese_shoot9: 'assets/sprites/alsoomese_shoot9.png',
       alsoomese_crouch1: 'assets/sprites/alsoomese_crouch1.png',
       alsoomese_crouch2: 'assets/sprites/alsoomese_crouch2.png',
-
+      alsoomese_crouch3: 'assets/sprites/alsoomese_crouch3.png',
+      alsoomese_crouch4: 'assets/sprites/alsoomese_crouch4.png',
       // Marewik Full Animation Frames
       marewik_idle: 'assets/sprites/marewik_idle.png',
       marewik_idle1: 'assets/sprites/marewik_idle1.png',
@@ -134,7 +159,189 @@ const SpriteSheet = {
       item_crate: 'assets/sprites/item_crate.png',
       item_heart: 'assets/sprites/item_heart.png',
       item_medal: 'assets/sprites/item_medal.png',
-      item_grenade: 'assets/sprites/item_grenade.png'
+      item_grenade: 'assets/sprites/item_grenade.png',
+      enemy_soldier_idle_1: 'assets/sprites/enemy_soldier_idle_1.png',
+      enemy_soldier_idle_2: 'assets/sprites/enemy_soldier_idle_2.png',
+      enemy_soldier_idle_3: 'assets/sprites/enemy_soldier_idle_3.png',
+      enemy_soldier_idle_4: 'assets/sprites/enemy_soldier_idle_4.png',
+      enemy_soldier_idle_5: 'assets/sprites/enemy_soldier_idle_5.png',
+      enemy_soldier_idle_6: 'assets/sprites/enemy_soldier_idle_6.png',
+      enemy_soldier_idle_7: 'assets/sprites/enemy_soldier_idle_7.png',
+      enemy_soldier_walk_1: 'assets/sprites/enemy_soldier_walk_1.png',
+      enemy_soldier_walk_2: 'assets/sprites/enemy_soldier_walk_2.png',
+      enemy_soldier_walk_3: 'assets/sprites/enemy_soldier_walk_3.png',
+      enemy_soldier_walk_4: 'assets/sprites/enemy_soldier_walk_4.png',
+      enemy_soldier_walk_5: 'assets/sprites/enemy_soldier_walk_5.png',
+      enemy_soldier_shoot_1: 'assets/sprites/enemy_soldier_shoot_1.png',
+      enemy_soldier_shoot_2: 'assets/sprites/enemy_soldier_shoot_2.png',
+      enemy_soldier_shoot_3: 'assets/sprites/enemy_soldier_shoot_3.png',
+      enemy_soldier_grenade_1: 'assets/sprites/enemy_soldier_grenade_1.png',
+      enemy_soldier_grenade_2: 'assets/sprites/enemy_soldier_grenade_2.png',
+      enemy_soldier_grenade_3: 'assets/sprites/enemy_soldier_grenade_3.png',
+      enemy_soldier_grenade_4: 'assets/sprites/enemy_soldier_grenade_4.png',
+      enemy_soldier_grenade_5: 'assets/sprites/enemy_soldier_grenade_5.png',
+      enemy_soldier_death_1: 'assets/sprites/enemy_soldier_death_1.png',
+      enemy_soldier_death_2: 'assets/sprites/enemy_soldier_death_2.png',
+      enemy_soldier_death_3: 'assets/sprites/enemy_soldier_death_3.png',
+      enemy_soldier_hit_1: 'assets/sprites/enemy_soldier_hit_1.png',
+      enemy_soldier_hit_2: 'assets/sprites/enemy_soldier_hit_2.png',
+      enemy_soldier_hit_3: 'assets/sprites/enemy_soldier_hit_3.png',
+      enemy_shield_idle_1: 'assets/sprites/enemy_shield_idle_1.png',
+      enemy_shield_idle_2: 'assets/sprites/enemy_shield_idle_2.png',
+      enemy_shield_idle_3: 'assets/sprites/enemy_shield_idle_3.png',
+      enemy_shield_idle_4: 'assets/sprites/enemy_shield_idle_4.png',
+      enemy_shield_idle_5: 'assets/sprites/enemy_shield_idle_5.png',
+      enemy_shield_idle_6: 'assets/sprites/enemy_shield_idle_6.png',
+      enemy_shield_idle_7: 'assets/sprites/enemy_shield_idle_7.png',
+      enemy_shield_walk_1: 'assets/sprites/enemy_shield_walk_1.png',
+      enemy_shield_walk_2: 'assets/sprites/enemy_shield_walk_2.png',
+      enemy_shield_walk_3: 'assets/sprites/enemy_shield_walk_3.png',
+      enemy_shield_walk_4: 'assets/sprites/enemy_shield_walk_4.png',
+      enemy_shield_walk_5: 'assets/sprites/enemy_shield_walk_5.png',
+      enemy_shield_bash_1: 'assets/sprites/enemy_shield_bash_1.png',
+      enemy_shield_bash_2: 'assets/sprites/enemy_shield_bash_2.png',
+      enemy_shield_bash_3: 'assets/sprites/enemy_shield_bash_3.png',
+      enemy_shield_bash_4: 'assets/sprites/enemy_shield_bash_4.png',
+      enemy_shield_baton_1: 'assets/sprites/enemy_shield_baton_1.png',
+      enemy_shield_baton_2: 'assets/sprites/enemy_shield_baton_2.png',
+      enemy_shield_baton_3: 'assets/sprites/enemy_shield_baton_3.png',
+      enemy_shield_baton_4: 'assets/sprites/enemy_shield_baton_4.png',
+      enemy_shield_baton_5: 'assets/sprites/enemy_shield_baton_5.png',
+      enemy_shield_hit_1: 'assets/sprites/enemy_shield_hit_1.png',
+      enemy_shield_hit_2: 'assets/sprites/enemy_shield_hit_2.png',
+      enemy_shield_death_1: 'assets/sprites/enemy_shield_death_1.png',
+      enemy_shield_death_2: 'assets/sprites/enemy_shield_death_2.png',
+      enemy_shield_death_3: 'assets/sprites/enemy_shield_death_3.png',
+      enemy_shield_death_4: 'assets/sprites/enemy_shield_death_4.png',
+      enemy_shield_death_5: 'assets/sprites/enemy_shield_death_5.png',
+      enemy_tank_idle_1: 'assets/sprites/enemy_tank_idle_1.png',
+      enemy_tank_idle_2: 'assets/sprites/enemy_tank_idle_2.png',
+      enemy_tank_idle_3: 'assets/sprites/enemy_tank_idle_3.png',
+      enemy_tank_idle_4: 'assets/sprites/enemy_tank_idle_4.png',
+      enemy_tank_idle_5: 'assets/sprites/enemy_tank_idle_5.png',
+      enemy_tank_move_1: 'assets/sprites/enemy_tank_move_1.png',
+      enemy_tank_move_2: 'assets/sprites/enemy_tank_move_2.png',
+      enemy_tank_move_3: 'assets/sprites/enemy_tank_move_3.png',
+      enemy_tank_fire_1: 'assets/sprites/enemy_tank_fire_1.png',
+      enemy_tank_fire_2: 'assets/sprites/enemy_tank_fire_2.png',
+      enemy_tank_fire_3: 'assets/sprites/enemy_tank_fire_3.png',
+      enemy_tank_fire_4: 'assets/sprites/enemy_tank_fire_4.png',
+      enemy_tank_fire_5: 'assets/sprites/enemy_tank_fire_5.png',
+      enemy_tank_fire_6: 'assets/sprites/enemy_tank_fire_6.png',
+      enemy_tank_hit_1: 'assets/sprites/enemy_tank_hit_1.png',
+      enemy_tank_hit_2: 'assets/sprites/enemy_tank_hit_2.png',
+      enemy_tank_hit_3: 'assets/sprites/enemy_tank_hit_3.png',
+      enemy_tank_hit_4: 'assets/sprites/enemy_tank_hit_4.png',
+      enemy_tank_hit_5: 'assets/sprites/enemy_tank_hit_5.png',
+      enemy_tank_death_1: 'assets/sprites/enemy_tank_death_1.png',
+      enemy_tank_death_2: 'assets/sprites/enemy_tank_death_2.png',
+      enemy_tank_death_3: 'assets/sprites/enemy_tank_death_3.png',
+      enemy_tank_death_4: 'assets/sprites/enemy_tank_death_4.png',
+      enemy_tank_death_5: 'assets/sprites/enemy_tank_death_5.png',
+      enemy_tank_death_6: 'assets/sprites/enemy_tank_death_6.png',
+      enemy_tank_death_7: 'assets/sprites/enemy_tank_death_7.png',
+      enemy_tank_death_8: 'assets/sprites/enemy_tank_death_8.png',
+      player_tank_idle_1: 'assets/sprites/player_tank_idle_1.png',
+      player_tank_idle_2: 'assets/sprites/player_tank_idle_2.png',
+      player_tank_idle_3: 'assets/sprites/player_tank_idle_3.png',
+      player_tank_move_1: 'assets/sprites/player_tank_move_1.png',
+      player_tank_move_2: 'assets/sprites/player_tank_move_2.png',
+      player_tank_move_3: 'assets/sprites/player_tank_move_3.png',
+      player_tank_fire_1: 'assets/sprites/player_tank_fire_1.png',
+      player_tank_fire_2: 'assets/sprites/player_tank_fire_2.png',
+      player_tank_fire_3: 'assets/sprites/player_tank_fire_3.png',
+      player_tank_mg_1: 'assets/sprites/player_tank_mg_1.png',
+      player_tank_mg_2: 'assets/sprites/player_tank_mg_2.png',
+      player_tank_mg_3: 'assets/sprites/player_tank_mg_3.png',
+      player_tank_mg_4: 'assets/sprites/player_tank_mg_4.png',
+      player_tank_mg_5: 'assets/sprites/player_tank_mg_5.png',
+      projectile_rocket: 'assets/sprites/projectile_rocket.png',
+      player_tank_hit_1: 'assets/sprites/player_tank_hit_1.png',
+      player_tank_hit_2: 'assets/sprites/player_tank_hit_2.png',
+      player_tank_hit_3: 'assets/sprites/player_tank_hit_3.png',
+      player_tank_hit_4: 'assets/sprites/player_tank_hit_4.png',
+      player_tank_destroyed: 'assets/sprites/player_tank_destroyed.png',
+      prisoner_idle_1: 'assets/sprites/prisoner_idle_1.png',
+      prisoner_idle_2: 'assets/sprites/prisoner_idle_2.png',
+      prisoner_idle_3: 'assets/sprites/prisoner_idle_3.png',
+      prisoner_idle_4: 'assets/sprites/prisoner_idle_4.png',
+      prisoner_idle_5: 'assets/sprites/prisoner_idle_5.png',
+      prisoner_walk_1: 'assets/sprites/prisoner_walk_1.png',
+      prisoner_walk_2: 'assets/sprites/prisoner_walk_2.png',
+      prisoner_walk_3: 'assets/sprites/prisoner_walk_3.png',
+      prisoner_walk_4: 'assets/sprites/prisoner_walk_4.png',
+      prisoner_walk_5: 'assets/sprites/prisoner_walk_5.png',
+      prisoner_walk_6: 'assets/sprites/prisoner_walk_6.png',
+      prisoner_walk_7: 'assets/sprites/prisoner_walk_7.png',
+      prisoner_walk_8: 'assets/sprites/prisoner_walk_8.png',
+      prisoner_release_1: 'assets/sprites/prisoner_release_1.png',
+      prisoner_release_2: 'assets/sprites/prisoner_release_2.png',
+      prisoner_release_3: 'assets/sprites/prisoner_release_3.png',
+      prisoner_release_4: 'assets/sprites/prisoner_release_4.png',
+      prisoner_release_5: 'assets/sprites/prisoner_release_5.png',
+      havoc_attack_cannon_1: 'assets/sprites/havoc_attack_cannon_1.png',
+      havoc_attack_cannon_2: 'assets/sprites/havoc_attack_cannon_2.png',
+      havoc_attack_cannon_3: 'assets/sprites/havoc_attack_cannon_3.png',
+      havoc_attack_cannon_4: 'assets/sprites/havoc_attack_cannon_4.png',
+      havoc_attack_cannon_5: 'assets/sprites/havoc_attack_cannon_5.png',
+      havoc_attack_cannon_6: 'assets/sprites/havoc_attack_cannon_6.png',
+      havoc_attack_cannon_7: 'assets/sprites/havoc_attack_cannon_7.png',
+      havoc_attack_rocket_1: 'assets/sprites/havoc_attack_rocket_1.png',
+      havoc_attack_rocket_2: 'assets/sprites/havoc_attack_rocket_2.png',
+      havoc_attack_rocket_3: 'assets/sprites/havoc_attack_rocket_3.png',
+      havoc_attack_rocket_4: 'assets/sprites/havoc_attack_rocket_4.png',
+      havoc_hover_1: 'assets/sprites/havoc_hover_1.png',
+      havoc_hover_2: 'assets/sprites/havoc_hover_2.png',
+      havoc_hover_3: 'assets/sprites/havoc_hover_3.png',
+      havoc_hover_4: 'assets/sprites/havoc_hover_4.png',
+      havoc_hover_5: 'assets/sprites/havoc_hover_5.png',
+      havoc_move_1: 'assets/sprites/havoc_move_1.png',
+      havoc_move_2: 'assets/sprites/havoc_move_2.png',
+      havoc_move_3: 'assets/sprites/havoc_move_3.png',
+      havoc_move_4: 'assets/sprites/havoc_move_4.png',
+      havoc_move_5: 'assets/sprites/havoc_move_5.png',
+
+      // Helicopter sprites (extracted from helicopter.webp)
+      helicopter_hover1:  'assets/sprites/helicopter_hover1.png',
+      helicopter_hover2:  'assets/sprites/helicopter_hover2.png',
+      helicopter_hover3:  'assets/sprites/helicopter_hover3.png',
+      helicopter_hover4:  'assets/sprites/helicopter_hover4.png',
+      helicopter_hover5:  'assets/sprites/helicopter_hover5.png',
+      helicopter_hover6:  'assets/sprites/helicopter_hover6.png',
+      helicopter_hover7:  'assets/sprites/helicopter_hover7.png',
+      helicopter_hover8:  'assets/sprites/helicopter_hover8.png',
+      helicopter_strafing_left1:  'assets/sprites/helicopter_strafing_left1.png',
+      helicopter_strafing_left2:  'assets/sprites/helicopter_strafing_left2.png',
+      helicopter_strafing_left3:  'assets/sprites/helicopter_strafing_left3.png',
+      helicopter_strafing_left4:  'assets/sprites/helicopter_strafing_left4.png',
+      helicopter_strafing_left5:  'assets/sprites/helicopter_strafing_left5.png',
+      helicopter_strafing_left6:  'assets/sprites/helicopter_strafing_left6.png',
+      helicopter_strafing_right1: 'assets/sprites/helicopter_strafing_right1.png',
+      helicopter_strafing_right2: 'assets/sprites/helicopter_strafing_right2.png',
+      helicopter_strafing_right3: 'assets/sprites/helicopter_strafing_right3.png',
+      helicopter_strafing_right4: 'assets/sprites/helicopter_strafing_right4.png',
+      helicopter_ascending1:  'assets/sprites/helicopter_ascending1.png',
+      helicopter_ascending2:  'assets/sprites/helicopter_ascending2.png',
+      helicopter_ascending3:  'assets/sprites/helicopter_ascending3.png',
+      helicopter_ascending4:  'assets/sprites/helicopter_ascending4.png',
+      helicopter_ascending5:  'assets/sprites/helicopter_ascending5.png',
+      helicopter_descending1: 'assets/sprites/helicopter_descending1.png',
+      helicopter_descending2: 'assets/sprites/helicopter_descending2.png',
+      helicopter_descending3: 'assets/sprites/helicopter_descending3.png',
+      helicopter_descending4: 'assets/sprites/helicopter_descending4.png',
+      helicopter_descending5: 'assets/sprites/helicopter_descending5.png',
+      helicopter_minigun_fire1: 'assets/sprites/helicopter_minigun_fire1.png',
+      helicopter_minigun_fire2: 'assets/sprites/helicopter_minigun_fire2.png',
+      helicopter_minigun_fire3: 'assets/sprites/helicopter_minigun_fire3.png',
+      helicopter_rocket_fire1:  'assets/sprites/helicopter_rocket_fire1.png',
+      helicopter_rocket_fire2:  'assets/sprites/helicopter_rocket_fire2.png',
+      helicopter_rocket_fire3:  'assets/sprites/helicopter_rocket_fire3.png',
+      helicopter_damage1:     'assets/sprites/helicopter_impact_effects_1.png',
+      helicopter_damage2:     'assets/sprites/helicopter_impact_effects_2.png',
+      helicopter_damage3:     'assets/sprites/helicopter_impact_effects_3.png',
+      helicopter_damage4:     'assets/sprites/helicopter_impact_effects_4.png',
+      helicopter_damage5:     'assets/sprites/helicopter_impact_effects_5.png',
+      helicopter_damage6:     'assets/sprites/helicopter_impact_effects_6.png',
     };
 
     for (const [key, src] of Object.entries(assets)) {
@@ -185,6 +392,50 @@ const MAREWIK_SPRITE_META = {
   marewik_crouch_shoot3: { pivotX: 60, pivotY: 109, yOffset: 0,   scale: 0.72 }
 };
 
+// Helicopter sprite pivot points (fuselage center, bottom-center for landing skids alignment)
+const HELICOPTER_SPRITE_META = {
+  helicopter_hover1:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_hover2:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_hover3:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_hover4:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_hover5:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_hover6:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_hover7:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_hover8:  { pivotX: 70, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_left1:  { pivotX: 62, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_left2:  { pivotX: 60, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_left3:  { pivotX: 62, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_left4:  { pivotX: 62, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_left5:  { pivotX: 62, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_left6:  { pivotX: 62, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_right1: { pivotX: 54, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_right2: { pivotX: 55, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_right3: { pivotX: 68, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_strafing_right4: { pivotX: 66, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_ascending1:  { pivotX: 63, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_ascending2:  { pivotX: 63, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_ascending3:  { pivotX: 64, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_ascending4:  { pivotX: 62, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_ascending5:  { pivotX: 63, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_descending1: { pivotX: 69, pivotY: 30, yOffset: 0, scale: 0.7 },
+  helicopter_descending2: { pivotX: 70, pivotY: 30, yOffset: 0, scale: 0.7 },
+  helicopter_descending3: { pivotX: 70, pivotY: 30, yOffset: 0, scale: 0.7 },
+  helicopter_descending4: { pivotX: 70, pivotY: 30, yOffset: 0, scale: 0.7 },
+  helicopter_descending5: { pivotX: 70, pivotY: 30, yOffset: 0, scale: 0.7 },
+  helicopter_minigun_fire1: { pivotX: 66, pivotY: 15, yOffset: 0, scale: 0.7 },
+  helicopter_minigun_fire2: { pivotX: 64, pivotY: 15, yOffset: 0, scale: 0.7 },
+  helicopter_minigun_fire3: { pivotX: 63, pivotY: 15, yOffset: 0, scale: 0.7 },
+  helicopter_rocket_fire1:  { pivotX: 47, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_rocket_fire2:  { pivotX: 50, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_rocket_fire3:  { pivotX: 57, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_damage1:       { pivotX: 66, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_damage2:       { pivotX: 65, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_damage3:       { pivotX: 67, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_damage4:       { pivotX: 68, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_damage5:       { pivotX: 52, pivotY: 35, yOffset: 0, scale: 0.7 },
+  helicopter_damage6:       { pivotX: 64, pivotY: 35, yOffset: 0, scale: 0.7 },
+};
+
 // --- Sprite Manifest (pivot points & hitboxes) ---
 let spriteManifest = null;
 (async () => {
@@ -218,6 +469,7 @@ const SpritePadder = {
 SpritePadder.padBadziejek = (name) => SpritePadder.pad(name);
 SpritePadder.padAlsoomese = (name) => SpritePadder.pad(name);
 SpritePadder.padMarewik = (name) => SpritePadder.pad(name);
+SpritePadder.padHelicopter = (name) => SpritePadder.pad(name);
 
 // Convert a hex color like '#38bdf8' to an rgb string '56, 189, 248' for use in rgba().
 const hexToRgb = (hex) => {
@@ -304,12 +556,12 @@ const Sprites = {
         spriteKey = `${heroId}_shoot${shootStep}`;
       }
     } else if (Math.abs(p.vx) > 0.1) {
-      const maxRun = (heroId === 'marewik') ? 5 : 4;
+      const maxRun = heroId === 'marewik' ? 5 : heroId === 'alsoomese' ? 8 : 9;
       const runStep = (Math.floor(p.animTimer * 12) % maxRun) + 1;
       spriteKey = `${heroId}_run${runStep}`;
     } else {
       // Smooth idle breathing cycle
-      const maxIdle = (heroId === 'marewik') ? 5 : 4;
+      const maxIdle = heroId === 'marewik' ? 5 : heroId === 'alsoomese' ? 5 : 6;
       const idleStep = (heroId === 'marewik')
         ? (Math.floor(Date.now() / 160) % maxIdle) + 1
         : (Math.floor(p.animTimer * 5) % maxIdle) + 1;
@@ -332,7 +584,7 @@ const Sprites = {
     const h0 = spriteImg ? (spriteImg.height || 0) : 0;
     if (spriteImg && ready && w0 > 0 && h0 > 0 && (w0 >= 40 || h0 >= 40)) {
       const manifest = MAREWIK_SPRITE_META[spriteKey] || (spriteManifest ? spriteManifest.sprites[spriteKey] : null);
-      const scale = (manifest && manifest.scale) ? manifest.scale : (heroId === 'marewik' ? 0.72 : 1.35);
+      const scale = (manifest && manifest.scale) ? manifest.scale : (heroId === 'marewik' ? 0.72 : heroId === 'alsoomese' ? 0.62 : heroId === 'badziejek' ? 0.50 : 1.35);
       ctx.imageSmoothingEnabled = scale < 1;
       if (ctx.imageSmoothingEnabled && 'imageSmoothingQuality' in ctx) {
         ctx.imageSmoothingQuality = 'high';
@@ -342,8 +594,13 @@ const Sprites = {
       const h = spriteImg.height * scale;
 
       // Pivot per-sprite from manifest (feet position), fallback to bottom-center
-      const pivotX = manifest ? manifest.pivotX * scale : w / 2;
-      const pivotY = manifest ? manifest.pivotY * scale : h;
+      // SpritePadder adds 12px on every side; move the declared pivot into
+      // the padded image coordinate space before drawing.
+      const pad = 12;
+      const pivotSourceX = manifest ? manifest.pivotX + pad : spriteImg.width / 2;
+      const pivotSourceY = manifest ? manifest.pivotY + pad : spriteImg.height;
+      const pivotX = pivotSourceX * scale;
+      const pivotY = pivotSourceY * scale;
       const yOffset = manifest ? manifest.yOffset * scale : 0;
 
       // Align sprite pivot (feet) to character ground line (y=30)
@@ -351,14 +608,6 @@ const Sprites = {
       ctx.drawImage(spriteImg, -pivotX, drawY, w, h);
       drewSprite = true;
 
-      // Downward / upward aiming indicator if aiming vertically
-      if (p.aimDir === 'UP') {
-        ctx.fillStyle = heroId === 'badziejek' ? '#38bdf8' : heroId === 'alsoomese' ? '#f43f5e' : '#22c55e';
-        ctx.fillRect(6, -34, 6, 12);
-      } else if (p.aimDir === 'DOWN' && !p.onGround) {
-        ctx.fillStyle = heroId === 'badziejek' ? '#38bdf8' : heroId === 'alsoomese' ? '#f43f5e' : '#22c55e';
-        ctx.fillRect(6, 24, 6, 12);
-      }
     }
 
     // High-Detail Procedural Pixel-Art Engine (always guarantees 100% visibility)
@@ -375,17 +624,18 @@ const Sprites = {
 
     // Muzzle Flash Effect (standing Marewik shoot sprites already include pixel-art blast)
     if (p.muzzleFlashTimer > 0) {
-      const skipBuiltInMuzzle = drewSprite && heroId === 'marewik' && !p.isCrouching && p.aimDir === 'FORWARD';
+      const skipBuiltInMuzzle = drewSprite && heroId === 'marewik';
       if (!skipBuiltInMuzzle) {
         if (drewSprite && heroId === 'marewik' && p.isCrouching && p.aimDir === 'FORWARD') {
           const mImg = SpriteSheet.get(p.muzzleFlashTimer > 0.04 ? 'marewik_muzzle2' : 'marewik_muzzle1');
           if (mImg && mImg.complete && mImg.naturalWidth > 0) {
-            ctx.drawImage(mImg, 24, -6, 22, 22);
+            const muzzle = p.getMuzzleOffset();
+            ctx.drawImage(mImg, muzzle.x - 11, muzzle.y - 11, 22, 22);
           } else {
-            this.drawHeroMuzzleFlash(ctx, heroId, p.aimDir);
+            this.drawHeroMuzzleFlash(ctx, heroId, p.aimDir, p.isCrouching, p);
           }
         } else {
-          this.drawHeroMuzzleFlash(ctx, heroId, p.aimDir);
+          this.drawHeroMuzzleFlash(ctx, heroId, p.aimDir, p.isCrouching, p);
         }
       }
     }
@@ -918,14 +1168,14 @@ const Sprites = {
     ctx.restore(); // restore procedural scale
   },
 
-  drawHeroMuzzleFlash(ctx, heroId, aimDir) {
+  drawHeroMuzzleFlash(ctx, heroId, aimDir, isCrouching = false, player = null) {
     ctx.save();
-    let fx = 32, fy = -2;
-    if (aimDir === 'UP') {
-      fx = 4; fy = -38;
-    } else if (aimDir === 'DOWN') {
-      fx = 4; fy = 30;
-    }
+    const muzzle = player && player.getMuzzleOffset
+      ? player.getMuzzleOffset()
+      : { x: heroId === 'alsoomese' ? 42 : heroId === 'badziejek' ? 34 : 32,
+          y: aimDir === 'UP' ? -38 : aimDir === 'DOWN' ? 30 : isCrouching ? -2 : heroId === 'alsoomese' ? -24 : heroId === 'badziejek' ? -22 : -14 };
+    const fx = muzzle.x;
+    const fy = muzzle.y;
 
     const primaryColor = heroId === 'badziejek' ? '#38bdf8' :
                          heroId === 'alsoomese' ? '#f43f5e' : '#22c55e';
@@ -1027,15 +1277,20 @@ const Sprites = {
       ctx.fill();
 
     } else if (b.type === 'ROCKET') {
-      // Missile
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(-12, -4, 24, 8);
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.moveTo(12, -4); ctx.lineTo(18, 0); ctx.lineTo(12, 4);
-      ctx.fill();
-      ctx.fillStyle = '#f97316';
-      ctx.fillRect(-18, -2, 6, 4);
+      // Detailed rocket from the supplied projectile sheet.
+      const img = SpriteSheet.get('projectile_rocket');
+      if (img && img.complete && img.naturalWidth > 0) {
+        const scale = b.isPlayerTankRocket ? 0.30 : 0.23;
+        ctx.shadowBlur = b.isPlayerTankRocket ? 5 : 2;
+        ctx.shadowColor = '#f97316';
+        ctx.drawImage(img, -img.width * scale / 2, -img.height * scale / 2, img.width * scale, img.height * scale);
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-12, -4, 24, 8);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(18, 0); ctx.lineTo(12, 4); ctx.fill();
+        ctx.fillStyle = '#f97316'; ctx.fillRect(-18, -2, 6, 4);
+      }
 
     } else if (b.type === 'TANK_SHELL') {
       ctx.fillStyle = '#facc15';
@@ -1321,6 +1576,91 @@ const Sprites = {
     if (tank.facing === -1) {
       ctx.scale(-1, 1);
     }
+    if (tank.hp <= 0) {
+      const wreck = SpriteSheet.get('player_tank_destroyed');
+      if (wreck && wreck.complete && wreck.naturalWidth) {
+        const wreckWidth = 218;
+        const wreckHeight = wreckWidth * (wreck.height / wreck.width);
+        const groundLine = tank.height / 2 + 0.5;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(wreck, -wreckWidth / 2, groundLine - wreckHeight, wreckWidth, wreckHeight);
+      }
+      ctx.restore();
+      return;
+    }
+    const moving = Math.abs(tank.vx) > 5;
+    let spriteKey;
+    if ((tank.hitAnimTimer || 0) > 0) {
+      const frame = Math.min(4, Math.floor((0.42 - tank.hitAnimTimer) / 0.105) + 1);
+      spriteKey = 'player_tank_hit_' + Math.max(1, frame);
+    } else if ((tank.cannonAnimTimer || 0) > 0) {
+      const frame = Math.min(3, Math.floor((0.36 - tank.cannonAnimTimer) / 0.12) + 1);
+      spriteKey = 'player_tank_fire_' + Math.max(1, frame);
+    } else if ((tank.mgAnimTimer || 0) > 0) {
+      const frame = Math.min(5, Math.floor((0.25 - tank.mgAnimTimer) / 0.05) + 1);
+      spriteKey = 'player_tank_mg_' + Math.max(1, frame);
+    } else if (moving) {
+      spriteKey = 'player_tank_move_' + ((Math.floor((tank.animTimer || 0) * 8) % 3) + 1);
+    } else {
+      spriteKey = 'player_tank_idle_' + ((Math.floor((tank.animTimer || 0) * 4) % 3) + 1);
+    }
+
+    const tankSprite = SpriteSheet.get(spriteKey);
+    if (tankSprite && tankSprite.complete && tankSprite.naturalWidth) {
+      if (tank.invulnerableTimer > 0 && Math.floor(Date.now() / 60) % 2 === 0) ctx.globalAlpha = 0.6;
+      ctx.imageSmoothingEnabled = false;
+      const scale = 1.04;
+      const drawWidth = 210 * scale;
+      const drawHeight = 100 * scale;
+      const groundLine = tank.height / 2 + 0.5;
+      const drawY = groundLine - drawHeight * 0.84;
+      const aiming = Math.abs(tank.cannonAngle || 0) > 0.02;
+      let tankFrame = tankSprite;
+
+      // Use a cached barrel-free copy while aiming so the gun rotates instead of doubling up.
+      if (aiming) {
+        tank._aimSpriteCache = tank._aimSpriteCache || Object.create(null);
+        tankFrame = tank._aimSpriteCache[spriteKey];
+        if (!tankFrame) {
+          tankFrame = document.createElement('canvas');
+          tankFrame.width = tankSprite.width; tankFrame.height = tankSprite.height;
+          const maskCtx = tankFrame.getContext('2d');
+          maskCtx.drawImage(tankSprite, 0, 0);
+          const maskX = Math.floor(tankSprite.width * 0.52);
+          const maskY = Math.floor(tankSprite.height * 0.24);
+          maskCtx.clearRect(maskX, maskY, tankSprite.width - maskX, Math.ceil(tankSprite.height * 0.23));
+          tank._aimSpriteCache[spriteKey] = tankFrame;
+        }
+      }
+      ctx.drawImage(tankFrame, -drawWidth / 2, drawY, drawWidth, drawHeight);
+
+      // Rotate the separate main gun with the cannon aim angle.
+      if (aiming) {
+        ctx.save(); ctx.translate(9, -9); ctx.rotate(tank.cannonAngle);
+        ctx.fillStyle = '#172126'; ctx.fillRect(0, -6, 96, 12);
+        ctx.fillStyle = '#647078'; ctx.fillRect(10, -2, 74, 4);
+        ctx.fillStyle = '#20282c'; ctx.fillRect(86, -8, 18, 16);
+        ctx.strokeStyle = '#0b1115'; ctx.lineWidth = 2; ctx.strokeRect(0, -6, 96, 12);
+        ctx.restore();
+      }
+
+      // Compact muzzle burst follows the rotated barrel at the start of a rocket shot.
+      if ((tank.cannonAnimTimer || 0) > 0.24) {
+        const pulse = Math.max(0.35, (tank.cannonAnimTimer - 0.24) / 0.12);
+        ctx.save(); ctx.translate(9, -9); ctx.rotate(tank.cannonAngle); ctx.translate(104, 0);
+        ctx.fillStyle = 'rgba(255,232,120,' + pulse + ')';
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(8, -7); ctx.lineTo(11, -1);
+        ctx.lineTo(20, 0); ctx.lineTo(11, 6); ctx.lineTo(8, 3);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,150,45,0.9)';
+        ctx.beginPath(); ctx.arc(3, 0, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
     // Scale up SV-001 tank by 1.45x
     ctx.scale(1.45, 1.45);
 
@@ -1404,220 +1744,73 @@ const Sprites = {
 
   // --- REBEL SOLDIERS & BOSS (Scaled Up & Pixel-Shaded) ---
   drawRebelSoldier(ctx, e) {
-    ctx.save();
-    ctx.translate(Math.floor(e.x), Math.floor(e.y));
+    const walking = Math.abs(e.vx) > 0.1;
+    let key;
+    if (!e.isAlive) key = 'enemy_soldier_death_' + Math.min(3, Math.floor((Date.now() - (e.deathAt || Date.now())) / 180) + 1);
+    else if (e.isThrowing) key = 'enemy_soldier_grenade_' + ((Math.floor(e.animTimer * 12) % 5) + 1);
+    else if ((e.shootTimer || 0) > 0) {
+      const step = Math.min(3, Math.floor(((0.18 - e.shootTimer) / 0.18) * 3) + 1);
+      key = 'enemy_soldier_shoot_' + Math.max(1, step);
+    } else if (e.flashTimer > 0) key = 'enemy_soldier_hit_' + ((Math.floor(Date.now() / 70) % 3) + 1);
+    else if (walking) key = 'enemy_soldier_walk_' + ((Math.floor(e.animTimer * 10) % 5) + 1);
+    else key = 'enemy_soldier_idle_' + ((Math.floor(e.animTimer * 4) % 7) + 1);
+    const img = SpriteSheet.get(key) || SpriteSheet.get('enemy_soldier_idle_1');
+    if (!img || !img.complete || !img.naturalWidth) return;
+    ctx.save(); ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
-    ctx.scale(1.45, 1.45); // Scale up soldier
-    if (e.flashTimer > 0) ctx.filter = 'brightness(2)';
-
-    const frame = Math.floor(e.animTimer * 8) % 4;
-
-    // Legs — shaded with outline
-    ctx.fillStyle = '#475569';
-    if (Math.abs(e.vx) > 0.1) {
-      if (frame % 2 === 0) {
-        ctx.fillRect(-8, 6, 6, 15); ctx.fillRect(2, 6, 6, 15);
-      } else {
-        ctx.fillRect(-11, 6, 6, 14); ctx.fillRect(5, 6, 6, 14);
-      }
-    } else {
-      ctx.fillRect(-7, 6, 6, 15); ctx.fillRect(1, 6, 6, 15);
-    }
-    // Darker lower half of legs
-    ctx.fillStyle = '#1e293b';
-    if (Math.abs(e.vx) > 0.1) {
-      if (frame % 2 === 0) {
-        ctx.fillRect(-8, 14, 6, 7); ctx.fillRect(2, 14, 6, 7);
-      } else {
-        ctx.fillRect(-11, 13, 6, 7); ctx.fillRect(5, 13, 6, 7);
-      }
-    } else {
-      ctx.fillRect(-7, 13, 6, 8); ctx.fillRect(1, 13, 6, 8);
-    }
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-9, 19, 8, 3); ctx.fillRect(1, 19, 8, 3);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-9, 6, 18, 14);
-    ctx.strokeRect(-9, 19, 18, 3);
-
-    // Jacket — shaded with outline
-    ctx.fillStyle = '#52525b';
-    ctx.fillRect(-8, -8, 16, 15);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-8, -1, 16, 8);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-8, -8, 16, 15);
-    ctx.fillStyle = '#a1a1aa';
-    ctx.fillRect(-3, 4, 6, 3);
-
-    // Head & Stahlhelm Helmet — shaded with outline
-    ctx.fillStyle = '#fed7aa';
-    ctx.fillRect(-5, -16, 11, 9);
-    ctx.fillStyle = '#e2b388';
-    ctx.fillRect(-5, -11, 11, 5);
-    ctx.fillStyle = '#3f4f34';
-    ctx.fillRect(-7, -21, 15, 7);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-7, -21, 15, 4);
-    ctx.fillRect(-9, -16, 18, 3);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-7, -21, 15, 7);
-    ctx.strokeRect(-9, -16, 18, 3);
-
-    if (e.isThrowing) {
-      ctx.fillStyle = '#78350f'; ctx.fillRect(4, -20, 4, 12);
-      ctx.fillStyle = '#5a280c'; ctx.fillRect(4, -13, 4, 5);
-      ctx.fillStyle = '#3f4f34'; ctx.fillRect(3, -26, 6, 7);
-      ctx.fillStyle = '#14532d'; ctx.fillRect(3, -23, 6, 4);
-    } else {
-      ctx.fillStyle = '#18181b'; ctx.fillRect(0, -3, 20, 5);
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, -1, 20, 3);
-      ctx.fillStyle = '#71717a'; ctx.fillRect(18, -2, 6, 3);
-      ctx.fillStyle = '#52525b'; ctx.fillRect(18, 0, 6, 1);
-    }
-
+    if (e.flashTimer > 0) ctx.filter = 'brightness(1.35)';
+    const scale = 0.82; ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, -img.width * scale / 2, 27 - img.height * scale, img.width * scale, img.height * scale);
     ctx.restore();
   },
 
   drawShieldSoldier(ctx, e) {
-    ctx.save();
-    ctx.translate(Math.floor(e.x), Math.floor(e.y));
+    let key;
+    if (!e.isAlive) key = 'enemy_shield_death_' + Math.min(5, Math.floor((Date.now() - (e.deathAt || Date.now())) / 140) + 1);
+    else if (e.flashTimer > 0) key = 'enemy_shield_hit_' + ((Math.floor(Date.now() / 90) % 2) + 1);
+    else if (e.attackAnimTimer > 0) {
+      const elapsed = 0.56 - e.attackAnimTimer;
+      key = 'enemy_shield_bash_' + Math.min(4, Math.floor(elapsed / 0.14) + 1);
+    }
+    else if (Math.abs(e.vx) > 20) key = 'enemy_shield_walk_' + ((Math.floor(e.animTimer * 9) % 5) + 1);
+    else key = 'enemy_shield_idle_' + ((Math.floor(e.animTimer * 4) % 7) + 1);
+    const img = SpriteSheet.get(key) || SpriteSheet.get('enemy_shield_idle_1');
+    if (!img || !img.complete || !img.naturalWidth) return;
+    ctx.save(); ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
-    ctx.scale(1.45, 1.45); // Scale up shield trooper
-    if (e.flashTimer > 0) ctx.filter = 'brightness(2)';
-
-    // Legs — shaded with outline
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(-10, 6, 12, 15);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-10, 13, 12, 8);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-10, 6, 12, 15);
-
-    // Torso & Jacket — shaded with outline
-    ctx.fillStyle = '#52525b';
-    ctx.fillRect(-10, -8, 14, 15);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-10, -1, 14, 8);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-10, -8, 14, 15);
-
-    // Head & Helmet — shaded with outline
-    ctx.fillStyle = '#fed7aa';
-    ctx.fillRect(-8, -16, 10, 9);
-    ctx.fillStyle = '#e2b388';
-    ctx.fillRect(-8, -11, 10, 5);
-    ctx.fillStyle = '#3f4f34';
-    ctx.fillRect(-10, -21, 14, 7);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-10, -21, 14, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-10, -21, 14, 7);
-
-    // Ballistic Heavy Shield — shaded with outline
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(2, -22, 10, 44);
-    ctx.fillStyle = '#1a1a1a';
-    ctx.fillRect(2, -22, 10, 22);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(2, -22, 10, 44);
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(4, -20, 6, 4);
-    ctx.fillRect(4, -12, 6, 4);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(5, 0, 4, 8);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(5, 4, 4, 4);
-
-    // Skull emblem on shield
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(6, -14, 6, 4);
-    ctx.fillRect(5, -10, 8, 4);
-
+    if (e.flashTimer > 0) ctx.filter = 'brightness(1.35)';
+    const scale = 0.82; ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, -img.width * scale / 2, 27 - img.height * scale, img.width * scale, img.height * scale);
     ctx.restore();
   },
-
   drawRebelTank(ctx, e) {
+    const moving = Math.abs(e.vx || 0) > 5;
+    let spriteKey;
+    if ((e.hitAnimTimer || 0) > 0) {
+      const frame = Math.min(5, Math.floor((0.42 - e.hitAnimTimer) / 0.084) + 1);
+      spriteKey = `enemy_tank_hit_${Math.max(1, frame)}`;
+    } else if ((e.attackAnimTimer || 0) > 0) {
+      const elapsed = 0.48 - e.attackAnimTimer;
+      const frame = Math.min(6, Math.floor(elapsed / 0.08) + 1);
+      spriteKey = `enemy_tank_fire_${Math.max(1, frame)}`;
+    } else if (moving) {
+      spriteKey = `enemy_tank_move_${(Math.floor((e.animTimer || 0) * 7) % 3) + 1}`;
+    } else {
+      spriteKey = `enemy_tank_idle_${(Math.floor((e.animTimer || 0) * 3) % 5) + 1}`;
+    }
+
+    const img = SpriteSheet.get(spriteKey) || SpriteSheet.get('enemy_tank_idle_1');
+    if (!img || !img.complete || !img.naturalWidth) return;
     ctx.save();
     ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
-    ctx.scale(1.45, 1.45); // Scale up tank
-    if (e.flashTimer > 0) ctx.filter = 'brightness(2)';
-
-    // Treads — shaded with outline
-    ctx.fillStyle = '#27272a';
-    ctx.beginPath();
-    ctx.roundRect(-36, 10, 72, 18, 6);
-    ctx.fill();
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.roundRect(-36, 14, 72, 10, 6);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-36, 10, 72, 18);
-
-    // Wheels — shaded with outline
-    ctx.fillStyle = '#71717a';
-    for (let i = -24; i <= 24; i += 16) {
-      ctx.beginPath();
-      ctx.arc(i, 19, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#334155';
-      ctx.beginPath();
-      ctx.arc(i, 19, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    // Chassis — shaded with outline
-    ctx.fillStyle = '#57534e';
-    ctx.fillRect(-30, -8, 60, 20);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-30, 0, 60, 10);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-30, -8, 60, 20);
-
-    // Turret Dome — shaded with outline
-    ctx.fillStyle = '#44403c';
-    ctx.beginPath();
-    ctx.arc(-4, -10, 16, Math.PI, 0, false);
-    ctx.fill();
-    ctx.fillStyle = '#27272a';
-    ctx.beginPath();
-    ctx.arc(-4, -10, 12, Math.PI, 0, false);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(-4, -10, 16, Math.PI, 0, false);
-    ctx.stroke();
-
-    // Cannon Barrel — shaded with outline
-    ctx.fillStyle = '#1c1917';
-    ctx.fillRect(10, -14, 28, 8);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(30, -15, 6, 10);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(10, -14, 28, 8);
-
-    // Side details
-    ctx.fillStyle = '#78716c';
-    ctx.fillRect(36, -16, 5, 12);
-    ctx.fillStyle = '#44403c';
-    ctx.fillRect(36, -18, 5, 4);
-
+    if (e.flashTimer > 0) ctx.filter = 'brightness(1.4)';
+    ctx.imageSmoothingEnabled = false;
+    const scale = 1.05;
+    const groundLine = (e.height || 70) / 2;
+    const drawWidth = img.width * scale;
+    const drawHeight = img.height * scale;
+    ctx.drawImage(img, -drawWidth / 2, groundLine - drawHeight, drawWidth, drawHeight);
     ctx.restore();
   },
 
@@ -1625,92 +1818,87 @@ const Sprites = {
     ctx.save();
     ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
-    ctx.scale(1.45, 1.45); // Scale up helicopter
     if (e.flashTimer > 0) ctx.filter = 'brightness(2)';
 
-    const bladeOffset = Math.sin(Date.now() * 0.05) * 45;
+    // Animate through hovering frames
+    const hoverStep = (Math.floor(Date.now() / 100) % 8) + 1;
+    const spriteKey = `helicopter_hover${hoverStep}`;
 
-    // Rotor blades — shaded with outline
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-bladeOffset, -26);
-    ctx.lineTo(bladeOffset, -26);
-    ctx.stroke();
+    const spriteImg = SpritePadder.pad(spriteKey);
+    const isCanvas = spriteImg && spriteImg.tagName === 'CANVAS';
+    const ready = isCanvas ? true : (!!spriteImg && spriteImg.complete);
+    const w0 = spriteImg ? (spriteImg.width || 0) : 0;
+    const h0 = spriteImg ? (spriteImg.height || 0) : 0;
 
-    // Main rotor hub
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-3, -26, 6, 8);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-3, -20, 6, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-3, -26, 6, 8);
+    if (spriteImg && ready && w0 > 0 && h0 > 0) {
+      const manifest = HELICOPTER_SPRITE_META[spriteKey];
+      const scale = manifest ? manifest.scale : 1.45;
+      ctx.imageSmoothingEnabled = scale < 1;
+      if (ctx.imageSmoothingEnabled && 'imageSmoothingQuality' in ctx) {
+        ctx.imageSmoothingQuality = 'high';
+      }
 
-    // Fuselage — shaded with outline
-    ctx.fillStyle = '#3f4f34';
-    ctx.beginPath();
-    ctx.ellipse(0, -6, 32, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.ellipse(0, -6, 28, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, -6, 32, 16, 0, 0, Math.PI * 2);
-    ctx.stroke();
+      const w = spriteImg.width * scale;
+      const h = spriteImg.height * scale;
 
-    // Cockpit detail
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.ellipse(14, -8, 12, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(14, -8, 12, 9, 0, 0, Math.PI * 2);
-    ctx.stroke();
+      const pivotX = manifest ? manifest.pivotX * scale : w / 2;
+      const pivotY = manifest ? manifest.pivotY * scale : h;
+      const yOffset = manifest ? manifest.yOffset * scale : 0;
 
-    // Tail boom — shaded with outline
-    ctx.fillStyle = '#3f4f34';
-    ctx.fillRect(-45, -10, 20, 6);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-45, -8, 20, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-45, -10, 20, 6);
+      // Align sprite pivot (fuselage center) to helicopter position
+      const drawY = -pivotY + yOffset;
+      // Mask only the original rotor pixels, then redraw those same pixels with
+      // a tiny wobble. This preserves the sprite's own rotor and never adds blades.
+      e._rotorlessFrames = e._rotorlessFrames || Object.create(null);
+      let rotorless = e._rotorlessFrames[spriteKey];
+      if (!rotorless) {
+        rotorless = document.createElement('canvas');
+        rotorless.width = spriteImg.width; rotorless.height = spriteImg.height;
+        const rotorCtx = rotorless.getContext('2d');
+        rotorCtx.drawImage(spriteImg, 0, 0);
+        // The source blade sits just above the mast at padded y=17–19.
+        rotorCtx.clearRect(30, 17, 122, 3);
+        e._rotorlessFrames[spriteKey] = rotorless;
+      }
+      ctx.drawImage(rotorless, -pivotX, drawY, w, h);
 
-    // Tail fin
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-48, -18, 5, 18);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-48, -18, 5, 18);
+      // Reuse the source rotor strip and shift it by less than a pixel, with
+      // only a slight alternating tilt to suggest motion at pixel-art scale.
+      const rotorX = 30;
+      const rotorY = 17;
+      const rotorWidth = 122;
+      const rotorHeight = 3;
+      const mastX = 82;
+      const mastY = 18;
+      const phase = (e.animTimer || 0) * 32;
+      const wobble = Math.sin(phase) * 0.018;
+      const sideShift = Math.sin(phase + Math.PI / 2) * 0.45;
+      const mastWorldX = (mastX - pivotSourceX) * scale;
+      const mastWorldY = drawY + mastY * scale;
+      ctx.save();
+      ctx.translate(mastWorldX + sideShift, mastWorldY);
+      ctx.rotate(wobble);
+      ctx.drawImage(
+        spriteImg,
+        rotorX, rotorY, rotorWidth, rotorHeight,
+        (rotorX - mastX) * scale, (rotorY - mastY) * scale,
+        rotorWidth * scale, rotorHeight * scale
+      );
+      ctx.restore();
+    }
 
-    // Landing skids — shaded with outline
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-10, 6, 22, 8);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-10, 10, 22, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-10, 6, 22, 8);
-
-    // Engine details
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(12, 7, 3, 3);
-    ctx.fillRect(12, 10, 3, 3);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(12, 7, 3, 2);
-    ctx.fillRect(12, 10, 3, 2);
+    if (e.type === 'HELICOPTER_MINIGUN' && e.attackCooldown > 0.38) {
+      ctx.fillStyle = '#fff1a8'; ctx.shadowColor = '#ff9b21'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(42, 8, 7 + Math.sin(Date.now() * 0.08) * 2, 0, Math.PI * 2); ctx.fill();
+    }
 
     ctx.restore();
   },
 
   // --- HELICOPTER ROCKET — hover + rocket salvo ---
   drawHelicopterRocket(ctx, e) {
+    this.drawHelicopter(ctx, e);
+    return;
     ctx.save();
     ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
@@ -1808,6 +1996,8 @@ const Sprites = {
 
   // --- HELICOPTER MINIGUN — hover + twin minigun ---
   drawHelicopterMinigun(ctx, e) {
+    this.drawHelicopter(ctx, e);
+    return;
     ctx.save();
     ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
@@ -1994,8 +2184,45 @@ const Sprites = {
   drawPOW(ctx, pow) {
     ctx.save();
     ctx.translate(Math.floor(pow.x), Math.floor(pow.y));
-    ctx.scale(1.45, 1.45); // Scale up POW
 
+    const freedFrameCount = 5;
+    const releaseDuration = 1.0;
+    const group = pow.isFreed && pow.fleeTimer < releaseDuration ? 'release' : (pow.isFreed ? 'walk' : 'idle');
+    const count = group === 'idle' ? 5 : (group === 'walk' ? 8 : freedFrameCount);
+    const frame = group === 'release'
+      ? Math.min(count, Math.floor(pow.fleeTimer / releaseDuration * count) + 1)
+      : (Math.floor((pow.animTimer || 0) * (group === 'walk' ? 10 : 4)) % count) + 1;
+    const image = SpriteSheet.get(`prisoner_${group}_${frame}`);
+    if (image && image.complete && image.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
+      const scale = 0.88;
+      const drawW = image.width * scale;
+      const drawH = image.height * scale;
+      const groundLine = 30; // POW.y is authored about 30px above the supporting platform.
+
+      if (!pow.isFreed) {
+        // Iron bars frame the captive without obscuring his face.
+        ctx.strokeStyle = '#20252a';
+        ctx.lineWidth = 3;
+        for (const barX of [-35, -22, 22, 35]) {
+          ctx.beginPath(); ctx.moveTo(barX, groundLine - 82); ctx.lineTo(barX, groundLine - 2); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(-39, groundLine - 78); ctx.lineTo(39, groundLine - 78); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-39, groundLine - 5); ctx.lineTo(39, groundLine - 5); ctx.stroke();
+      }
+
+      ctx.drawImage(image, -drawW / 2, groundLine - drawH + 3, drawW, drawH);
+      if (!pow.isFreed) {
+        // Foreground cage edges reinforce the captive silhouette.
+        ctx.strokeStyle = '#20252a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-35, groundLine - 82); ctx.lineTo(-35, groundLine - 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(35, groundLine - 82); ctx.lineTo(35, groundLine - 2); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    ctx.scale(1.45, 1.45); // Keep the procedural fallback at its existing scale.
     if (pow.isFreed) {
       // Freed POW — white flag with outline
       ctx.fillStyle = '#2563eb';
@@ -2105,6 +2332,61 @@ const Sprites = {
     ctx.restore();
   },
 
+  drawHavoc(ctx, boss) {
+    ctx.save();
+    ctx.translate(Math.floor(boss.x), Math.floor(boss.y));
+    if (boss.flashTimer > 0) ctx.filter = 'brightness(1.8)';
+
+    const attacking = (boss.attackAnimTimer || 0) > 0;
+    const facing = attacking && boss.attackFacing ? boss.attackFacing : boss.facing;
+    const group = Math.abs(boss.vx || 0) > 20 ? 'move' : 'hover';
+    const count = 5;
+    const elapsed = boss.animTimer || 0;
+    const frame = (Math.floor(elapsed * 7) % count) + 1;
+    const img = SpriteSheet.get('havoc_' + group + '_' + frame) || SpriteSheet.get('havoc_hover_1');
+    if (img && img.complete && img.naturalWidth) {
+      const targetX = attacking ? (boss.shotTargetX ?? boss.targetX ?? boss.x - 1) : (boss.targetX ?? boss.x - 1);
+      const targetY = attacking ? (boss.shotTargetY ?? boss.targetY ?? boss.y) : (boss.targetY ?? boss.y);
+      const muzzleX = boss.x + facing * 55;
+      const muzzleY = boss.y + 16;
+      const targetAngle = Math.atan2(targetY - (attacking ? muzzleY : boss.y), targetX - (attacking ? muzzleX : boss.x));
+      const baseAngle = facing === 1 ? 0 : Math.PI;
+      let bank = targetAngle - baseAngle;
+      while (bank > Math.PI) bank -= Math.PI * 2;
+      while (bank < -Math.PI) bank += Math.PI * 2;
+      bank = Math.max(-0.3, Math.min(0.3, bank * 0.35));
+      ctx.rotate(bank);
+      // Source helicopter faces right; mirror only when the target is to its left.
+      if (facing === -1) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      const drawWidth = 230;
+      const drawHeight = 115;
+      ctx.drawImage(img, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
+
+      // Use the clean hover/move body and draw a compact muzzle burst aimed at
+      // the same target as the actual shells or napalm rockets.
+      if (attacking) {
+        const localAngle = facing === 1 ? targetAngle - bank : Math.PI - targetAngle + bank;
+        const duration = boss.attackAnimType === 'rocket' ? 0.8 : 0.65;
+        const progress = Math.max(0, Math.min(1, 1 - boss.attackAnimTimer / duration));
+        const pulse = 0.55 + Math.sin(progress * Math.PI) * 0.45;
+        ctx.save();
+        ctx.translate(55, 16);
+        ctx.rotate(localAngle);
+        ctx.globalAlpha = pulse;
+        ctx.shadowColor = boss.attackAnimType === 'rocket' ? '#ff6b22' : '#ffd166';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = boss.attackAnimType === 'rocket' ? '#ff6b22' : '#ffd166';
+        ctx.beginPath();
+        ctx.moveTo(-2, -5); ctx.lineTo(13, -8); ctx.lineTo(24, 0);
+        ctx.lineTo(13, 8); ctx.lineTo(-2, 5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff7cf';
+        ctx.beginPath(); ctx.arc(1, 0, 4 + pulse * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  },
   drawBoss(ctx, boss) {
     ctx.save();
     ctx.translate(Math.floor(boss.x), Math.floor(boss.y));

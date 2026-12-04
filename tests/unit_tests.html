@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>UNIT TESTS - Hero Selection & Deployment</title>
+  <title>UNIT TESTS - Game Systems</title>
   <style>
     body {
       background: #0f172a;
@@ -84,7 +84,7 @@
   </style>
 </head>
 <body>
-  <h1>UNIT TESTS: HERO SELECTION &amp; DEPLOYMENT</h1>
+  <h1>UNIT TESTS: GAME SYSTEMS</h1>
   <p>Automated verification for Zhackowana Rozwałka w Wujasowie</p>
 
   <div id="summary-box" class="test-summary">
@@ -383,13 +383,15 @@
           `Tank HP before=${tankHpBefore}, after pistol=${enemyTank.hp} (immune), after rocket=${enemyTank.hp} (vulnerable), after grenade=${enemyTank.hp} (vulnerable).`
         );
 
-        // Test 16: Tank Wheel Spin Animation Present in drawTank
-        const tankDrawSource = win.eval('Sprites.drawTank.toString()');
-        const hasWheelSpin = tankDrawSource.includes('wheelAngle') && tankDrawSource.includes('rotate');
+        // Test 16: Enemy T-72 sprite animation is wired into its renderer
+        const tankDrawSource = win.eval('Sprites.drawRebelTank.toString()');
+        const hasTankAnimation = tankDrawSource.includes('enemy_tank_idle_') &&
+          tankDrawSource.includes('enemy_tank_move_') &&
+          tankDrawSource.includes('enemy_tank_fire_');
         assert(
-          "Test 16: Tank Wheel Spin Animation",
-          hasWheelSpin,
-          "drawTank contains wheelAngle rotation logic for spinning wheels."
+          "Test 16: Enemy T-72 Sprite Animation",
+          hasTankAnimation,
+          "drawRebelTank selects the enemy tank's idle, movement, and cannon fire sprites."
         );
 
         // Test 17: SFX Disabled by Default
