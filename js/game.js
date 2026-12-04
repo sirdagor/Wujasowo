@@ -1234,10 +1234,15 @@ class Game {
       ctx.translate(shakeX, shakeY);
     }
 
-    // Paint the sky and sea first, then layer parallax scenery over them.
+    // Use the supplied panorama directly for the beach and forest sections.
     this.drawBackground(ctx);
-    this.drawDistantLayer(ctx);
-    this.drawMidGround(ctx);
+    const sceneX = this.cameraX + this.width / 2;
+    const sceneBackdropActive = (sceneX < 3000 && SpriteSheet.get('background_beach')?.complete && SpriteSheet.get('background_beach')?.naturalWidth > 0)
+      || (sceneX >= 6500 && sceneX < 10200 && SpriteSheet.get('background_forest')?.complete && SpriteSheet.get('background_forest')?.naturalWidth > 0);
+    if (!sceneBackdropActive) {
+      this.drawDistantLayer(ctx);
+      this.drawMidGround(ctx);
+    }
 
     // Apply Camera translation for world entities
     ctx.save();
@@ -1330,6 +1335,20 @@ class Game {
       }
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length); // 0-8 for 9 sectors
+
+    const sceneBackdrop = sectorIndex === 0
+      ? { image: SpriteSheet.get('background_beach'), start: 0, end: 3000 }
+      : (sectorIndex === 2 ? { image: SpriteSheet.get('background_forest'), start: 6500, end: 10200 } : null);
+    if (sceneBackdrop?.image?.complete && sceneBackdrop.image.naturalWidth > 0) {
+      const image = sceneBackdrop.image;
+      const drawWidth = this.height * image.naturalWidth / image.naturalHeight;
+      const panDistance = Math.max(0, drawWidth - this.width);
+      const panProgress = Math.max(0, Math.min(1,
+        (this.cameraX - sceneBackdrop.start) / Math.max(1, sceneBackdrop.end - sceneBackdrop.start - this.width)));
+      const panX = panDistance * panProgress;
+      ctx.drawImage(image, -panX, 0, drawWidth, this.height);
+      return;
+    }
 
     // --- Sky gradient: sector-specific atmosphere ---
     // sectorSkyColors[sectorIndex] = [deepTop, mid, lighter, warmHorizonGlow]
@@ -1484,6 +1503,9 @@ class Game {
   // =========================================================================
   drawDistantLayer(ctx) {
     const sectorX = this.cameraX + this.width / 2;
+    const sceneBackdrop = sectorX < 3000 ? SpriteSheet.get('background_beach')
+      : (sectorX >= 6500 && sectorX < 10200 ? SpriteSheet.get('background_forest') : null);
+    if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
     const isBeach = sectorX < 3000;
     const isJungle = sectorX >= 6500 && sectorX < 10200;
     // Distant hills — stony, distant, low contrast (stonowane tło)
@@ -1631,6 +1653,9 @@ class Game {
       }
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length);
+    const sceneBackdrop = sectorIndex === 0 ? SpriteSheet.get('background_beach')
+      : (sectorIndex === 2 ? SpriteSheet.get('background_forest') : null);
+    if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
 
     // Inland sectors use local rubble; the beach gets driftwood and obstacles.
     if (sectorIndex !== 0 && sectorIndex !== 2) {
@@ -1985,6 +2010,9 @@ class Game {
       }
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length);
+    const sceneBackdrop = sectorIndex === 0 ? SpriteSheet.get('background_beach')
+      : (sectorIndex === 2 ? SpriteSheet.get('background_forest') : null);
+    if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
 
     const ground = [
       // Beach: sand
@@ -2226,6 +2254,18 @@ class Game {
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
+
+    const sceneX = this.cameraX + this.width / 2;
+    const hasScreenshotBackdrop = (sceneX < 3000 && SpriteSheet.get('background_beach')?.naturalWidth > 0)
+      || (sceneX >= 6500 && sceneX < 10200 && SpriteSheet.get('background_forest')?.naturalWidth > 0);
+    if (hasScreenshotBackdrop) {
+      // The reference screenshots contain a baked-in HUD; this live panel masks it.
+      ctx.fillStyle = 'rgba(9, 17, 25, 0.94)';
+      ctx.fillRect(68, 8, 254, 82);
+      ctx.strokeStyle = 'rgba(244, 154, 91, 0.72)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(68.5, 8.5, 253, 81);
+    }
 
     const heroId = (this.selectedHero ? this.selectedHero.id : 'BADZIEJEK').toLowerCase();
     const heroColor = this.selectedHero.themeColor || '#38bdf8';

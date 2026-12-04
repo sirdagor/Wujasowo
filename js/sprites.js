@@ -29,6 +29,10 @@ const SpriteSheet = {
 
   load() {
     const assets = {
+      // Full-scene parallax plates (HUD in the source art is covered by the live HUD panel)
+      background_beach: 'assets/backgrounds/beach-area.webp',
+      background_forest: 'assets/backgrounds/forest-area.webp',
+
       // Portraits
       portrait_badziejek: 'assets/portraits/badziejek.png',
       portrait_alsoomese: 'assets/portraits/alsoomese.png',
