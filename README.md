@@ -67,20 +67,45 @@ Select an operative and click **"DEPLOY HERO / START MISSION"** or press <kbd>EN
 
 - **SV-001 Metal Slug Tank**: Board the tank parked on the battlefield (<kbd>E</kbd>) to operate the 360° Twin Vulcan Minigun and heavy artillery cannon.
 - **Supply Crates from POWs**: Untie or shoot free hostages to equip the **Heavy Machine Gun (HMG)**, **Shotgun**, or **Rocket Launcher**.
-- **The Iron Behemoth Boss Arena**: Locking camera with red alert sirens, dual artillery guns, anti-air missile batteries, and multi-stage explosions upon defeat!
+- **Havoc Attack Helicopter Boss Arena**: The final boss at x=29000, flying at y=180 with 600 HP. Uses cannon fire and rocket salvo attacks. Uses extracted sprite sheet frames with mirror imaging (always faces the player) and red flash on hit.
 
 ---
 
-## Project layout
+## 🎖️ Boss Encounter
+
+### HAVOC — The Final Boss
+A heavily armed attack helicopter stationed at **x=29000** (end of the level, sector 9), flying at **y=140** with **600 HP**. Havoc uses two attack patterns:
+- **Cannon Fire** (dual artillery cannons)
+- **Rocket Salvo** (homing rockets aimed at the player)
+
+Havoc is rendered from the extracted sprite sheet (`havoc_sheet.png`) with 6 idle frames, mirror imaging (always faces the player), rotor wobble animation, and a red flash on hit. No health bar is displayed above Havoc — the boss fight ends when its 600 HP is depleted.
+
+**Boss Enraged Mode:** After **60 seconds** of fighting, Havoc enters **Enraged Mode**:
+- Attacks 40% faster (0.6x attack timer)
+- Deals more damage (3 vs 2 per hit)
+- Fires 2 extra rockets per salvo
+- Screen shake increases
+- Text above sprite changes to "ENRAGED!" (red)
+
+Before enraged, a countdown timer above the Havoc sprite shows "ENRAGE: XXs" until enrage activates.
+
+**Second Boss:** After 1 minute, a **second Havoc** spawns 500px to the right of the first (no model overlap). Both bosses must be destroyed for victory.
+
+### Godmode Testing Buttons
+Launch the game with `?godmode=true` in the URL to enable godmode. Two buttons appear under the life hearts in the top-right HUD:
+- **WYWOŁAJ BOSSA HAVOC** — spawns Havoc immediately near the player
+- **ZABIJ BOSA** — instantly defeats the active boss
+
 
 - `index.html` — game canvas, hero selection, and touch controls
 - `css/style.css` — cabinet, menus, HUD, and responsive styling
 - `js/heroes.js` — operative configuration and weapon stats
 - `js/audio.js` — music and sound effects
-- `js/sprites.js` — sprite loading and drawing
+- `js/sprites.js` — sprite loading and drawing (including Havoc boss frames)
 - `js/entities.js` — player, enemies, projectiles, vehicles, and boss entities
 - `js/game.js` — input, level setup, camera, game states, and render loop
 - `assets/` — portraits, sprite frames, and audio
+  - `assets/sprites/havoc_frames/` — extracted Havoc frame PNGs (idle, cannon, missile, damaged, destroyed)
 - `tests/unit_tests.html` — browser-based gameplay checks
 - `run_tests.ps1` — Windows static checks
 
@@ -88,7 +113,7 @@ Select an operative and click **"DEPLOY HERO / START MISSION"** or press <kbd>EN
 
 ### Browser gameplay suite
 
-Start the local server from the project root, then open <http://127.0.0.1:8000/tests/unit_tests.html>. The suite checks hero data and menu layout, hero selection and deployment, keyboard start, audio fallback, player movement and rendering, and grenade impact. It needs the same local HTTP origin for both the test page and game iframe; opening the test page as `file://` is blocked by browser origin isolation.
+Start the local server from the project root, then open <http://127.0.0.1:8000/tests/unit_tests.html>. The suite checks hero data and menu layout, hero selection and deployment, keyboard start, audio fallback, player movement and rendering, grenade impact, **Havoc boss spawn & HP (Test 19)**, **Havoc attack types (Test 20)**, **godmode boss spawn/kill buttons (Tests 21–23)**, **absence of procedural backgrounds (Test 24)**, **Havoc mirror image facing the player (Test 25)**, **Havoc rockets aiming at the player (Test 26)**, **Havoc taking damage & dying at 0 HP (Tests 27–28)**, **Havoc idle animation frames loaded (Test 29)**, **boss enraged timer after 60s (Test 30)**, **enraged faster attacks & more damage (Test 31)**, **second boss spawns when first goes enraged (Test 32)**, **victory requires all bosses dead (Test 33)**, **boss health bar renders (Test 34)**, **enrage timer countdown text (Test 35)**, and **enraged text shows when enraged (Test 36)**. It needs the same local HTTP origin for both the test page and game iframe; opening the test page as `file://` is blocked by browser origin isolation.
 
 ### Windows static checks
 

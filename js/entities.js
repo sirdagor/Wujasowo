@@ -943,11 +943,29 @@ class Boss {
     this.facing = -1;
     this.animTimer = 0;
     this.vx = 0;
+    // Enraged mode — activates after 1 minute of boss fight
+    this.enraged = false;
+    this.enrageTimer = 0;
+    this.enrageDelay = 60.0; // seconds before enraged
   }
 
   update(dt, player, bullets, particles, audio) {
     if (!this.active || !this.isAlive) return;
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
+
+    // Enraged mode timer — activates after 1 minute of boss fight
+    if (this.active && this.isAlive && !this.enraged) {
+      this.enrageTimer += dt;
+      if (this.enrageTimer >= this.enrageDelay) {
+        this.enraged = true;
+        this.enrageTimer = 0;
+        if (typeof window !== 'undefined' && window.game) {
+          window.game.screenShake = 20;
+          if (window.audio) window.audio.playBossAlarm();
+          window.audio.speak("WARNING! BOSS ENRAGED!");
+        }
+      }
+    }
 
     if (this.flashTimer > 0) this.flashTimer -= dt;
     if (this.attackAnimTimer > 0) this.attackAnimTimer = Math.max(0, this.attackAnimTimer - dt);
@@ -962,7 +980,7 @@ class Boss {
     // Aggressive movement pattern - move towards player and back
     const targetX = player.x + 200;
     if (Math.abs(targetX - this.x) > 100) {
-      this.x += (targetX - this.x) * 0.15 * dt;
+      this.x += (targetX - this.x) * 0.3 * dt;
     } else {
       // Oscillate back and forth when close
       this.x += Math.sin(Date.now() * 0.002) * 45 * dt;
@@ -998,32 +1016,36 @@ class Boss {
 
   performAttack(player, bullets, audio) {
     const attackType = Math.random();
+    // Enraged mode — faster attacks, more rockets, bigger damage
+    const enraged = this.enraged;
+    const atkDmg = enraged ? 3 : 2;
+    const enrageMult = enraged ? 0.6 : 1.0;
 
     if (attackType < 0.30) {
       // Dual Heavy Artillery Cannon
       this.attackAnimType = 'cannon';
-      this.attackAnimTimer = 0.3;
+      this.attackAnimTimer = 0.3 * enrageMult;
       audio.playSlugCannon();
-      bullets.push(new Bullet(this.x - 160, this.y - 45, -600, 0, 2, 'TANK_SHELL', true));
-      bullets.push(new Bullet(this.x - 160, this.y - 20, -560, 30, 2, 'TANK_SHELL', true));
-      bullets.push(new Bullet(this.x - 160, this.y + 10, -520, -30, 2, 'TANK_SHELL', true));
+      bullets.push(new Bullet(this.x - 160, this.y - 45, -600, 0, atkDmg, 'TANK_SHELL', true));
+      bullets.push(new Bullet(this.x - 160, this.y - 20, -560, 30, atkDmg, 'TANK_SHELL', true));
+      bullets.push(new Bullet(this.x - 160, this.y + 10, -520, -30, atkDmg, 'TANK_SHELL', true));
       if (this.phase >= 2) {
-        bullets.push(new Bullet(this.x - 160, this.y + 40, -520, 50, 2, 'TANK_SHELL', true));
+        bullets.push(new Bullet(this.x - 160, this.y + 40, -520, 50, atkDmg, 'TANK_SHELL', true));
       }
 
       // Screen shake for impact
-      if (typeof window !== 'undefined' && window.game) window.game.screenShake = 10;
+      if (typeof window !== 'undefined' && window.game) window.game.screenShake = enraged ? 15 : 10;
 
     } else if (attackType < 0.60) {
       // Anti-Air Rocket Salvo
       this.attackAnimType = 'missile';
-      this.attackAnimTimer = 0.5;
+      this.attackAnimTimer = 0.5 * enrageMult;
       audio.playRocket();
-      const count = this.phase === 3 ? 4 : this.phase === 2 ? 3 : 2;
+      const count = (this.phase === 3 ? 4 : this.phase === 2 ? 3 : 2) + (enraged ? 2 : 0);
       for (let i = 0; i < count; i++) {
         setTimeout(() => {
           if (this.isAlive) {
-            bullets.push(new Bullet(this.x - 80 + i * 25, this.y - 70, -340 - i * 40, -200 + i * 50, 2, 'ROCKET', true));
+            bullets.push(new Bullet(this.x - 80 + i * 25, this.y - 70, -340 - i * 40, -200 + i * 50, atkDmg, 'ROCKET', true));
           }
         }, i * 120);
       }
@@ -1031,12 +1053,12 @@ class Boss {
     } else {
       // Carpet Mortar Bombardment — fires rockets at the player
       this.attackAnimType = 'missile';
-      this.attackAnimTimer = 0.5;
+      this.attackAnimTimer = 0.5 * enrageMult;
       try {
         if (audio.playGrenadeThrow) audio.playGrenadeThrow();
         else audio.playExplosion(0.5);
       } catch (e) {}
-      const count = this.phase >= 2 ? 4 : this.phase === 1 ? 3 : 2;
+      const count = (this.phase >= 2 ? 4 : this.phase === 1 ? 3 : 2) + (enraged ? 2 : 0);
       for (let i = 0; i < count; i++) {
         const sx = this.x - 100 + i * 45;
         const sy = this.y + 40;
@@ -1044,7 +1066,7 @@ class Boss {
         const dy = player.y - sy;
         const dist = Math.hypot(dx, dy) || 1;
         const speed = 300 + i * 50;
-        bullets.push(new Bullet(sx, sy, (dx / dist) * speed, (dy / dist) * speed, 2, 'ROCKET', true));
+        bullets.push(new Bullet(sx, sy, (dx / dist) * speed, (dy / dist) * speed, atkDmg, 'ROCKET', true));
       }
     }
   }

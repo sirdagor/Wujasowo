@@ -99,6 +99,23 @@ class SoundEngine {
         window.speechSynthesis.getVoices();
       }
     } catch (e) {}
+
+    // Pre-generate a single noise buffer for BGM noise (hi-hat/snare/kick) so we
+    // don't allocate a new AudioBuffer every ~93ms during scheduleBgmLoop.
+    try {
+      if (this.ctx) {
+        const noiseDuration = 0.5; // seconds, enough to cover any single noise hit
+        const bufferSize = Math.ceil(this.ctx.sampleRate * noiseDuration);
+        this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+    } catch (e) {
+      console.warn("Noise buffer init error:", e);
+      this.noiseBuffer = null;
+    }
   }
 
   ensureContext() {
@@ -688,14 +705,10 @@ class SoundEngine {
 
   playBgmNoise(duration, volume, filterFreq) {
     if (!this.ctx || this.isMutedBgm) return;
-    const bufferSize = this.ctx.sampleRate * duration;
-    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
+    if (!this.noiseBuffer) return; // noise buffer failed to init
+
     const noise = this.ctx.createBufferSource();
-    noise.buffer = buffer;
+    noise.buffer = this.noiseBuffer;
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'highpass';

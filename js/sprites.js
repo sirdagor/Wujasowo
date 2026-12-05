@@ -452,52 +452,17 @@ const HELICOPTER_SPRITE_META = {
 };
 
 // Havoc attack helicopter — pivot points (per-frame, relative to frame top-left)
-// Idle frames: varying widths from extracted sheet
-const HAVOC_IDLE_META = {
-  havoc_idle1:  { pivotX: 86,  pivotY: 45, yOffset: 0, scale: 0.7 },
-  havoc_idle2:  { pivotX: 90,  pivotY: 45, yOffset: 0, scale: 0.7 },
-  havoc_idle3:  { pivotX: 91,  pivotY: 45, yOffset: 0, scale: 0.7 },
-  havoc_idle4:  { pivotX: 87,  pivotY: 45, yOffset: 0, scale: 0.7 },
-  havoc_idle5:  { pivotX: 93,  pivotY: 45, yOffset: 0, scale: 0.7 },
-  havoc_idle6:  { pivotX: 88,  pivotY: 45, yOffset: 0, scale: 0.7 },
+// Idle frames: varying widths from extracted sheet (y=38-112, h=74)
+const HAVOC_SPRITE_META = {
+  havoc_idle1:  { pivotX: 86,  pivotY: 52, yOffset: 0, scale: 0.7 },
+  havoc_idle2:  { pivotX: 90,  pivotY: 52, yOffset: 0, scale: 0.7 },
+  havoc_idle3:  { pivotX: 91,  pivotY: 52, yOffset: 0, scale: 0.7 },
+  havoc_idle4:  { pivotX: 87,  pivotY: 52, yOffset: 0, scale: 0.7 },
+  havoc_idle5:  { pivotX: 93,  pivotY: 52, yOffset: 0, scale: 0.7 },
+  havoc_idle6:  { pivotX: 88,  pivotY: 52, yOffset: 0, scale: 0.7 },
 };
 
-// Havoc cannon fire attack frames — 209x95 each
-const HAVOC_CANNON_META = {
-  havoc_cannon1: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
-  havoc_cannon2: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
-  havoc_cannon3: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
-  havoc_cannon4: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
-  havoc_cannon5: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
-  havoc_cannon6: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
-};
-
-// Havoc missile attack frames — 251x194 each
-const HAVOC_MISSILE_META = {
-  havoc_missile1: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
-  havoc_missile2: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
-  havoc_missile3: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
-  havoc_missile4: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
-  havoc_missile5: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
-};
-
-// Havoc damaged frames — 250x63 each
-const HAVOC_DAMAGED_META = {
-  havoc_damaged1: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
-  havoc_damaged2: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
-  havoc_damaged3: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
-  havoc_damaged4: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
-  havoc_damaged5: { pivotX: 127, pivotY: 35, yOffset: 0, scale: 0.7 },
-};
-
-// Havoc destroyed frames — 418x65 each
-const HAVOC_DESTROYED_META = {
-  havoc_destroyed1: { pivotX: 209, pivotY: 35, yOffset: 0, scale: 0.7 },
-  havoc_destroyed2: { pivotX: 209, pivotY: 35, yOffset: 0, scale: 0.7 },
-  havoc_destroyed3: { pivotX: 209, pivotY: 35, yOffset: 0, scale: 0.7 },
-};
-
-// Old sheet-based frame rectangles (kept for reference, no longer used)
+// Havoc source frame rectangles in havoc_sheet.png (x, y, w, h)
 const HAVOC_FRAMES = [
   { x: 17,  y: 38, w: 173, h: 74 },
   { x: 218, y: 38, w: 182, h: 74 },
@@ -525,16 +490,23 @@ const SpritePadder = {
   pad(name) {
     const img = SpriteSheet.images[name];
     if (!img || !img.complete || img.naturalWidth === 0) return img;
-    const canvas = document.createElement('canvas');
-    // Add 12px padding on all sides to prevent edge clipping after scaling
+
+    // Return cached padded canvas if available
+    const cached = SpritePadder._cache.get(name);
+    if (cached) return cached;
+
     const pad = 12;
+    const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth + pad * 2;
     canvas.height = img.naturalHeight + pad * 2;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, pad, pad);
+
+    SpritePadder._cache.set(name, canvas);
     return canvas;
-  }
+  },
+  _cache: new Map(),
 };
 
 SpritePadder.padBadziejek = (name) => SpritePadder.pad(name);
@@ -2476,125 +2448,63 @@ const Sprites = {
     ctx.restore();
   },
 
-  // --- HAVOC BOSS — draws Havoc as a scaled-up boss sprite using extracted frame PNGs ---
+  // --- HAVOC BOSS — draws Havoc as a scaled-up boss sprite from havoc_sheet.png ---
   drawHavocBoss(ctx, boss) {
+    const sheet = SpriteSheet.images['havoc_sheet'];
+    if (!sheet || !sheet.complete || sheet.naturalWidth === 0) return;
+
     ctx.save();
 
     const flipped = boss.facing === -1;
 
-    // Determine which frame set to show based on state
-    let frameImg, frameW, frameH, pivotX, pivotY, drawY, scale;
-    let isAttackFrame = false;
+    // Idle animation — 6 frames from havoc_sheet (y=38-112)
+    const hoverStep = (Math.floor(Date.now() / 100) % 6) + 1;
+    const frame = HAVOC_FRAMES[hoverStep - 1];
+    const manifest = HAVOC_SPRITE_META[`havoc_idle${hoverStep}`];
+    const scale = (manifest ? manifest.scale : 0.7) * 1.5;
 
-    if (!boss.isAlive) {
-      // Destroyed animation — 3 frames
-      const destroyedStep = Math.min(3, Math.floor(Date.now() / 100) % 3 + 1);
-      const key = `havoc_destroyed${destroyedStep}`;
-      frameImg = SpritePadder.pad(key);
-      const m = HAVOC_DESTROYED_META[key];
-      scale = (m ? m.scale : 0.7) * 1.5;
-      frameW = frameImg ? frameImg.width : 0;
-      frameH = frameImg ? frameImg.height : 0;
-      pivotX = (m ? m.pivotX : frameW / 2) * scale;
-      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
-      drawY = -pivotY;
-    } else if (boss.attackAnimTimer > 0 && boss.attackAnimType === 'cannon') {
-      // Cannon fire animation — 6 frames
-      isAttackFrame = true;
-      const cannonStep = Math.min(6, Math.max(1, Math.floor(((0.3 - boss.attackAnimTimer) / 0.3) * 6) + 1));
-      const key = `havoc_cannon${cannonStep}`;
-      frameImg = SpritePadder.pad(key);
-      const m = HAVOC_CANNON_META[key];
-      scale = (m ? m.scale : 0.7) * 1.5;
-      frameW = frameImg ? frameImg.width : 0;
-      frameH = frameImg ? frameImg.height : 0;
-      pivotX = (m ? m.pivotX : frameW / 2) * scale;
-      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
-      drawY = -pivotY;
-    } else if (boss.attackAnimTimer > 0 && boss.attackAnimType === 'missile') {
-      // Missile attack animation — 5 frames
-      isAttackFrame = true;
-      const missileStep = Math.min(5, Math.max(1, Math.floor(((0.5 - boss.attackAnimTimer) / 0.5) * 5) + 1));
-      const key = `havoc_missile${missileStep}`;
-      frameImg = SpritePadder.pad(key);
-      const m = HAVOC_MISSILE_META[key];
-      scale = (m ? m.scale : 0.7) * 1.5;
-      frameW = frameImg ? frameImg.width : 0;
-      frameH = frameImg ? frameImg.height : 0;
-      pivotX = (m ? m.pivotX : frameW / 2) * scale;
-      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
-      drawY = -pivotY;
-    } else if ((boss.flashTimer || 0) > 0) {
-      // Damaged frame — show damaged sprite during flash
-      const damagedStep = Math.min(5, Math.floor(Date.now() / 100) % 5 + 1);
-      const key = `havoc_damaged${damagedStep}`;
-      frameImg = SpritePadder.pad(key);
-      const m = HAVOC_DAMAGED_META[key];
-      scale = (m ? m.scale : 0.7) * 1.5;
-      frameW = frameImg ? frameImg.width : 0;
-      frameH = frameImg ? frameImg.height : 0;
-      pivotX = (m ? m.pivotX : frameW / 2) * scale;
-      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
-      drawY = -pivotY;
-    } else {
-      // Idle animation — 6 frames from extracted sheet
-      const hoverStep = (Math.floor(Date.now() / 100) % 6) + 1;
-      const key = `havoc_idle${hoverStep}`;
-      frameImg = SpritePadder.pad(key);
-      const m = HAVOC_IDLE_META[key];
-      scale = (m ? m.scale : 0.7) * 1.5;
-      frameW = frameImg ? frameImg.width : 0;
-      frameH = frameImg ? frameImg.height : 0;
-      pivotX = (m ? m.pivotX : frameW / 2) * scale;
-      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
-      drawY = -pivotY;
-    }
+    const w = frame.w * scale;
+    const h = frame.h * scale;
 
-    if (!frameImg || !frameImg.complete || frameImg.naturalWidth === 0) {
-      ctx.restore();
-      return;
-    }
+    const pivotSourceX = manifest ? manifest.pivotX : frame.w / 2;
+    const pivotSourceY = manifest ? manifest.pivotY : frame.h * 0.6;
+    const pivotX = pivotSourceX * scale;
+    const pivotY = pivotSourceY * scale;
+    const drawY = -pivotY;
 
-    const w = frameW * scale;
-    const h = frameH * scale;
-
-    // Mirror image via drawImage with negative sw/dw (no ctx.scale — keeps fillRect
-    // and drawImage in the exact same coordinate space, so the red flash covers
-    // only the sprite pixels, not a stray bounding box).
-    let sx, sw, dx, dw;
-    if (flipped) {
-      sx = frameW;
-      sw = -frameW;
-      dx = pivotX;
-      dw = -w;
-    } else {
-      sx = 0;
-      sw = frameW;
-      dx = -pivotX;
-      dw = w;
-    }
+    // Mirror image via ctx.scale(-1, 1) — keeps fillRect and drawImage in the
+    // exact same coordinate space, so the red flash covers only sprite pixels.
+    if (flipped) ctx.scale(-1, 1);
 
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(frameImg, sx, 0, sw, frameH, dx, drawY, dw, h);
+    ctx.drawImage(sheet, frame.x, frame.y, frame.w, frame.h, -pivotX, drawY, w, h);
     ctx.imageSmoothingEnabled = false;
 
-    // Rotor wobble — only for idle frames
-    if (!isAttackFrame && boss.isAlive) {
-      const phase = (boss.animTimer || 0) * 40;
-      const wobble = Math.sin(phase) * 3;
-      const rotorCX = flipped ? (pivotX - frameW * 0.5 * scale) : (-pivotX + frameW * 0.5 * scale);
-      const rotorCY = drawY + (frameH * 0.18) * scale;
-      const rotorW = (frameW * 0.45) * scale;
-      const rotorH = 5 * scale;
+    // Rotor wobble — small detail
+    const phase = (boss.animTimer || 0) * 40;
+    const wobble = Math.sin(phase) * 3;
+    const rotorCX = -pivotX + frame.w * 0.5 * scale;
+    const rotorCY = drawY + (frame.h * 0.18) * scale;
+    const rotorW = (frame.w * 0.45) * scale;
+    const rotorH = 5 * scale;
+    ctx.save();
+    ctx.translate(rotorCX, rotorCY);
+    if (flipped) ctx.scale(-1, 1);
+    ctx.rotate(wobble * 0.05);
+    ctx.drawImage(
+      sheet,
+      frame.x + frame.w * 0.25, frame.y + 4, frame.w * 0.5, 4,
+      -rotorW / 2, -rotorH / 2, rotorW, rotorH
+    );
+    ctx.restore();
+
+    // Red flash when hit — covers exactly the sprite area (no composite op issues
+    // with ctx.scale(-1,1) mirror image).
+    if ((boss.flashTimer || 0) > 0) {
       ctx.save();
-      ctx.translate(rotorCX, rotorCY);
-      ctx.rotate(wobble * 0.05);
-      // Small rotor blur from the same frame
-      ctx.drawImage(
-        frameImg,
-        sx + frameW * 0.25, 4, frameW * 0.5, 4,
-        -rotorW / 2, -rotorH / 2, rotorW, rotorH
-      );
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = '#ff2a2a';
+      ctx.fillRect(-pivotX, drawY, w, h);
       ctx.restore();
     }
 
@@ -2606,6 +2516,34 @@ const Sprites = {
     ctx.save();
     ctx.translate(Math.floor(boss.x), Math.floor(boss.y));
     this.drawHavocBoss(ctx, boss);
+
+    // Boss health bar — centered above the boss
+    const barW = 220;
+    const barH = 6;
+    const hpPct = boss.isAlive ? Math.max(0, boss.hp / boss.maxHp) : 0;
+    const barX = -barW / 2;
+    const barY = -44;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
+    ctx.fillStyle = boss.enraged ? '#ff2a2a' : (hpPct > 0.5 ? '#22c55e' : hpPct > 0.25 ? '#f59e0b' : '#fb3d5d');
+    ctx.fillRect(barX, barY, barW * hpPct, barH);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(barX, barY, barW, barH);
+
+    // Boss name / enrage text above the health bar
+    ctx.fillStyle = boss.enraged ? '#ff2a2a' : '#ffcc00';
+    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    if (boss.enraged) {
+      ctx.fillText('ENRAGED!', 0, barY - 7);
+    } else if (boss.enrageTimer > 0) {
+      const enrageLeft = Math.max(0, Math.ceil(boss.enrageDelay - boss.enrageTimer));
+      ctx.fillText(`ENRAGE: ${enrageLeft}s`, 0, barY - 7);
+    } else {
+      ctx.fillText('HAVOC', 0, barY - 7);
+    }
+
     ctx.restore();
   },
 

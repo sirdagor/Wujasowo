@@ -63,6 +63,9 @@ class Game {
     this.victoryScheduled = false;
     this.gameOverScheduled = false;
 
+    // Timer for spawning regular helicopters during boss fight
+    this.bossHeliSpawnTimer = 0;
+
     // UI Elements
     this.overlay = document.getElementById('game-overlay');
     this.initialOverlayHTML = this.overlay ? this.overlay.innerHTML : '';
@@ -124,8 +127,12 @@ class Game {
     // Three SV-001 Metal Slug tanks positioned across the level
     this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
     // Havoc — the only boss, at the end of the level
-    this.boss = new Boss(29000, 180);
+    this.boss = new Boss(29000, 140);
     this.boss.havocBoss = true;
+    this.bossHeliSpawnTimer = 0;
+    // Second Havoc boss — spawns when first boss goes enraged (after 1 minute)
+    this.boss2 = null;
+    this.bossFightTimer = 0;
 
     this.enemies = [];
     this.battleGates = [];
@@ -762,10 +769,13 @@ class Game {
     }
   }
 
-  // Godmode: spawn the Iron Behemoth boss immediately
+  // Godmode: spawn the Iron Behemoth boss immediately near the player
   spawnBossNow() {
     if (!this.boss) return;
     if (!this.boss.active) {
+      // Move boss near player so they can fight immediately in godmode
+      this.boss.x = this.player.x + 400;
+      this.boss.y = 140;
       this.boss.active = true;
       this.bossSpawned = true;
       this.bossWarningTimer = 4.0;
@@ -878,6 +888,53 @@ class Game {
       this.boss.update(dt, this.player, this.bullets, this.particles, snd);
     }
 
+    // Spawn regular helicopters during boss fight to keep the arena lively
+    if (this.boss && this.boss.active && this.boss.isAlive && this.player) {
+      this.bossHeliSpawnTimer -= dt;
+      if (this.bossHeliSpawnTimer <= 0) {
+        this.bossHeliSpawnTimer = 4.0; // every 4 seconds
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const hx = this.player.x + side * 700;
+        const hy = 180 + Math.random() * 60;
+        const hType = Math.random() < 0.5 ? 'HELICOPTER' : 'HELICOPTER_MINIGUN';
+        this.spawnEnemy(hx, hy, hType);
+      }
+    }
+
+    // Boss fight timer — counts up while boss is active
+    if (this.boss && this.boss.active && this.boss.isAlive && this.player) {
+      this.bossFightTimer += dt;
+    }
+
+    // Second Havoc boss — spawns when first boss goes enraged (after 1 minute),
+    // offset to the right so the models don't overlap
+    if (this.boss && this.boss.active && this.boss.isAlive && this.boss.enraged && !this.boss2) {
+      this.boss2 = new Boss(this.boss.x + 500, 140);
+      this.boss2.havocBoss = true;
+      this.boss2.enraged = true; // second boss spawns already enraged
+      if (snd) {
+        snd.playBossAlarm();
+        snd.speak("SECOND BOSS DETECTED!");
+      }
+      const banner = document.getElementById('game-overlay');
+      if (banner) {
+        banner.style.display = 'flex';
+        banner.classList.add('active');
+        banner.innerHTML = `<div class="title-container" style="text-align:center;"><h1 class="game-title" style="color:#ef4444;">HAVOC DETECTED!</h1><p class="game-subtitle" style="color:#38bdf8;">WARNING! BOSS APPROACHING!</p></div>`;
+        setTimeout(() => { banner.classList.remove('active'); banner.style.display = 'none'; }, 6000);
+      }
+    }
+
+    // Update second boss
+    if (this.boss2 && this.boss2.isAlive) {
+      this.boss2.update(dt, this.player, this.bullets, this.particles, snd);
+    }
+
+    // Remove dead second boss
+    if (this.boss2 && !this.boss2.isAlive) {
+      this.boss2 = null;
+    }
+
     // Update Camera
     this.updateCamera();
 
@@ -962,10 +1019,14 @@ class Game {
 
     // Check Victory Condition
     if (this.bossSpawned && !this.boss.isAlive && this.state === 'PLAYING' && !this.victoryScheduled) {
-      this.victoryScheduled = true;
-      setTimeout(() => {
-        if (this.state === 'PLAYING') this.showVictory();
-      }, 2500);
+      // Victory only when all bosses are dead
+      const allBossesDead = !this.boss.isAlive && (!this.boss2 || !this.boss2.isAlive);
+      if (allBossesDead) {
+        this.victoryScheduled = true;
+        setTimeout(() => {
+          if (this.state === 'PLAYING') this.showVictory();
+        }, 2500);
+      }
     }
 
     // Check Game Over Condition
@@ -1311,6 +1372,9 @@ class Game {
     if (this.boss.active && this.boss.isAlive) {
       Sprites.drawBoss(ctx, this.boss);
     }
+    if (this.boss2 && this.boss2.isAlive) {
+      Sprites.drawBoss(ctx, this.boss2);
+    }
 
     // 7. Draw SV-001 Tanks
     for (const tank of this.slugTanks) {
@@ -1386,410 +1450,6 @@ class Game {
     ctx.fillRect(0, 0, this.width, this.height);
   }
 
-  // =========================================================================
-  // 0. DISTANT PARALLAX LAYER — desaturated distant hills & palms (parallax 0.15)
-  // Drawn in screen space BEFORE camera translation. Faded, low-contrast.
-  // =========================================================================
-  drawDistantLayer(ctx) {
-    const sectorX = this.cameraX + this.width / 2;
-    const sceneBackdrop = sectorX < 3000 ? SpriteSheet.get('background_beach')
-      : (sectorX >= 3000 && sectorX < 6500 ? SpriteSheet.get('background_ruins')
-      : (sectorX >= 6500 && sectorX < 10200 ? SpriteSheet.get('background_forest') : null));
-    if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
-    const isBeach = sectorX < 3000;
-    const isJungle = sectorX >= 6500 && sectorX < 10200;
-    // Distant hills — stony, distant, low contrast (stonowane tło)
-    const hillStone = isBeach
-      ? this.getGroundPattern('#66515b', '#574652')
-      : (isJungle ? '#654659' : this.getGroundPattern('#4d5d36', '#374633'));
-    ctx.fillStyle = hillStone;
-    const hillOffset = (this.cameraX * 0.15) % 400;
-    for (let x = -400; x < this.width + 400; x += 240) {
-      const hx = x - hillOffset;
-      ctx.beginPath();
-      ctx.moveTo(hx, 340);
-      ctx.lineTo(hx + 60, isBeach ? 276 : 260);
-      ctx.lineTo(hx + 120, 340);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(hx + 30, 340);
-      ctx.lineTo(hx + 90, 290);
-      ctx.lineTo(hx + 150, 340);
-      ctx.fill();
-    }
-
-    // Distant rocks — stony background detail
-    ctx.fillStyle = '#3d2e1c';
-    const rockOffset = (this.cameraX * 0.15) % 220;
-    for (let rx = -400; rx < this.width + 400; rx += 260) {
-      const rrx = rx - rockOffset;
-      ctx.beginPath();
-      ctx.arc(rrx, 346, 5, 0, Math.PI * 2);
-      ctx.arc(rrx + 4, 348, 6, 0, Math.PI * 2);
-      ctx.arc(rrx + 2, 352, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#2d2014';
-      ctx.beginPath();
-      ctx.arc(rrx + 6, 350, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Distant tree silhouettes — dark, low contrast, behind the action
-    if (!isBeach && !isJungle) {
-      ctx.fillStyle = '#0f1d2b';
-      const dtOffset = (this.cameraX * 0.15) % 300;
-      for (let tx = -400; tx < this.width + 400; tx += 200) {
-      const sx = tx - dtOffset;
-      const h = 38 + Math.sin(sx * 0.06) * 10;
-      // trunk
-      ctx.fillStyle = '#0a141e';
-      ctx.fillRect(sx + 8, 340 - h + 8, 5, h - 8);
-      // pine canopy silhouette (two tiers)
-      ctx.fillStyle = '#0f1d2b';
-      ctx.beginPath();
-      ctx.moveTo(sx, 340);
-      ctx.lineTo(sx - 16, 340 - h);
-      ctx.lineTo(sx + 16, 340 - h);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(sx, 340);
-      ctx.lineTo(sx - 10, 340 - h * 0.7);
-      ctx.lineTo(sx + 10, 340 - h * 0.7);
-      ctx.closePath();
-      ctx.fill();
-      }
-    }
-
-    if (isJungle) {
-      // Framed palms and a broken canopy make the forest read as a sunset valley.
-      const canopyOffset = (this.cameraX * 0.11) % 420;
-      for (let x = -420; x < this.width + 420; x += 420) {
-        const cx = x - canopyOffset + 70;
-        if (cx > this.width * 0.22 && cx < this.width * 0.78) continue;
-        ctx.strokeStyle = '#182b27';
-        ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(cx, 345); ctx.quadraticCurveTo(cx - 8, 300, cx + 4, 250); ctx.stroke();
-        ctx.lineWidth = 4;
-        for (let frond = 0; frond < 6; frond++) {
-          const angle = -Math.PI + frond * Math.PI / 5;
-          const tipX = cx + Math.cos(angle) * 55;
-          const tipY = 250 + Math.sin(angle) * 33;
-          ctx.beginPath(); ctx.moveTo(cx + 4, 250); ctx.quadraticCurveTo(cx + Math.cos(angle) * 26, tipY - 5, tipX, tipY); ctx.stroke();
-        }
-      }
-    }
-
-    // Distant palms — heavily desaturated, faded
-    ctx.fillStyle = '#1b4d3d';
-    const palmOffset = (this.cameraX * 0.15) % 200;
-    for (let px = -200; px < this.width + 200; px += 180) {
-      const tx = px - palmOffset;
-      const cx = tx + 16;
-      // Trunk — thin, dark
-      ctx.fillStyle = '#0f2a24';
-      ctx.fillRect(cx - 4, 300, 8, 42);
-      // Fronds — small, faded
-      ctx.fillStyle = '#1b4d3d';
-      ctx.beginPath();
-      ctx.moveTo(cx, 300);
-      ctx.quadraticCurveTo(cx - 14, 280, cx - 20, 300);
-      ctx.quadraticCurveTo(cx - 16, 290, cx - 8, 300);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx, 300);
-      ctx.quadraticCurveTo(cx + 14, 280, cx + 20, 300);
-      ctx.quadraticCurveTo(cx + 16, 290, cx + 8, 300);
-      ctx.fill();
-      // Dithered foliage specks
-      ctx.fillStyle = '#2e5d4d';
-      for (let d = 0; d < 3; d++) {
-        ctx.beginPath();
-        ctx.arc(cx - 6 + d * 6, 292, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Distant birds — tiny, faded
-    ctx.fillStyle = 'rgba(44, 62, 80, 0.4)';
-    const birdOffset = (this.cameraX * 0.15) % 250;
-    for (let bx = -300; bx < this.width + 300; bx += 190) {
-      const bxx = bx - birdOffset;
-      const by = 120 + Math.sin(bxx * 0.03) * 18;
-      ctx.beginPath();
-      ctx.moveTo(bxx - 5, by);
-      ctx.lineTo(bxx, by - 4);
-      ctx.lineTo(bxx + 5, by);
-      ctx.moveTo(bxx - 5, by + 3);
-      ctx.lineTo(bxx, by);
-      ctx.lineTo(bxx + 5, by + 3);
-      ctx.fill();
-    }
-  }
-
-  // =========================================================================
-  // 1. MID GROUND LAYER — vegetation & destroyed infrastructure (parallax 0.25)
-  // Drawn in screen space BEFORE camera translation. More detail than distant.
-  // =========================================================================
-  drawMidGround(ctx) {
-    // Sector-specific mid-ground details
-    const sectorX = this.cameraX + this.width / 2;
-    let sectorIndex = 0;
-    const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400];
-    for (let i = 0; i < sectorBounds.length; i++) {
-      if (sectorX < sectorBounds[i]) {
-        sectorIndex = i;
-        break;
-      }
-    }
-    sectorIndex = Math.min(sectorIndex, sectorBounds.length);
-    const sceneBackdrop = sectorIndex === 0 ? SpriteSheet.get('background_beach')
-      : (sectorIndex === 1 ? SpriteSheet.get('background_ruins')
-      : (sectorIndex === 2 ? SpriteSheet.get('background_forest') : null));
-    if (sceneBackdrop?.complete && sceneBackdrop.naturalWidth > 0) return;
-
-    // Inland sectors use local rubble; the beach gets driftwood and obstacles.
-    if (sectorIndex !== 0 && sectorIndex !== 2) {
-    ctx.fillStyle = '#3d2e1c';
-    const debrisOffset = (this.cameraX * 0.25) % 150;
-    for (let dx = -300; dx < this.width + 300; dx += 130) {
-      const rx = dx - debrisOffset;
-      // Broken concrete block
-      ctx.fillStyle = '#4a342a';
-      ctx.fillRect(rx, 335, 18, 10);
-      ctx.fillStyle = '#2d2014';
-      ctx.fillRect(rx + 2, 330, 6, 15);
-      // Rebar detail
-      ctx.fillStyle = '#1e1a18';
-      ctx.fillRect(rx + 8, 332, 2, 8);
-      // Small debris pile
-      ctx.fillStyle = '#78350f';
-      ctx.beginPath();
-      ctx.arc(rx + 12, 343, 5, 0, Math.PI * 2);
-      ctx.fill();
-      // Dithered debris specks
-      ctx.fillStyle = '#5d4037';
-      for (let s = 0; s < 2; s++) {
-        ctx.beginPath();
-        ctx.arc(rx + 4 + s * 6, 340, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Mid-ground tree silhouettes — denser, more detail than distant layer
-    } else {
-      const driftwoodOffset = (this.cameraX * 0.25) % 310;
-      for (let x = -250; x < this.width + 350; x += 310) {
-        const dx = x - driftwoodOffset;
-        ctx.strokeStyle = '#49382f'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(dx, 343); ctx.lineTo(dx + 42, 336); ctx.stroke();
-        ctx.strokeStyle = '#8b6550'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(dx + 5, 340); ctx.lineTo(dx + 37, 335); ctx.stroke();
-        ctx.strokeStyle = '#332d2d'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(dx + 115, 344); ctx.lineTo(dx + 146, 320); ctx.moveTo(dx + 118, 320); ctx.lineTo(dx + 145, 344); ctx.stroke();
-        ctx.fillStyle = '#78604f'; ctx.fillRect(dx + 109, 342, 43, 5);
-      }
-    }
-
-    if (sectorIndex !== 0 && sectorIndex !== 2) {
-    ctx.fillStyle = '#0f2a24';
-    const mtOffset = (this.cameraX * 0.25) % 260;
-    for (let tx = -400; tx < this.width + 400; tx += 150) {
-      const sx = tx - mtOffset;
-      const h = 52 + Math.sin(sx * 0.08) * 12;
-      // trunk
-      ctx.fillStyle = '#2d2014';
-      ctx.fillRect(sx + 8, 340 - h + 12, 8, h - 12);
-      // canopy layers (oak/pine mix)
-      ctx.fillStyle = '#14532a';
-      ctx.beginPath();
-      ctx.moveTo(sx, 340);
-      ctx.lineTo(sx - 24, 340 - h * 0.55);
-      ctx.lineTo(sx + 24, 340 - h * 0.55);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(sx, 340);
-      ctx.lineTo(sx - 16, 340 - h * 0.85);
-      ctx.lineTo(sx + 16, 340 - h * 0.85);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    }
-    // Sector-specific mid-ground vegetation
-    if (sectorIndex === 0) {
-      // Beach: faded palm clusters
-      ctx.fillStyle = '#1b4d3d';
-      const mgPalmOffset = (this.cameraX * 0.25) % 160;
-      for (let px = -200; px < this.width + 200; px += 140) {
-        const tx = px - mgPalmOffset;
-        const cx = tx + 14;
-        ctx.fillStyle = '#0f2a24';
-        ctx.fillRect(cx - 3, 310, 6, 30);
-        ctx.fillStyle = '#1b4d3d';
-        ctx.beginPath();
-        ctx.moveTo(cx, 310);
-        ctx.quadraticCurveTo(cx - 12, 290, cx - 16, 305);
-        ctx.quadraticCurveTo(cx - 14, 298, cx - 6, 310);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(cx, 310);
-        ctx.quadraticCurveTo(cx + 12, 290, cx + 16, 305);
-        ctx.quadraticCurveTo(cx + 14, 298, cx + 6, 310);
-        ctx.fill();
-      }
-      // Sandstone temple gates and broken columns line the beach canyon.
-      const ruinOffset = (this.cameraX * 0.22) % 620;
-      for (let x = -620; x < this.width + 620; x += 620) {
-        const rx = x - ruinOffset + 70;
-        const tall = Math.sin((x + 620) * 0.013) > 0.2;
-        const top = tall ? 270 : 292;
-        const stone = '#80634d';
-        const litStone = '#b28a5e';
-        ctx.fillStyle = '#372f31';
-        ctx.fillRect(rx + 16, top + 24, 62, 54);
-        ctx.fillStyle = stone;
-        ctx.fillRect(rx + 8, top + 18, 14, 64);
-        ctx.fillRect(rx + 72, top + 18, 14, 64);
-        ctx.fillRect(rx, top + 12, 94, 12);
-        ctx.fillRect(rx + 9, top + 3, 76, 8);
-        ctx.fillRect(rx + 20, top - 4, 54, 7);
-        ctx.fillStyle = litStone;
-        ctx.fillRect(rx + 4, top + 10, 86, 4);
-        ctx.fillRect(rx + 11, top + 20, 5, 55);
-        ctx.fillRect(rx + 76, top + 20, 5, 55);
-        ctx.fillStyle = '#443832';
-        ctx.fillRect(rx + 28, top + 32, 38, 48);
-        ctx.fillStyle = '#b28a5e';
-        ctx.fillRect(rx + 31, top + 30, 32, 4);
-        ctx.fillStyle = '#344b34';
-        ctx.fillRect(rx + 4, top + 58, 5, 25);
-        ctx.fillRect(rx + 81, top + 48, 4, 31);
-        ctx.fillStyle = '#655344';
-        ctx.fillRect(rx - 8, 337, 112, 7);
-        ctx.fillStyle = '#52623a';
-        for (let tuft = 0; tuft < 4; tuft++) {
-          const gx = rx - 8 + tuft * 31;
-          ctx.beginPath(); ctx.moveTo(gx, 337); ctx.lineTo(gx + 5, 326 - (tuft % 2) * 5); ctx.lineTo(gx + 10, 337); ctx.fill();
-        }
-      }
-    } else if (sectorIndex === 1) {
-      // Ruins: broken pillars and rubble
-      ctx.fillStyle = '#4e342a';
-      const ruinOffset = (this.cameraX * 0.25) % 130;
-      for (let rx = -300; rx < this.width + 300; rx += 110) {
-        const rr = rx - ruinOffset;
-        // Broken pillar
-        ctx.fillRect(rr, 320, 10, 25);
-        ctx.fillStyle = '#2d2014';
-        ctx.fillRect(rr + 2, 315, 4, 30);
-        // Rubble
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath();
-        ctx.arc(rr + 14, 343, 7, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (sectorIndex === 2) {
-      // Forest: layered trunks, broad canopies, vines, and overgrown stonework.
-      const groveOffset = (this.cameraX * 0.19) % 310;
-      for (let x = -310; x < this.width + 310; x += 155) {
-        const tx = x - groveOffset;
-        const trunkHeight = 62 + Math.sin(x * 0.03) * 18;
-        ctx.fillStyle = '#302b28';
-        ctx.fillRect(tx + 18, 344 - trunkHeight, 13, trunkHeight);
-        ctx.fillStyle = '#514135';
-        ctx.fillRect(tx + 21, 344 - trunkHeight, 4, trunkHeight - 8);
-        ctx.fillStyle = '#163d2d';
-        ctx.beginPath();
-        ctx.arc(tx + 14, 344 - trunkHeight, 29, 0, Math.PI * 2);
-        ctx.arc(tx + 38, 338 - trunkHeight, 34, 0, Math.PI * 2);
-        ctx.arc(tx + 62, 346 - trunkHeight, 25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#285238';
-        ctx.beginPath();
-        ctx.arc(tx + 29, 337 - trunkHeight, 13, 0, Math.PI * 2);
-        ctx.arc(tx + 54, 343 - trunkHeight, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#243c2b';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(tx + 26, 287); ctx.quadraticCurveTo(tx + 2, 315, tx + 10, 343); ctx.stroke();
-      }
-
-      const templeOffset = (this.cameraX * 0.13) % 720;
-      for (let x = -720; x < this.width + 720; x += 720) {
-        const rx = x - templeOffset + 245;
-        ctx.fillStyle = '#48423a';
-        ctx.fillRect(rx, 303, 92, 40);
-        ctx.fillRect(rx - 8, 297, 108, 8);
-        ctx.fillStyle = '#292a27';
-        ctx.fillRect(rx + 27, 316, 38, 27);
-        ctx.fillStyle = '#77684d';
-        ctx.fillRect(rx + 3, 301, 8, 34);
-        ctx.fillRect(rx + 81, 301, 8, 34);
-        ctx.fillStyle = '#3a5638';
-        ctx.fillRect(rx + 12, 300, 6, 42);
-        ctx.fillRect(rx + 73, 291, 5, 50);
-      }
-
-      // Ferns and broken leaves break up the forest floor without blocking combat.
-      for (let x = -180; x < this.width + 180; x += 92) {
-        const fx = x - (this.cameraX * 0.26) % 92;
-        ctx.fillStyle = '#315f36';
-        for (let leaf = 0; leaf < 5; leaf++) {
-          const lx = fx + leaf * 4;
-          ctx.beginPath(); ctx.moveTo(lx, 355); ctx.lineTo(lx - 9, 342 - Math.abs(2 - leaf) * 3); ctx.lineTo(lx + 2, 354); ctx.fill();
-        }
-        ctx.fillStyle = '#668044';
-        ctx.fillRect(fx + 8, 350, 2, 6);
-      }
-    } else {
-      // Jungle/industrial: bushes and foliage
-      ctx.fillStyle = '#14532a';
-      const bushOffset = (this.cameraX * 0.25) % 120;
-      for (let bx = -200; bx < this.width + 200; bx += 100) {
-        const tbx = bx - bushOffset;
-        // Bush mass — denser cluster
-        ctx.beginPath();
-        ctx.arc(tbx - 8, 348, 14, 0, Math.PI * 2);
-        ctx.arc(tbx, 344, 16, 0, Math.PI * 2);
-        ctx.arc(tbx + 8, 348, 14, 0, Math.PI * 2);
-        ctx.fill();
-        // Highlight
-        ctx.fillStyle = '#22803d';
-        ctx.beginPath();
-        ctx.arc(tbx - 4, 346, 8, 0, Math.PI * 2);
-        ctx.fill();
-        // Grass tufts — denser
-        ctx.fillStyle = '#84cc42';
-        for (let g = 0; g < 3; g++) {
-          ctx.beginPath();
-          ctx.arc(tbx - 10 + g * 10, 356, 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // Reeds / small stalks
-        ctx.fillStyle = '#14532a';
-        ctx.fillRect(tbx - 2, 352, 3, 14);
-        ctx.fillRect(tbx + 4, 354, 2, 10);
-      }
-
-      // Terrain detail: small rocks and stumps (mid-ground only)
-      ctx.fillStyle = '#3d2e1c';
-      const rockOffset = (this.cameraX * 0.25) % 90;
-      for (let rk = -300; rk < this.width + 300; rk += 170) {
-        const xr = rk - rockOffset;
-        ctx.beginPath();
-        ctx.arc(xr, 346, 5, 0, Math.PI * 2);
-        ctx.arc(xr + 4, 348, 6, 0, Math.PI * 2);
-        ctx.arc(xr + 2, 352, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#2d2014';
-        ctx.beginPath();
-        ctx.arc(xr + 6, 350, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
 
   // =========================================================================
   // HELPERS — textured ground blocks (pattern fill, jagged top edge, shadow
