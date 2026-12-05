@@ -665,6 +665,12 @@ class Enemy {
       this.hp = 14;
       this.attackCooldown = 2.0;
       this.baseY = y;
+    } else if (type === 'HAVOC_V2') {
+      this.width = 120;
+      this.height = 60;
+      this.hp = 40;
+      this.attackCooldown = 1.5;
+      this.baseY = y;
     }
   }
 
@@ -1098,66 +1104,7 @@ class Boss {
   }
 }
 
-class HavocBoss extends Boss {
-  constructor(x, y) {
-    super(x, y);
-    this.width = 280; this.height = 150;
-    this.hp = 1500; this.maxHp = 1500;
-    this.attackTimer = 2.0;
-    this.isHavoc = true;
-  }
 
-  performAttack(player, bullets, audio) {
-    this.attackFacing = player.x < this.x ? -1 : 1;
-    this.facing = this.attackFacing;
-    this.shotTargetX = player.x;
-    this.shotTargetY = player.y - 20;
-    const cannonX = this.x + (player.x < this.x ? -55 : 55);
-    const cannonY = this.y + 16;
-    const dx = player.x - cannonX;
-    const dy = (player.y - 20) - cannonY;
-    this.attackAnimType = Math.random() < 0.48 ? 'cannon' : 'rocket';
-    this.attackAnimTimer = this.attackAnimType === 'rocket' ? 0.8 : 0.65;
-    if (this.attackAnimType === 'cannon') {
-      audio.playSlugCannon();
-      for (const spread of [-0.12, 0, 0.12]) {
-        const angle = Math.atan2(dy, dx) + spread;
-        bullets.push(new Bullet(cannonX, cannonY, Math.cos(angle) * 520, Math.sin(angle) * 520, 2, 'TANK_SHELL', true, 'HAVOC'));
-      }
-      return;
-    }
-
-    audio.playRocket();
-    const count = this.phase >= 3 ? 2 : 1;
-    for (let i = 0; i < count; i++) {
-      const spread = (i - (count - 1) / 2) * 0.12;
-      const angle = Math.atan2(dy, dx) + spread;
-      const missile = new Bullet(cannonX, cannonY, Math.cos(angle) * 340, Math.sin(angle) * 340, 2, 'ROCKET', true, 'HAVOC NAPALM');
-      missile.radius = 8; missile.life = 3.2; missile.isNapalm = true;
-      bullets.push(missile);
-    }
-  }
-
-  performSpecialFrenzy(player, bullets, audio) {
-    // A compact, player-directed napalm volley replaces the heavy screen-filling barrage.
-    this.attackFacing = player.x < this.x ? -1 : 1;
-    this.facing = this.attackFacing;
-    this.shotTargetX = player.x;
-    this.shotTargetY = player.y - 18;
-    this.attackAnimTimer = 0.8;
-    this.attackAnimType = 'rocket';
-    audio.playRocket();
-    const cannonX = this.x + (player.x < this.x ? -55 : 55);
-    const cannonY = this.y + 16;
-    const baseAngle = Math.atan2((player.y - 18) - cannonY, player.x - cannonX);
-    for (const spread of [-0.10, 0.10]) {
-      const angle = baseAngle + spread;
-      const missile = new Bullet(cannonX, cannonY, Math.cos(angle) * 360, Math.sin(angle) * 360, 3, 'ROCKET', true, 'HAVOC NAPALM');
-      missile.radius = 9; missile.life = 3.5; missile.isNapalm = true;
-      bullets.push(missile);
-    }
-  }
-}
 
 // ============================================================================
 // PRISONER OF WAR (POW)
@@ -1390,14 +1337,6 @@ class Grenade {
           }
         }
 
-        // Damage boss if close
-        if (game.havoc && game.havoc.active && game.havoc.isAlive) {
-          const hDist = Math.hypot(game.havoc.x - this.x, game.havoc.y - this.y);
-          if (hDist < 150) {
-            const killed = game.havoc.takeDamage(8, particles, audio);
-            if (killed) game.player.score += 7000;
-          }
-        }
 
         if (game.boss && game.boss.active && game.boss.isAlive) {
           const bDist = Math.hypot(game.boss.x - this.x, game.boss.y - this.y);

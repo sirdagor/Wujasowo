@@ -46,7 +46,6 @@ class Game {
     this.player = null;
     this.slugTanks = [];
     this.boss = null;
-    this.havoc = null;
     this.enemies = [];
     this.battleGates = [];
     this.pows = [];
@@ -60,8 +59,7 @@ class Game {
     this.levelWidth = 31600;
     this.bossTriggerX = 28000;
     this.bossSpawned = false;
-    this.havocTriggerX = 14800;
-    this.havocSpawned = false;
+
     this.victoryScheduled = false;
     this.gameOverScheduled = false;
 
@@ -126,7 +124,6 @@ class Game {
     // Three SV-001 Metal Slug tanks positioned across the level
     this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
     this.boss = new Boss(14700, 360);
-    this.havoc = new HavocBoss(15400, 180);
 
     this.enemies = [];
     this.battleGates = [];
@@ -137,8 +134,6 @@ class Game {
     this.cameraX = 0;
     this.screenShake = 0;
     this.bossSpawned = false;
-    this.havocSpawned = false;
-    this.bossWarningName = 'HAVOC';
     this.bossWarningTimer = 0;
     this.victoryScheduled = false;
     this.gameOverScheduled = false;
@@ -811,14 +806,6 @@ class Game {
       gate.update(dt, this.player, this, snd);
     }
 
-    // Mid-level Havoc helicopter boss
-    if (this.havoc && this.player) {
-      if (this.player.x > this.havocTriggerX && !this.havocSpawned) {
-        this.havocSpawned = true; this.havoc.active = true; this.bossWarningName = 'HAVOC'; this.bossWarningTimer = 4.0;
-        if (snd) { snd.playBossAlarm(); snd.speak('Havoc boss detected!'); }
-      }
-      this.havoc.update(dt, this.player, this.bullets, this.particles, snd);
-    }
 
     // Update Boss
     if (this.boss && this.player) {
@@ -918,7 +905,7 @@ class Game {
     }
 
     // Check Victory Condition
-    if (this.bossSpawned && !this.boss.isAlive && this.havocSpawned && !this.havoc.isAlive && this.state === 'PLAYING' && !this.victoryScheduled) {
+    if (this.bossSpawned && !this.boss.isAlive && this.state === 'PLAYING' && !this.victoryScheduled) {
       this.victoryScheduled = true;
       setTimeout(() => {
         if (this.state === 'PLAYING') this.showVictory();
@@ -935,8 +922,8 @@ class Game {
   }
 
   updateCamera() {
-    if (this.bossSpawned || (this.havocSpawned && this.havoc && this.havoc.isAlive)) {
-      const targetX = this.bossSpawned ? this.bossTriggerX - 100 : this.havocTriggerX - 100;
+    if (this.bossSpawned) {
+      const targetX = this.bossTriggerX - 100;
       this.cameraX += (targetX - this.cameraX) * 0.08;
       if (this.player.x < this.cameraX + 20) this.player.x = this.cameraX + 20;
       if (this.player.x > this.cameraX + this.width - 40) this.player.x = this.cameraX + this.width - 40;
@@ -1057,12 +1044,12 @@ class Game {
           }
         }
 
-        if (!hit && this.havoc && this.havoc.active && this.havoc.isAlive) {
-          if (b.x > this.havoc.x - this.havoc.width / 2 && b.x < this.havoc.x + this.havoc.width / 2 && b.y > this.havoc.y - this.havoc.height / 2 && b.y < this.havoc.y + this.havoc.height / 2) {
+        if (!hit && this.boss && this.boss.active && this.boss.isAlive) {
+          if (b.x > this.boss.x - this.boss.width / 2 && b.x < this.boss.x + this.boss.width / 2 && b.y > this.boss.y - this.boss.height / 2 && b.y < this.boss.y + this.boss.height / 2) {
             if (b instanceof Grenade) b.explode(this.particles, snd, this);
             else {
-              b.isAlive = false; const killed = this.havoc.takeDamage(b.damage, this.particles, snd);
-              if (killed) { this.player.score += 7000; this.particles.push(new FloatingText(this.havoc.x, this.havoc.y - 60, '+7000 HAVOC DOWN!', '#ffcc00')); }
+              b.isAlive = false; const killed = this.boss.takeDamage(b.damage, this.particles, snd);
+              if (killed) { this.player.score += 10000; this.particles.push(new FloatingText(this.boss.x, this.boss.y - 60, '+10000 BOSS DOWN!', '#ffcc00')); }
               this.screenShake = 4;
             }
             hit = true;
@@ -1279,7 +1266,6 @@ class Game {
     }
 
     // 6. Draw Bosses
-    if (this.havoc && this.havoc.active && this.havoc.isAlive) Sprites.drawHavoc(ctx, this.havoc);
     if (this.boss.active && this.boss.isAlive) {
       Sprites.drawBoss(ctx, this.boss);
     }
@@ -2297,7 +2283,7 @@ class Game {
     }
 
     // Boss Health Bar
-    const activeBoss = this.havoc && this.havoc.active && this.havoc.isAlive ? this.havoc : this.boss;
+    const activeBoss = this.boss;
     if (activeBoss && activeBoss.active && activeBoss.isAlive) {
       const barWidth = 420;
       const barHeight = 16;
@@ -2309,7 +2295,7 @@ class Game {
 
       ctx.font = '10px "Press Start 2P", monospace';
       ctx.fillStyle = '#ef4444';
-      ctx.fillText('BOSS: ' + (activeBoss.isHavoc ? 'HAVOC' : 'IRON BEHEMOTH'), barX, barY - 4);
+      ctx.fillText('BOSS: IRON BEHEMOTH', barX, barY - 4);
 
       ctx.fillStyle = '#450a0a';
       ctx.fillRect(barX, barY, barWidth, barHeight);
@@ -2345,7 +2331,7 @@ class Game {
       ctx.fillText('WARNING! BOSS APPROACHING!', this.width / 2, this.height / 2 - 20);
       ctx.font = '12px "Press Start 2P", monospace';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('TARGET: ' + (this.bossWarningName || 'HAVOC'), this.width / 2, this.height / 2 + 10);
+      ctx.fillText('TARGET: ' + (this.bossWarningName || 'IRON BEHEMOTH'), this.width / 2, this.height / 2 + 10);
       ctx.restore();
     }
 

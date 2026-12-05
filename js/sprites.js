@@ -275,28 +275,6 @@ const SpriteSheet = {
       prisoner_release_3: 'assets/sprites/prisoner_release_3.png',
       prisoner_release_4: 'assets/sprites/prisoner_release_4.png',
       prisoner_release_5: 'assets/sprites/prisoner_release_5.png',
-      havoc_attack_cannon_1: 'assets/sprites/havoc_attack_cannon_1.png',
-      havoc_attack_cannon_2: 'assets/sprites/havoc_attack_cannon_2.png',
-      havoc_attack_cannon_3: 'assets/sprites/havoc_attack_cannon_3.png',
-      havoc_attack_cannon_4: 'assets/sprites/havoc_attack_cannon_4.png',
-      havoc_attack_cannon_5: 'assets/sprites/havoc_attack_cannon_5.png',
-      havoc_attack_cannon_6: 'assets/sprites/havoc_attack_cannon_6.png',
-      havoc_attack_cannon_7: 'assets/sprites/havoc_attack_cannon_7.png',
-      havoc_attack_rocket_1: 'assets/sprites/havoc_attack_rocket_1.png',
-      havoc_attack_rocket_2: 'assets/sprites/havoc_attack_rocket_2.png',
-      havoc_attack_rocket_3: 'assets/sprites/havoc_attack_rocket_3.png',
-      havoc_attack_rocket_4: 'assets/sprites/havoc_attack_rocket_4.png',
-      havoc_hover_1: 'assets/sprites/havoc_hover_1.png',
-      havoc_hover_2: 'assets/sprites/havoc_hover_2.png',
-      havoc_hover_3: 'assets/sprites/havoc_hover_3.png',
-      havoc_hover_4: 'assets/sprites/havoc_hover_4.png',
-      havoc_hover_5: 'assets/sprites/havoc_hover_5.png',
-      havoc_move_1: 'assets/sprites/havoc_move_1.png',
-      havoc_move_2: 'assets/sprites/havoc_move_2.png',
-      havoc_move_3: 'assets/sprites/havoc_move_3.png',
-      havoc_move_4: 'assets/sprites/havoc_move_4.png',
-      havoc_move_5: 'assets/sprites/havoc_move_5.png',
-      havoc_boss: 'assets/sprites/havoc_boss.jpg',
 
       // Helicopter sprites (extracted from helicopter.webp)
       helicopter_hover1:  'assets/sprites/helicopter_hover1.png',
@@ -2337,29 +2315,6 @@ const Sprites = {
     ctx.restore();
   },
 
-  drawHavoc(ctx, boss) {
-    ctx.save();
-    ctx.translate(Math.floor(boss.x), Math.floor(boss.y));
-    if (boss.flashTimer > 0) ctx.filter = 'brightness(1.8)';
-
-    const img = SpriteSheet.get('havoc_boss');
-    if (img && img.complete && img.naturalWidth) {
-      ctx.imageSmoothingEnabled = false;
-      
-      // Determine facing
-      const attacking = (boss.attackAnimTimer || 0) > 0;
-      const facing = attacking && boss.attackFacing ? boss.attackFacing : boss.facing;
-      if (facing === -1) ctx.scale(-1, 1);
-
-      // Scale to fit the original boss dimensions (approx 230x115)
-      const scale = 0.6; 
-      const drawWidth = img.naturalWidth * scale;
-      const drawHeight = img.naturalHeight * scale;
-      
-      ctx.drawImage(img, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
-    }
-    ctx.restore();
-  },
   drawBoss(ctx, boss) {
     ctx.save();
     ctx.translate(Math.floor(boss.x), Math.floor(boss.y));
