@@ -978,7 +978,9 @@ class Boss {
     this.targetY = player.y;
 
     // Aggressive movement pattern - move towards player and back
-    const targetX = player.x + 200;
+    // Boss 1 flies on player's right, boss 2 (enraged second) on player's left — they don't overlap
+    const sideOffset = this.enraged ? -300 : 300;
+    const targetX = player.x + sideOffset;
     if (Math.abs(targetX - this.x) > 100) {
       this.x += (targetX - this.x) * 0.3 * dt;
     } else {
@@ -1475,8 +1477,9 @@ class BattleGate {
     this.isCleared = false;
     this.clearBannerTimer = 0;
     this.spawnedCount = 0;
-    this.spawnTimer = 0; // Timer do stopniowego spawnowania wrogów
-    this.spawnInterval = 0.9; // Co ile sekund spawnować kolejnego wroga
+    this.spawnTimer = 0;
+    this.spawnInterval = 0.9;
+    this.bannerShown = false;
   }
 
   update(dt, player, game, audio) {
@@ -1516,6 +1519,7 @@ class BattleGate {
         this.isCleared = true;
         this.active = false;
         this.clearBannerTimer = 3.5;
+        this.bannerShown = false; // baner będzie pokazany przez game.js po pokonaniu wrogów
         if (audio) {
           try {
             audio.speak("OK! AREA SECURED!");

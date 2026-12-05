@@ -153,16 +153,16 @@ class Game {
     this.powsFreed = 0;
     this.medalsCollected = 0;
 
-    // Lockdown encounter gates
+    // Lockdown encounter gates — nazwy zgodne z sektorami poziomu
     this.battleGates = [
-      new BattleGate(2800, 750, "PLAŻA WUJASOWO - WYBRZEŻE", 8),
-      new BattleGate(6400, 800, "RUINY DZIELNICY WUJASOWO", 10),
-      new BattleGate(10000, 850, "LESNY SZLAK WUJASOWO", 12),
-      new BattleGate(13200, 800, "FORTECA MOSTOWA WUJASOWO", 10),
-      new BattleGate(16800, 850, "BUNKER PODZIEMIEŃSZY", 12),
-      new BattleGate(20400, 800, "KOMPLEKS SAMOZNICTWA", 10),
+      new BattleGate(2800, 750, "SAWANNA AFRYKAŃSKA", 8),
+      new BattleGate(6400, 800, "PLAŻA TROPICZNA", 10),
+      new BattleGate(10000, 850, "ZATOKA PIRATÓW", 12),
+      new BattleGate(13200, 800, "WIOŚKA W DŻUNGLI", 10),
+      new BattleGate(16800, 850, "RUINY W DŻUNGLI", 12),
+      new BattleGate(20400, 800, "ŚWIĄTYNIA W DŻUNGLI", 10),
       new BattleGate(24000, 900, "FORTECA ZBRANU", 14),
-      new BattleGate(26500, 850, "PRZED KONFRONTACJĄ", 12)
+      new BattleGate(26500, 850, "HAVOC", 12)
     ];
 
     // Ground & Elevated Platforms across 31,600px level
@@ -271,11 +271,17 @@ class Game {
       new POW(34400, 330, 'SHOTGUN'),
       new POW(36000, 310, 'MEDAL'),
       // Grenade pickups - more bombs for player
+      new POW(2000, 350, 'GRENADE'),
       new POW(5200, 350, 'GRENADE'),
+      new POW(8500, 320, 'GRENADE'),
       new POW(10500, 320, 'GRENADE'),
+      new POW(13000, 340, 'GRENADE'),
       new POW(15800, 340, 'GRENADE'),
+      new POW(18500, 310, 'GRENADE'),
       new POW(21200, 310, 'GRENADE'),
+      new POW(23500, 330, 'GRENADE'),
       new POW(26500, 330, 'GRENADE'),
+      new POW(29000, 310, 'GRENADE'),
       new POW(31800, 320, 'GRENADE'),
     ];
 
@@ -390,7 +396,7 @@ class Game {
       this.overlay.style.display = 'none';
     }
 
-    this.missionStartBanner = 3.0; // 3 seconds banner
+    this.missionStartBanner = 0; // nessun baner na starcie — gracz od razu może grać
 
     try {
       if (snd) {
@@ -709,40 +715,11 @@ class Game {
           const cx = (e.clientX - rect.left) * scaleX;
           const cy = (e.clientY - rect.top) * scaleY;
 
-          if (this.godBtnSpawn &&
-              cx >= this.godBtnSpawn.x && cx <= this.godBtnSpawn.x + this.godBtnSpawn.w &&
-              cy >= this.godBtnSpawn.y && cy <= this.godBtnSpawn.y + this.godBtnSpawn.h) {
+          if (this.godBtnTeleport &&
+              cx >= this.godBtnTeleport.x && cx <= this.godBtnTeleport.x + this.godBtnTeleport.w &&
+              cy >= this.godBtnTeleport.y && cy <= this.godBtnTeleport.y + this.godBtnTeleport.h) {
             e.preventDefault();
-            this.spawnBossNow();
-            return;
-          }
-          if (this.godBtnKill &&
-              cx >= this.godBtnKill.x && cx <= this.godBtnKill.x + this.godBtnKill.w &&
-              cy >= this.godBtnKill.y && cy <= this.godBtnKill.y + this.godBtnKill.h) {
-            e.preventDefault();
-            this.killBossNow();
-            return;
-          }
-          if (this.godBtnEnraged &&
-              cx >= this.godBtnEnraged.x && cx <= this.godBtnEnraged.x + this.godBtnEnraged.w &&
-              cy >= this.godBtnEnraged.y && cy <= this.godBtnEnraged.y + this.godBtnEnraged.h) {
-            e.preventDefault();
-            if (this.boss && this.boss.isAlive) {
-              this.boss.enraged = true;
-              this.boss.enrageTimer = 0;
-              this.boss.specialAttackTimer = 0;
-              if (this.boss.hp > this.boss.maxHp * 0.35) {
-                this.boss.hp = this.boss.maxHp * 0.35;
-              }
-              if (this.boss2 && this.boss2.isAlive) {
-                this.boss2.hp = 0;
-                this.boss2.isAlive = false;
-              }
-              if (typeof audio !== 'undefined' && audio) {
-                audio.playBossAlarm();
-                audio.speak("BOSS ENRAGED!");
-              }
-            }
+            this.teleportToHavoc();
             return;
           }
         }
@@ -829,6 +806,19 @@ class Game {
     }
   }
 
+  // Godmode: teleport player to Havoc boss position
+  teleportToHavoc() {
+    if (this.boss && this.player) {
+      // Teleport gracza na pozycję bossa Havoc (x=29000, y=140) — działa nawet gdy boss nie jest jeszcze aktywny
+      this.player.x = 28800;
+      this.player.y = 180;
+      const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+      if (snd) {
+        snd.speak("Teleport to Havoc!");
+      }
+    }
+  }
+
   togglePause() {
     if (this.state === 'PLAYING') {
       this.state = 'PAUSED';
@@ -899,6 +889,15 @@ class Game {
       gate.update(dt, this.player, this, snd);
     }
 
+    // Pokaż baner przejścia po pokonaniu wrogów w sektorze (gdy gate się wyczyści)
+    for (const gate of this.battleGates) {
+      if (gate.isCleared && !gate.bannerShown) {
+        gate.bannerShown = true;
+        this.showRegionBanner(gate.name);
+        break;
+      }
+    }
+
 
     // Update Boss
     if (this.boss && this.player) {
@@ -935,9 +934,9 @@ class Game {
     }
 
     // Second Havoc boss — spawns when first boss goes enraged (after 1 minute),
-    // offset to the right so the models don't overlap
+    // offset to the left so the models don't overlap
     if (this.boss && this.boss.active && this.boss.isAlive && this.boss.enraged && !this.boss2) {
-      this.boss2 = new Boss(this.boss.x + 500, 140);
+      this.boss2 = new Boss(this.boss.x - 500, 140);
       this.boss2.havocBoss = true;
       this.boss2.enraged = true; // second boss spawns already enraged
       this.boss2.active = true; // activate so it updates and renders
@@ -1459,22 +1458,6 @@ class Game {
       sectorIndex === 8 || sectorIndex === 9 ? 'background_jungle_ruins' :
       sectorIndex === 10 || sectorIndex === 11 ? 'background_jungle_temple' : null;
 
-    // Baner przejścia między biomami
-    if (this.lastSectorIndex !== -1 && sectorIndex !== this.lastSectorIndex) {
-      const sectorNames = ['Sawanna Afrykańska', 'Sawanna Afrykańska',
-        'Plaża Tropikalna', 'Plaża Tropikalna',
-        'Zatoka Piratów', 'Zatoka Piratów',
-        'Wioska w Dżungli', 'Wioska w Dżungli',
-        'Ruiny w Dżungli', 'Ruiny w Dżungli',
-        'Świątynia w Dżungli', 'Świątynia w Dżungli'];
-      const banner = document.getElementById('game-overlay');
-      if (banner) {
-        banner.style.display = 'flex';
-        banner.classList.add('active');
-        banner.innerHTML = `<div class="title-container" style="text-align:center;"><h1 class="game-title" style="color:#ef4444;">ENTERING ${sectorNames[sectorIndex]}</h1><p class="game-subtitle" style="color:#38bdf8;">NEW REGION</p></div>`;
-        setTimeout(() => { banner.classList.remove('active'); banner.style.display = 'none'; }, 3000);
-      }
-    }
     this.lastSectorIndex = sectorIndex;
 
     const img = backdropName ? SpriteSheet.get(backdropName) : null;
@@ -1486,15 +1469,22 @@ class Game {
     }
 
     const drawWidth = this.height * img.naturalWidth / img.naturalHeight;
-    const panDistance = Math.max(0, drawWidth - this.width);
-    const panProgress = Math.max(0, Math.min(1,
-      (this.cameraX - sectorIndex * 3500) / Math.max(1, 3500 - this.width)));
-    const panX = panDistance * panProgress * 0.6; // umiarkowany paralax
 
     ctx.save();
-    ctx.drawImage(img, -panX, 0, drawWidth, this.height);
-    ctx.drawImage(img, -panX + drawWidth, 0, drawWidth, this.height); // powtórka po prawej dla ciągłości
+    ctx.drawImage(img, 0, 0, drawWidth, this.height);
+    ctx.drawImage(img, drawWidth, 0, drawWidth, this.height); // powtórka po prawej dla ciągłości tła
     ctx.restore();
+  }
+
+  showRegionBanner(regionName) {
+    const banner = document.getElementById('game-overlay');
+    if (banner) {
+      banner.style.display = 'flex';
+      banner.classList.add('active');
+      banner.style.pointerEvents = 'none'; // nie blokuje strzelania podczas banera
+      banner.innerHTML = `<div class="title-container" style="text-align:center;"><h1 class="game-title" style="color:#ef4444;">${regionName} CLEARED!</h1><p class="game-subtitle" style="color:#38bdf8;">AREA SECURED — READY FOR NEXT ZONE</p></div>`;
+      setTimeout(() => { banner.classList.remove('active'); banner.style.display = 'none'; banner.style.pointerEvents = 'auto'; }, 3000);
+    }
   }
 
   getGroundPattern(base, topEdge) {
@@ -1787,6 +1777,8 @@ class Game {
       ctx.drawImage(pImg, 20 + (42 - pW) / 2, 16 + (48 - pH) / 2, pW, pH);
     }
 
+    // HUD background panel — lewa strona z marginesami top/bottom 10px
+
     // 1P Badge & Hero Name
     ctx.font = '11px "Press Start 2P", monospace';
     ctx.fillStyle = '#ffcc00';
@@ -1865,72 +1857,26 @@ class Game {
     ctx.font = '8px "Press Start 2P", monospace';
     ctx.fillText(`× ${lives}`, this.width - 66, 56);
 
-    // Havoc boss health bar — top-right HUD, red (always red, no green segment)
-    if (this.boss && this.boss.active && this.boss.isAlive) {
-      const barW = 200;
-      const barH = 8;
-      const barX = this.width - barW - 20;
-      const barY = 10;
-      const hpPct = Math.max(0, this.boss.hp / this.boss.maxHp);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
-      ctx.fillStyle = '#ff2a2a';
-      ctx.fillRect(barX, barY, barW * hpPct, barH);
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(barX, barY, barW, barH);
-      ctx.fillStyle = '#fff';
-      ctx.font = '8px "Press Start 2P", monospace';
-      ctx.textAlign = 'start';
-      ctx.fillText('HAVOC', barX, barY - 4);
-      // Enrage text — beside the health bar (not above the boss)
-      if (this.boss.enraged) {
-        ctx.fillStyle = '#ff2a2a';
-        ctx.fillText('ENRAGED!', barX + barW + 10, barY + barH / 2 + 2);
-      } else if (this.boss.enrageTimer > 0) {
-        const enrageLeft = Math.max(0, Math.ceil(this.boss.enrageDelay - this.boss.enrageTimer));
-        ctx.fillStyle = '#ffcc00';
-        ctx.fillText(`ENRAGE: ${enrageLeft}s`, barX + barW + 10, barY + barH / 2 + 2);
-      }
-    }
-
-    // Godmode: boss spawn/kill buttons under the hearts
+    // Godmode: teleport to Havoc boss button under the hearts
     if (this.godMode) {
       const btnX = heartStartX - 12;
+      const btnW = 130;
       const btnH = 17;
 
-      // Button 1: Spawn Boss
-      const btn1Y = heartY + 20;
-      ctx.fillStyle = 'rgba(251, 61, 93, 0.15)';
-      ctx.strokeStyle = '#fb3d5d';
+      // Button: Teleport to Havoc
+      const btnY = heartY + 20;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+      ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 1.5;
-      ctx.fillRect(btnX, btn1Y, btnW, btnH);
-      ctx.strokeRect(btnX, btn1Y, btnW, btnH);
-      ctx.fillStyle = '#fb3d5d';
+      ctx.fillRect(btnX, btnY, btnW, btnH);
+      ctx.strokeRect(btnX, btnY, btnW, btnH);
+      ctx.fillStyle = '#38bdf8';
       ctx.font = '8px "Press Start 2P", monospace';
-      ctx.fillText('WYWOŁAJ BOSSA HAVOC', btnX + 6, btn1Y + 13);
+      ctx.fillText('TELEPORT DO HAVOKA', btnX + 6, btnY + 13);
 
-      // Button 2: Kill Boss
-      const btn2Y = heartY + 38;
-      ctx.fillRect(btnX, btn2Y, btnW, btnH);
-      ctx.strokeRect(btnX, btn2Y, btnW, btnH);
-      ctx.fillStyle = '#fb3d5d';
-      ctx.fillText('ZABIJ BOSA', btnX + 6, btn2Y + 13);
-
-      // Button 3: Force Enraged Boss (for testing)
-      const btn3Y = heartY + 56;
-      ctx.fillRect(btnX, btn3Y, btnW, btnH);
-      ctx.strokeRect(btnX, btn3Y, btnW, btnH);
-      ctx.fillStyle = '#ff2a2a';
-      ctx.font = '7px "Press Start 2P", monospace';
-      ctx.fillText('ENRAGED BOSS', btnX + 6, btn3Y + 13);
-
-      this.godBtnSpawn = { x: btnX, y: btn1Y, w: btnW, h: btnH };
-      this.godBtnKill = { x: btnX, y: btn2Y, w: btnW, h: btnH };
-      this.godBtnEnraged = { x: btnX, y: btn3Y, w: btnW, h: btnH };
+      this.godBtnTeleport = { x: btnX, y: btnY, w: btnW, h: btnH };
     } else {
-      this.godBtnSpawn = null;
-      this.godBtnKill = null;
+      this.godBtnTeleport = null;
     }
 
     ctx.restore();
@@ -1952,33 +1898,6 @@ class Game {
         ctx.fillStyle = '#e2e8f0'; ctx.font = '7px "Press Start 2P", monospace'; ctx.fillText('RELOADING', barX, barY + 22);
       }
       ctx.restore();
-    }
-
-    // Boss Health Bar
-    const activeBoss = this.boss;
-    if (activeBoss && activeBoss.active && activeBoss.isAlive) {
-      const barWidth = 420;
-      const barHeight = 16;
-      const barX = (this.width - barWidth) / 2;
-      const barY = 35;
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-      ctx.fillRect(barX - 4, barY - 18, barWidth + 8, barHeight + 26);
-
-      ctx.font = '10px "Press Start 2P", monospace';
-      ctx.fillStyle = '#ef4444';
-      ctx.fillText('BOSS: ' + (this.boss.havocBoss ? 'HAVOC' : 'IRON BEHEMOTH'), barX, barY - 4);
-
-      ctx.fillStyle = '#450a0a';
-      ctx.fillRect(barX, barY, barWidth, barHeight);
-
-      const hpPct = Math.max(0, activeBoss.hp / activeBoss.maxHp);
-      ctx.fillStyle = hpPct > 0.4 ? '#ef4444' : '#eab308';
-      ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(barX, barY, barWidth, barHeight);
     }
 
     // "MISSION 1 START" Banner
@@ -2005,6 +1924,33 @@ class Game {
       ctx.fillStyle = '#ffffff';
       ctx.fillText('TARGET: ' + (this.bossWarningName || 'IRON BEHEMOTH'), this.width / 2, this.height / 2 + 10);
       ctx.restore();
+    }
+
+    // Boss Health Bar — duży pasek na środku ekranu (bez napisu BOSS:)
+    const activeBoss = this.boss;
+    if (activeBoss && activeBoss.active && activeBoss.isAlive) {
+      const barWidth = 420;
+      const barHeight = 16;
+      const barX = (this.width - barWidth) / 2;
+      const barY = 35;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.fillRect(barX - 4, barY - 18, barWidth + 8, barHeight + 26);
+
+      ctx.font = '10px "Press Start 2P", monospace';
+      ctx.fillStyle = '#ef4444';
+      ctx.fillText(this.boss.havocBoss ? 'HAVOC' : 'IRON BEHEMOTH', barX, barY - 4);
+
+      ctx.fillStyle = '#450a0a';
+      ctx.fillRect(barX, barY, barWidth, barHeight);
+
+      const hpPct = Math.max(0, activeBoss.hp / activeBoss.maxHp);
+      ctx.fillStyle = hpPct > 0.4 ? '#ef4444' : '#eab308';
+      ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(barX, barY, barWidth, barHeight);
     }
 
     // Paused Message
@@ -2036,77 +1982,8 @@ class Game {
       ctx.restore();
     }
 
-    // 5-Sector Mission Progress Radar (Arcade Tracker at bottom)
-    const radarW = 620;
-    const radarH = 22;
-    const radarX = (this.width - radarW) / 2;
-    const radarY = this.height - 24;
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-    ctx.fillRect(radarX - 8, radarY - 6, radarW + 16, radarH + 10);
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(radarX - 8, radarY - 6, radarW + 16, radarH + 10);
-
-    // Track baseline
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(radarX, radarY + 4);
-    ctx.lineTo(radarX + radarW, radarY + 4);
-    ctx.stroke();
-
-    // Progress line
-    const progressRatio = Math.min(1, Math.max(0, this.player.x / this.levelWidth));
-    ctx.strokeStyle = heroColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(radarX, radarY + 4);
-    ctx.lineTo(radarX + radarW * progressRatio, radarY + 4);
-    ctx.stroke();
-
-    // Sectors / Checkpoint Nodes
-    const sectors = [
-      { name: 'PLAŻA', pct: 0.0, color: '#38bdf8' },
-      { name: 'RUINY', pct: 0.22, color: '#facc15' },
-      { name: 'LAS', pct: 0.45, color: '#4ade80' },
-      { name: 'MOST', pct: 0.70, color: '#fb923c' },
-      { name: 'BEHEMOT', pct: 0.95, color: '#ef4444' }
-    ];
-
-    ctx.font = '7px "Press Start 2P", monospace';
-    ctx.textAlign = 'center';
-
-    for (const s of sectors) {
-      const nodeX = radarX + radarW * s.pct;
-      const isPassed = progressRatio >= s.pct;
-
-      // Node pin
-      ctx.fillStyle = isPassed ? s.color : '#64748b';
-      ctx.beginPath();
-      ctx.arc(nodeX, radarY + 4, isPassed ? 4 : 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Sector label
-      ctx.fillStyle = isPassed ? s.color : '#94a3b8';
-      ctx.fillText(s.name, nodeX, radarY + 16);
-    }
-
-    // Moving player locator marker (glowing arrow pointing down to current position)
-    const playerTrackX = radarX + radarW * progressRatio;
-    ctx.fillStyle = heroColor;
-    ctx.beginPath();
-    ctx.moveTo(playerTrackX, radarY + 2);
-    ctx.lineTo(playerTrackX - 5, radarY - 5);
-    ctx.lineTo(playerTrackX + 5, radarY - 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-}
-
-// Instantiate and start the game engine
+    
+}}// Instantiate and start the game engine
 window.addEventListener('DOMContentLoaded', () => {
   window.game = new Game();
   window.game.start();
