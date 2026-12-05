@@ -1464,7 +1464,7 @@ class Casing {
 class BattleGate {
   constructor(x, width = 800, name = "LOCKDOWN", requiredKills = 8) {
     this.x = x;
-    this.triggerX = x - 150;
+    this.triggerX = x - 500; // Większy dystans - gracz widzi wrogów wcześniej
     this.barrierX = x + width;
     this.width = width;
     this.name = name;
@@ -1475,6 +1475,8 @@ class BattleGate {
     this.isCleared = false;
     this.clearBannerTimer = 0;
     this.spawnedCount = 0;
+    this.spawnTimer = 0; // Timer do stopniowego spawnowania wrogów
+    this.spawnInterval = 0.9; // Co ile sekund spawnować kolejnego wroga
   }
 
   update(dt, player, game, audio) {
@@ -1483,12 +1485,9 @@ class BattleGate {
       return;
     }
 
-    // Trigger lockdown when player approaches
+    // Trigger lockdown when player approaches (wczesniej - triggerX = x - 500)
     if (!this.active && player.x >= this.triggerX) {
       this.active = true;
-      // Put the full encounter on the field as soon as the gate closes so the
-      // player can fight continuously instead of waiting for timed waves.
-      while (this.spawnedCount < this.requiredKills) this.spawnReinforcement(game);
       if (audio) {
         try {
           audio.playBossAlarm();
@@ -1498,6 +1497,20 @@ class BattleGate {
     }
 
     if (this.active) {
+      // Spawnuj wrogów stopniowo, nie wszystkie naraz
+      if (this.spawnedCount < this.requiredKills) {
+        this.spawnTimer += dt;
+        if (this.spawnTimer >= this.spawnInterval) {
+          this.spawnTimer = 0;
+          this.spawnReinforcement(game);
+          if (audio) {
+            try {
+              audio.speak("ENEMY INCOMING!");
+            } catch (e) {}
+          }
+        }
+      }
+
       // Check if arena is cleared
       if (this.kills >= this.requiredKills) {
         this.isCleared = true;

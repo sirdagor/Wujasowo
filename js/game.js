@@ -17,6 +17,7 @@ class Game {
     this.screenShake = 0;
     this.missionStartBanner = 0;
     this.bossWarningTimer = 0;
+    this.lastSectorIndex = -1; // do wykrywania przejść między biomami
 
     // Active Selected Hero (Default: Badziejek)
     this.selectedHero = (typeof HEROES !== 'undefined' && HEROES.BADZIEJEK) ? HEROES.BADZIEJEK : {
@@ -1439,7 +1440,7 @@ class Game {
   }
 
   drawBackground(ctx) {
-    // Only loaded backdrop images — no procedural backgrounds
+    // Single parallax layer — no overlapping images, just smooth horizontal shift
     const sectorX = this.cameraX + this.width / 2;
     let sectorIndex = 0;
     const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400, 31000, 34400, 37800];
@@ -1451,41 +1452,51 @@ class Game {
     }
     sectorIndex = Math.min(sectorIndex, sectorBounds.length);
 
-    const backdropName = sectorIndex === 0 ? 'background_beach' :
-      sectorIndex === 1 ? 'background_ruins' :
-      sectorIndex === 2 ? 'background_forest' :
-      sectorIndex === 3 ? 'background_village' :
-      sectorIndex === 4 ? 'background_jungle_village' :
-      sectorIndex === 5 ? 'background_battlefield' :
-      sectorIndex === 6 ? 'background_temple' :
-      sectorIndex === 7 ? 'background_beach' :
-      sectorIndex === 8 ? 'background_ruins' :
-      sectorIndex === 9 ? 'background_forest' :
-      sectorIndex === 10 ? 'background_battlefield' :
-      sectorIndex === 11 ? 'background_temple' : null;
+    const backdropName = sectorIndex === 0 || sectorIndex === 1 ? 'background_savanna' :
+      sectorIndex === 2 || sectorIndex === 3 ? 'background_tropical_beach' :
+      sectorIndex === 4 || sectorIndex === 5 ? 'background_pirate_cove' :
+      sectorIndex === 6 || sectorIndex === 7 ? 'background_jungle_village' :
+      sectorIndex === 8 || sectorIndex === 9 ? 'background_jungle_ruins' :
+      sectorIndex === 10 || sectorIndex === 11 ? 'background_jungle_temple' : null;
+
+    // Baner przejścia między biomami
+    if (this.lastSectorIndex !== -1 && sectorIndex !== this.lastSectorIndex) {
+      const sectorNames = ['Sawanna Afrykańska', 'Sawanna Afrykańska',
+        'Plaża Tropikalna', 'Plaża Tropikalna',
+        'Zatoka Piratów', 'Zatoka Piratów',
+        'Wioska w Dżungli', 'Wioska w Dżungli',
+        'Ruiny w Dżungli', 'Ruiny w Dżungli',
+        'Świątynia w Dżungli', 'Świątynia w Dżungli'];
+      const banner = document.getElementById('game-overlay');
+      if (banner) {
+        banner.style.display = 'flex';
+        banner.classList.add('active');
+        banner.innerHTML = `<div class="title-container" style="text-align:center;"><h1 class="game-title" style="color:#ef4444;">ENTERING ${sectorNames[sectorIndex]}</h1><p class="game-subtitle" style="color:#38bdf8;">NEW REGION</p></div>`;
+        setTimeout(() => { banner.classList.remove('active'); banner.style.display = 'none'; }, 3000);
+      }
+    }
+    this.lastSectorIndex = sectorIndex;
 
     const img = backdropName ? SpriteSheet.get(backdropName) : null;
-    if (img && img.complete && img.naturalWidth > 0) {
-      const drawWidth = this.height * img.naturalWidth / img.naturalHeight;
-      const panDistance = Math.max(0, drawWidth - this.width);
-      const panProgress = Math.max(0, Math.min(1,
-        (this.cameraX - sectorIndex * 3500) / Math.max(1, 3500 - this.width)));
-      const panX = panDistance * panProgress;
-      ctx.drawImage(img, -panX, 0, drawWidth, this.height);
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      // Fallback — fill black when no backdrop image is loaded
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, this.width, this.height);
       return;
     }
 
-    // No procedural background — fill black when no backdrop image is loaded
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, this.width, this.height);
+    const drawWidth = this.height * img.naturalWidth / img.naturalHeight;
+    const panDistance = Math.max(0, drawWidth - this.width);
+    const panProgress = Math.max(0, Math.min(1,
+      (this.cameraX - sectorIndex * 3500) / Math.max(1, 3500 - this.width)));
+    const panX = panDistance * panProgress * 0.6; // umiarkowany paralax
+
+    ctx.save();
+    ctx.drawImage(img, -panX, 0, drawWidth, this.height);
+    ctx.drawImage(img, -panX + drawWidth, 0, drawWidth, this.height); // powtórka po prawej dla ciągłości
+    ctx.restore();
   }
 
-
-  // =========================================================================
-  // HELPERS — textured ground blocks (pattern fill, jagged top edge, shadow
-  // underneath, scattered details). Hitbox (x,y,w,h) stays exact; visual
-  // details may extend slightly around it without affecting collision.
-  // =========================================================================
   getGroundPattern(base, topEdge) {
     const key = base + '|' + topEdge;
     let pat = this.groundPatterns.get(key);
@@ -1675,24 +1686,20 @@ class Game {
 
     // Sector-specific ground colors
     const groundColors = [
-      // Beach: sand (light tan/beige)
+      // Sectors 0-1: Savanna — sand (light tan/beige)
       ['#f4c286', '#e8b873', '#f0e68c'],
-      // Ruins: stone/rubble
-      ['#5d4037', '#4e342a', '#795548'],
-      // Forest: moss-covered earth and stone
+      ['#f4c286', '#e8b873', '#f0e68c'],
+      // Sectors 2-3: Tropical Beach — lighter sand
+      ['#e6d1a8', '#d4c188', '#f0e68c'],
+      ['#e6d1a8', '#d4c188', '#f0e68c'],
+      // Sectors 4-5: Pirate Cove — darker sand
+      ['#8b7d6b', '#7d6e5e', '#a0927f'],
+      ['#8b7d6b', '#7d6e5e', '#a0927f'],
+      // Sectors 6-7: Jungle Village — earthy green/brown
       ['#66513b', '#4d4a32', '#78804a'],
-      // Bridge: steel/blue-gray
-      ['#374151', '#2c3e50', '#546e7a'],
-      // Bunker: dark green/gray
-      ['#2d3436', '#1b2734', '#3e5056'],
-      // Military: camo/gray-green
-      ['#4d5d36', '#374633', '#6b7e4f'],
-      // Fortress: stone/gray
-      ['#6e6e73', '#5d6065', '#8a8a8e'],
-      // Pre-boss: dark/ominous
-      ['#2d3436', '#1b2734', '#3e5056'],
-      // Boss Arena: red/dark
-      ['#3e2727', '#2e1111', '#5e2a2a'],
+      ['#66513b', '#4d4a32', '#78804a'],
+      // Sector 8: Jungle Ruins — stone/rubble
+      ['#5d4037', '#4e342a', '#795548'],
     ];
 
     const ground = groundColors[sectorIndex];
@@ -1774,7 +1781,10 @@ class Game {
     ctx.strokeRect(18, 14, 46, 52);
 
     if (pImg && pImg.complete && pImg.naturalWidth > 0) {
-      ctx.drawImage(pImg, 20, 16, 42, 48);
+      // Portret 130x170 — zmniejszony i wyśrodkowany w ramce, żeby nie był ucięty
+      const pW = 36;
+      const pH = 47;
+      ctx.drawImage(pImg, 20 + (42 - pW) / 2, 16 + (48 - pH) / 2, pW, pH);
     }
 
     // 1P Badge & Hero Name
@@ -1814,6 +1824,11 @@ class Game {
     ctx.fillStyle = '#ffffff';
     const ammoText = this.player.ammo === Infinity ? '∞' : String(this.player.ammo);
     ctx.fillText(`AMMO: ${ammoText}`, 74, 62);
+
+    // Grenade count
+    const grenadeCount = this.player.grenades === Infinity ? '∞' : String(this.player.grenades);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillText(`GRENADES: ${grenadeCount}`, 74, 70);
 
     // Special Ability Status Gauge
     if (this.player.specialTimer > 0) {
@@ -1882,7 +1897,6 @@ class Game {
     // Godmode: boss spawn/kill buttons under the hearts
     if (this.godMode) {
       const btnX = heartStartX - 12;
-      const btnW = 150;
       const btnH = 17;
 
       // Button 1: Spawn Boss

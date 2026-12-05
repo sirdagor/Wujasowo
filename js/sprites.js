@@ -30,13 +30,12 @@ const SpriteSheet = {
   load() {
     const assets = {
       // Full-scene parallax plates (HUD in the source art is covered by the live HUD panel)
-      background_beach: 'assets/backgrounds/beach-area.webp',
-      background_ruins: 'assets/backgrounds/ruins-area.jpg',
-      background_forest: 'assets/backgrounds/forest-area.webp',
-      background_jungle_village: 'assets/backgrounds/jungle-village.jpg',
-      background_battlefield: 'assets/backgrounds/battlefield-sunset.png',
-      background_temple: 'assets/backgrounds/temple-ruins.webp',
-      background_village: 'assets/backgrounds/village-area.jpg',
+      background_savanna: 'assets/backgrounds/background_savanna.jpg',
+      background_tropical_beach: 'assets/backgrounds/background_tropical_beach.jpg',
+      background_pirate_cove: 'assets/backgrounds/background_pirate_cove.jpg',
+      background_jungle_village: 'assets/backgrounds/background_jungle_village.jpg',
+      background_jungle_ruins: 'assets/backgrounds/background_jungle_ruins.jpg',
+      background_jungle_temple: 'assets/backgrounds/background_jungle_temple.jpg',
 
       // Portraits
       portrait_badziejek: 'assets/portraits/badziejek.png',
@@ -183,6 +182,11 @@ const SpriteSheet = {
       enemy_soldier_hit_1: 'assets/sprites/enemy_soldier_hit_1.png',
       enemy_soldier_hit_2: 'assets/sprites/enemy_soldier_hit_2.png',
       enemy_soldier_hit_3: 'assets/sprites/enemy_soldier_hit_3.png',
+      grenade_idle_1: 'assets/sprites/grenade_idle_1.png',
+      grenade_throw_1: 'assets/sprites/grenade_throw_1.png',
+      grenade_throw_2: 'assets/sprites/grenade_throw_2.png',
+      grenade_explode_1: 'assets/sprites/grenade_explode_1.png',
+      grenade_explode_ground: 'assets/sprites/grenade_explode_ground.png',
       enemy_shield_idle_1: 'assets/sprites/enemy_shield_idle_1.png',
       enemy_shield_idle_2: 'assets/sprites/enemy_shield_idle_2.png',
       enemy_shield_idle_3: 'assets/sprites/enemy_shield_idle_3.png',
@@ -1338,9 +1342,23 @@ const Sprites = {
       ctx.fill();
 
     } else if (b.type === 'GRENADE') {
-      const img = SpriteSheet.get('item_grenade');
+      // Animacja granatu z klatek sprite'ów w zależności od timera
+      let grenadeKey;
+      if (b.timer > 0.9) {
+        grenadeKey = 'grenade_idle_1';
+      } else if (b.timer > 0.5) {
+        grenadeKey = 'grenade_throw_1';
+      } else if (b.timer > 0.2) {
+        grenadeKey = 'grenade_throw_2';
+      } else {
+        grenadeKey = 'grenade_explode_1';
+      }
+      const img = SpriteSheet.get(grenadeKey);
       if (img && img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, -10, -10, 20, 20);
+        ctx.save();
+        ctx.rotate(b.rot || 0);
+        ctx.drawImage(img, -12, -12, 24, 24);
+        ctx.restore();
       } else {
         ctx.fillStyle = '#365314';
         ctx.beginPath();
