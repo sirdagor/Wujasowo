@@ -38,7 +38,8 @@ class Player {
     this.facing = 1; // 1 = Right, -1 = Left
     this.onGround = false;
     this.isCrouching = false;
-    this.aimDir = 'FORWARD'; // FORWARD, UP, DOWN
+    this.aimVx = 1;
+    this.aimVy = 0;
     
     // Selected Hero Configuration
     this.hero = heroConfig || (typeof HEROES !== 'undefined' ? HEROES.BADZIEJEK : {
@@ -114,14 +115,18 @@ class Player {
     const jumpForce = -470;
     const gravity = 1200;
 
-    // Aiming Direction
-    if (input.up) {
-      this.aimDir = 'UP';
-    } else if (input.down && !this.onGround) {
-      this.aimDir = 'DOWN';
-    } else {
-      this.aimDir = 'FORWARD';
-    }
+    // Aiming Direction — supports diagonal aiming (up/down + left/right)
+    let aimVx = this.facing;
+    let aimVy = 0;
+    if (input.up) aimVy = -1;
+    else if (input.down && !this.onGround) aimVy = 1;
+    if (input.left) aimVx = -1;
+    else if (input.right) aimVx = 1;
+    // If only vertical key pressed (no horizontal), aim straight up/down
+    if (!input.left && !input.right && input.up) aimVx = 0;
+    if (!input.left && !input.right && input.down && !this.onGround) aimVx = 0;
+    this.aimVx = aimVx;
+    this.aimVy = aimVy;
 
     // Crouching (only when on ground and pressing down)
     this.isCrouching = input.down && this.onGround;
@@ -272,16 +277,11 @@ class Player {
     let bvx = this.facing * 880;
     let bvy = 0;
 
-    if (this.aimDir === 'UP') {
-      bx = this.x + (this.facing * muzzle.x);
-      by = this.y + muzzle.y;
-      bvx = 0;
-      bvy = -880;
-    } else if (this.aimDir === 'DOWN' && !this.onGround) {
-      bx = this.x + (this.facing * muzzle.x);
-      by = this.y + muzzle.y;
-      bvx = 0;
-      bvy = 880;
+    if (this.aimVx !== 0 || this.aimVy !== 0) {
+      // Diagonal aiming — calculate normalized direction vector
+      const dirLen = Math.hypot(this.aimVx, this.aimVy);
+      bvx = (this.aimVx / dirLen) * 880;
+      bvy = (this.aimVy / dirLen) * 880;
     }
 
     // Eject Brass Shell Casing
@@ -359,8 +359,8 @@ class Player {
 
   getMuzzleOffset() {
     const heroId = (this.hero && this.hero.id ? this.hero.id : 'BADZIEJEK').toLowerCase();
-    if (this.aimDir === 'UP') return { x: 4, y: -38 };
-    if (this.aimDir === 'DOWN') return { x: 4, y: 30 };
+    if (this.aimVy < 0) return { x: 4, y: -38 };
+    if (this.aimVy > 0) return { x: 4, y: 30 };
     const x = heroId === 'alsoomese' ? 42 : heroId === 'badziejek' ? 34 : 32;
     const y = this.isCrouching ? -2 : heroId === 'alsoomese' ? -24 : heroId === 'badziejek' ? -22 : -14;
     return { x, y };
@@ -978,8 +978,8 @@ class Boss {
     this.targetY = player.y;
 
     // Aggressive movement pattern - move towards player and back
-    // Boss 1 flies on player's right, boss 2 (enraged second) on player's left — they don't overlap
-    const sideOffset = this.enraged ? -300 : 300;
+    // Boss 1 flies on player's right (+400), boss 2 (enraged) on player's left (-400) — they attack from both sides and never overlap
+    const sideOffset = this.enraged ? -400 : 400;
     const targetX = player.x + sideOffset;
     if (Math.abs(targetX - this.x) > 100) {
       this.x += (targetX - this.x) * 0.3 * dt;
@@ -1514,16 +1514,21 @@ class BattleGate {
         }
       }
 
-      // Check if arena is cleared
+      // Check if arena is cleared — tylko gdy nie ma żywych wrogów w arenie
       if (this.kills >= this.requiredKills) {
-        this.isCleared = true;
-        this.active = false;
-        this.clearBannerTimer = 3.5;
-        this.bannerShown = false; // baner będzie pokazany przez game.js po pokonaniu wrogów
-        if (audio) {
-          try {
-            audio.speak("OK! AREA SECURED!");
-          } catch (e) {}
+        const aliveEnemiesInArena = game.enemies.some(e => 
+          e.isAlive && e.x >= this.x - 100 && e.x <= this.barrierX + 100
+        );
+        if (!aliveEnemiesInArena) {
+          this.isCleared = true;
+          this.active = false;
+          this.clearBannerTimer = 3.5;
+          this.bannerShown = false;
+          if (audio) {
+            try {
+              audio.speak("OK! AREA SECURED!");
+            } catch (e) {}
+          }
         }
       }
     }

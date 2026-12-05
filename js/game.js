@@ -66,6 +66,8 @@ class Game {
 
     // Timer for spawning regular helicopters during boss fight
     this.bossHeliSpawnTimer = 0;
+    // Timer for spawning rocket launcher pickups during boss fight
+    this.bossRocketSpawnTimer = 0;
 
     // UI Elements
     this.overlay = document.getElementById('game-overlay');
@@ -131,6 +133,7 @@ class Game {
     this.boss = new Boss(29000, 140);
     this.boss.havocBoss = true;
     this.bossHeliSpawnTimer = 0;
+    this.bossRocketSpawnTimer = 0;
     // Second Havoc boss — spawns when first boss goes enraged (after 1 minute)
     this.boss2 = null;
     this.bossFightTimer = 0;
@@ -913,6 +916,13 @@ class Game {
         }
       }
       this.boss.update(dt, this.player, this.bullets, this.particles, snd);
+      // Keep boss within visible camera bounds — never leaves player's screen
+      if (this.boss.isAlive) {
+        this.boss.x = Math.max(
+          this.cameraX + 150,
+          Math.min(this.cameraX + this.width - 150, this.boss.x)
+        );
+      }
     }
 
     // Spawn regular helicopters during boss fight to keep the arena lively
@@ -926,6 +936,21 @@ class Game {
         const hType = Math.random() < 0.5 ? 'HELICOPTER' : 'HELICOPTER_MINIGUN';
         this.spawnEnemy(hx, hy, hType);
       }
+
+      // Spawn rocket launcher pickup for player during boss fight
+      this.bossRocketSpawnTimer -= dt;
+      if (this.bossRocketSpawnTimer <= 0) {
+        this.bossRocketSpawnTimer = 12.0; // every 12 seconds
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const rx = this.player.x + side * 400;
+        const ry = 380 + Math.random() * 40;
+        new POW(rx, ry, 'ROCKET');
+        if (snd) {
+          try {
+            snd.speak("ROCKET LAUNCHER!");
+          } catch (e) {}
+        }
+      }
     }
 
     // Boss fight timer — counts up while boss is active
@@ -934,9 +959,9 @@ class Game {
     }
 
     // Second Havoc boss — spawns when first boss goes enraged (after 1 minute),
-    // offset to the left so the models don't overlap
+    // far to the left of the player so the two models never overlap
     if (this.boss && this.boss.active && this.boss.isAlive && this.boss.enraged && !this.boss2) {
-      this.boss2 = new Boss(this.boss.x - 500, 140);
+      this.boss2 = new Boss(this.player.x - 900, 140);
       this.boss2.havocBoss = true;
       this.boss2.enraged = true; // second boss spawns already enraged
       this.boss2.active = true; // activate so it updates and renders
@@ -945,7 +970,7 @@ class Game {
         snd.speak("SECOND BOSS DETECTED!");
       }
       const banner = document.getElementById('game-overlay');
-      if (banner) {
+      if (banner && this.boss2 && !this.boss2.isAlive) {
         banner.style.display = 'flex';
         banner.classList.add('active');
         banner.innerHTML = `<div class="title-container" style="text-align:center;"><h1 class="game-title" style="color:#ef4444;">HAVOC DETECTED!</h1><p class="game-subtitle" style="color:#38bdf8;">WARNING! BOSS APPROACHING!</p></div>`;
@@ -956,6 +981,11 @@ class Game {
     // Update second boss
     if (this.boss2 && this.boss2.isAlive) {
       this.boss2.update(dt, this.player, this.bullets, this.particles, snd);
+      // Keep second boss within visible camera bounds
+      this.boss2.x = Math.max(
+        this.cameraX + 150,
+        Math.min(this.cameraX + this.width - 150, this.boss2.x)
+      );
     }
 
     // Remove dead second boss

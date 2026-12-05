@@ -538,12 +538,6 @@ const Sprites = {
 
     const heroId = p.hero ? p.hero.id.toLowerCase() : 'badziejek';
 
-    // 0. Soft Ground Contact Shadow (Bigger & Softer)
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(0, 30, p.isCrouching ? 26 : 20, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
     // Draw Special Power-Up Aura (SZARŻA / POWER UP from sheets)
     if (p.specialTimer > 0) {
       const auraColor = heroId === 'badziejek' ? 'rgba(56, 189, 248, 0.55)' :
@@ -665,16 +659,20 @@ const Sprites = {
     if (p.muzzleFlashTimer > 0) {
       const skipBuiltInMuzzle = drewSprite && heroId === 'marewik';
       if (!skipBuiltInMuzzle) {
-        if (drewSprite && heroId === 'marewik' && p.isCrouching && p.aimDir === 'FORWARD') {
-          const mImg = SpriteSheet.get(p.muzzleFlashTimer > 0.04 ? 'marewik_muzzle2' : 'marewik_muzzle1');
-          if (mImg && mImg.complete && mImg.naturalWidth > 0) {
-            const muzzle = p.getMuzzleOffset();
-            ctx.drawImage(mImg, muzzle.x - 11, muzzle.y - 11, 22, 22);
+        // Compute aimDir string from aimVx/aimVy for muzzle flash & gun angle
+        const aimDir = p.aimVy < 0 ? 'UP' : (p.aimVy > 0 ? 'DOWN' : 'FORWARD');
+        if (!skipBuiltInMuzzle) {
+          if (drewSprite && heroId === 'marewik' && p.isCrouching && aimDir === 'FORWARD') {
+            const mImg = SpriteSheet.get(p.muzzleFlashTimer > 0.04 ? 'marewik_muzzle2' : 'marewik_muzzle1');
+            if (mImg && mImg.complete && mImg.naturalWidth > 0) {
+              const muzzle = p.getMuzzleOffset();
+              ctx.drawImage(mImg, muzzle.x - 11, muzzle.y - 11, 22, 22);
+            } else {
+              this.drawHeroMuzzleFlash(ctx, heroId, aimDir, p.isCrouching, p);
+            }
           } else {
-            this.drawHeroMuzzleFlash(ctx, heroId, p.aimDir, p.isCrouching, p);
+            this.drawHeroMuzzleFlash(ctx, heroId, aimDir, p.isCrouching, p);
           }
-        } else {
-          this.drawHeroMuzzleFlash(ctx, heroId, p.aimDir, p.isCrouching, p);
         }
       }
     }
@@ -689,7 +687,8 @@ const Sprites = {
     const isJumping = !p.onGround;
     const isCrouching = p.isCrouching;
     const animStep = Math.floor(p.animTimer * 10) % 4;
-    const aimDir = p.aimDir;
+    // Compute aimDir string from aimVx/aimVy for gun angle
+    const aimDir = p.aimVy < 0 ? 'UP' : (p.aimVy > 0 ? 'DOWN' : 'FORWARD');
 
     // Special: Marewik in Ghillie disguise when crouching
     if (heroId === 'marewik' && isCrouching) {
@@ -2469,59 +2468,67 @@ const Sprites = {
     ctx.restore();
   },
 
-  // --- HAVOC BOSS — draws Havoc as a scaled-up boss sprite from havoc_sheet.png ---
+  // --- HAVOC BOSS — draws Havoc with idle animation from extracted frame PNGs ---
   drawHavocBoss(ctx, boss) {
-    const sheet = SpriteSheet.images['havoc_sheet'];
-    if (!sheet || !sheet.complete || sheet.naturalWidth === 0) return;
-
     ctx.save();
 
     const flipped = boss.facing === -1;
 
-    // Idle animation — 6 frames from havoc_sheet (y=38-112)
-    const hoverStep = (Math.floor(Date.now() / 100) % 6) + 1;
-    const frame = HAVOC_FRAMES[hoverStep - 1];
-    const manifest = HAVOC_SPRITE_META[`havoc_idle${hoverStep}`];
-    const scale = (manifest ? manifest.scale : 0.7) * 1.5;
+    // Idle hover — 6 frames from havoc_frames/havoc_idle_1..6.png
+    const spritePrefix = 'havoc_idle';
+    const frameCount = 6;
+    const animRateMs = 150; // 150ms per frame — slow hover
 
-    const w = frame.w * scale;
-    const h = frame.h * scale;
+    // Pick current frame based on game timer (animTimer), not wall-clock
+    const step = (Math.floor((boss.animTimer || 0) * (1000 / animRateMs)) % frameCount) + 1;
+    const spriteKey = `${spritePrefix}${step}`;
+    const img = SpriteSheet.get(spriteKey);
 
-    const pivotSourceX = manifest ? manifest.pivotX : frame.w / 2;
-    const pivotSourceY = manifest ? manifest.pivotY : frame.h * 0.6;
-    const pivotX = pivotSourceX * scale;
-    const pivotY = pivotSourceY * scale;
-    const drawY = -pivotY;
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      // Fallback to idle1
+      const fallbackImg = SpriteSheet.get('havoc_idle1');
+      if (fallbackImg && fallbackImg.complete && fallbackImg.naturalWidth > 0) {
+        this._drawHavocFrame(ctx, fallbackImg, 'havoc_idle1', flipped);
+      }
+      ctx.restore();
+      return;
+    }
 
-    // Mirror image via ctx.scale(-1, 1) — keeps fillRect and drawImage in the
-    // exact same coordinate space, so the red flash covers only sprite pixels.
-    if (flipped) ctx.scale(-1, 1);
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(sheet, frame.x, frame.y, frame.w, frame.h, -pivotX, drawY, w, h);
-    ctx.imageSmoothingEnabled = false;
+    this._drawHavocFrame(ctx, img, spriteKey, flipped);
 
     // Rotor wobble — small detail
     const phase = (boss.animTimer || 0) * 40;
     const wobble = Math.sin(phase) * 3;
-    const rotorCX = -pivotX + frame.w * 0.5 * scale;
-    const rotorCY = drawY + (frame.h * 0.18) * scale;
-    const rotorW = (frame.w * 0.45) * scale;
+    const meta = HAVOC_SPRITE_META[spriteKey] || { pivotX: 88, pivotY: 52, scale: 0.7 };
+    const scale = meta.scale * 1.5;
+    const pivotX = meta.pivotX * scale;
+    const pivotY = meta.pivotY * scale;
+    const drawY = -pivotY;
+    const rotorCX = -pivotX + img.naturalWidth * 0.5 * scale;
+    const rotorCY = drawY + (img.naturalHeight * 0.18) * scale;
+    const rotorW = (img.naturalWidth * 0.45) * scale;
     const rotorH = 5 * scale;
     ctx.save();
     ctx.translate(rotorCX, rotorCY);
     if (flipped) ctx.scale(-1, 1);
     ctx.rotate(wobble * 0.05);
     ctx.drawImage(
-      sheet,
-      frame.x + frame.w * 0.25, frame.y + 4, frame.w * 0.5, 4,
+      img,
+      img.naturalWidth * 0.25, img.naturalHeight * 0.05,
+      img.naturalWidth * 0.5, 4,
       -rotorW / 2, -rotorH / 2, rotorW, rotorH
     );
     ctx.restore();
 
-    // Red flash when hit — covers exactly the sprite area (no composite op issues
-    // with ctx.scale(-1,1) mirror image).
+    // Red flash when hit — covers exactly the sprite area
     if ((boss.flashTimer || 0) > 0) {
+      const meta = HAVOC_SPRITE_META[spriteKey] || { pivotX: 88, pivotY: 52, scale: 0.7 };
+      const scale = meta.scale * 1.5;
+      const pivotX = meta.pivotX * scale;
+      const pivotY = meta.pivotY * scale;
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      const drawY = -pivotY;
       ctx.save();
       ctx.globalAlpha = 0.5;
       ctx.fillStyle = '#ff2a2a';
@@ -2530,6 +2537,21 @@ const Sprites = {
     }
 
     ctx.restore();
+  },
+
+  // Helper: draw a single Havoc frame with pivot and mirror support
+  _drawHavocFrame(ctx, img, spriteKey, flipped) {
+    const meta = HAVOC_SPRITE_META[spriteKey] || { pivotX: 88, pivotY: 52, scale: 0.7 };
+    const scale = meta.scale * 1.5;
+    const pivotX = meta.pivotX * scale;
+    const pivotY = meta.pivotY * scale;
+    const drawY = -pivotY;
+
+    if (flipped) ctx.scale(-1, 1);
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(img, -pivotX, drawY, img.naturalWidth * scale, img.naturalHeight * scale);
+    ctx.imageSmoothingEnabled = false;
   },
 
   drawBoss(ctx, boss) {
