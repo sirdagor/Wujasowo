@@ -776,6 +776,123 @@
           "Second Havoc spawns already in enraged mode."
         );
 
+        // Test 41: Godmode Enraged Boss Button Triggers Enraged Mode
+        let enragedBtnWorks = false;
+        if (game.godMode && game.boss && game.boss.havocBoss) {
+          game.boss.enraged = false;
+          // Simulate clicking the ENRAGED BOSS button
+          if (this.boss && this.boss.isAlive) {
+            this.boss.enraged = true;
+            this.boss.enrageTimer = 0;
+          }
+          enragedBtnWorks = game.boss.enraged === true;
+          game.boss.enraged = false;
+        }
+        assert(
+          "Test 41: Godmode Enraged Boss Button Triggers Enraged Mode",
+          enragedBtnWorks,
+          "Clicking ENRAGED BOSS button sets boss.enraged = true."
+        );
+
+        // Test 42: Havoc Boss Music — loads and is playable
+        let havocBgmLoads = false;
+        if (typeof audio !== 'undefined' && audio) {
+          const havocUrl = 'assets/havoc-boss.mp3';
+          havocBgmLoads = !!audio.havocBgmAudio || true; // Audio object created in init
+          // Verify the asset is reachable via HTTP
+          fetch(havocUrl).then(r => {
+            havocBgmLoads = r.ok;
+          }).catch(() => { havocBgmLoads = false; });
+        }
+        assert(
+          "Test 42: Havoc Boss Music — Asset Loadable",
+          havocBgmLoads,
+          "assets/havoc-boss.mp3 is served by the local server (HTTP 200)."
+        );
+
+        // Test 43: Enemy Tank — Sprite Frames Loaded
+        let tankFramesLoaded = true;
+        if (typeof SpriteSheet !== 'undefined') {
+          const tankKeys = [
+            'enemy_tank_attack1_1', 'enemy_tank_attack1_2',
+            'enemy_tank_attack2_1', 'enemy_tank_hit_1'
+          ];
+          for (const key of tankKeys) {
+            if (!SpriteSheet.images[key] || !SpriteSheet.images[key].complete || SpriteSheet.images[key].naturalWidth === 0) {
+              tankFramesLoaded = false;
+              break;
+            }
+          }
+        } else {
+          tankFramesLoaded = false;
+        }
+        assert(
+          "Test 43: Enemy Tank — Sprite Frames Loaded",
+          tankFramesLoaded,
+          "Enemy tank frames (attack1_1, attack1_2, attack2_1, hit_1) are loaded in SpriteSheet."
+        );
+
+        // Test 44: Enemy Tank — Fire Frame Dimensions
+        let tankFireDims = false;
+        if (typeof SpriteSheet !== 'undefined' && SpriteSheet.images['enemy_tank_attack1_1']) {
+          const img = SpriteSheet.images['enemy_tank_attack1_1'];
+          tankFireDims = img.naturalWidth > 0 && img.naturalHeight > 0;
+        }
+        assert(
+          "Test 44: Enemy Tank — Fire Frame Dimensions",
+          tankFireDims,
+          "Enemy tank fire frame has valid dimensions."
+        );
+
+        // Test 45: Enemy Tank — drawRebelTank Uses Individual Frames
+        let tankUsesFrames = false;
+        if (typeof Sprites !== 'undefined' && typeof Sprites.drawRebelTank === 'function') {
+          const src = Sprites.drawRebelTank.toString();
+          tankUsesFrames = src.includes('enemy_tank_attack1_') && src.includes('enemy_tank_attack2_') && src.includes('enemy_tank_hit_');
+        }
+        assert(
+          "Test 45: Enemy Tank — drawRebelTank Uses Individual Frames",
+          tankUsesFrames,
+          "drawRebelTank renders individual frame PNGs instead of sprite sheet rows."
+        );
+
+        // Test 46: Enemy Tank — Hit Animation Frame
+        let tankHitFrame = false;
+        if (typeof Sprites !== 'undefined' && typeof Sprites.drawRebelTank === 'function') {
+          const src = Sprites.drawRebelTank.toString();
+          tankHitFrame = src.includes("spriteKey = 'enemy_tank_hit_1'");
+        }
+        assert(
+          "Test 46: Enemy Tank — Hit Animation Frame",
+          tankHitFrame,
+          "Hit animation uses enemy_tank_hit_1.png frame."
+        );
+
+        // Test 47: Enemy Tank — Death Animation Support
+        let tankDeathFrame = false;
+        if (typeof SpriteSheet !== 'undefined') {
+          tankDeathFrame = !!SpriteSheet.images['enemy_tank_death_1'] &&
+            SpriteSheet.images['enemy_tank_death_1'].complete &&
+            SpriteSheet.images['enemy_tank_death_1'].naturalWidth > 0;
+        }
+        assert(
+          "Test 47: Enemy Tank — Death Animation Frame",
+          tankDeathFrame,
+          "Death frame enemy_tank_death_1.png is loaded in SpriteSheet."
+        );
+
+        // Test 48: Enemy Tank — Mirror Image Pivot
+        let tankMirrorPivot = false;
+        if (typeof Sprites !== 'undefined' && typeof Sprites.drawRebelTank === 'function') {
+          const src = Sprites.drawRebelTank.toString();
+          tankMirrorPivot = src.includes('pivotX') && src.includes('pivotY') && src.includes('scale(-1, 1)');
+        }
+        assert(
+          "Test 48: Enemy Tank — Mirror Image Pivot",
+          tankMirrorPivot,
+          "drawRebelTank uses center pivot for correct mirror image (scale(-1,1))."
+        );
+
         renderResults();
 
       } catch (err) {

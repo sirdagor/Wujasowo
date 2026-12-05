@@ -17,6 +17,7 @@ class SoundEngine {
     this.speechAvailable = typeof window !== 'undefined' && 'speechSynthesis' in window;
     this.bgmAudio = null;
     this.menuBgmAudio = null;
+    this.havocBgmAudio = null;
     // Narrator cooldown (ms) so the lector doesn't spam rapid-fire announcements
     this.lastSpeakTime = 0;
     this.speakCooldown = 1500;
@@ -91,6 +92,20 @@ class SoundEngine {
       }
     } catch (e) {
       console.warn("Menu BGM audio init error:", e);
+    }
+
+    // Load the Havoc boss fight MP3
+    try {
+      this.havocBgmAudio = document.getElementById('bgm-havoc');
+      if (!this.havocBgmAudio && typeof Audio !== 'undefined') {
+        this.havocBgmAudio = new Audio('assets/havoc-boss.mp3');
+      }
+      if (this.havocBgmAudio) {
+        this.havocBgmAudio.loop = true;
+        this.havocBgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.bgmVolume));
+      }
+    } catch (e) {
+      console.warn("Havoc boss BGM audio init error:", e);
     }
 
     // Warm up speech synthesis voices
@@ -629,6 +644,33 @@ class SoundEngine {
   stopMenuBgm() {
     if (this.menuBgmAudio) {
       this.menuBgmAudio.pause();
+    }
+  }
+
+  // --- Havoc Boss Background Music ---
+  startBossBgm() {
+    if (this.isMutedBgm) return;
+    this.ensureContext();
+    // Stop regular theme during boss fight
+    if (this.bgmAudio) this.bgmAudio.pause();
+    if (!this.havocBgmAudio) {
+      this.havocBgmAudio = typeof Audio !== 'undefined' ? new Audio('assets/havoc-boss.mp3') : null;
+    }
+    if (this.havocBgmAudio) {
+      this.havocBgmAudio.loop = true;
+      this.havocBgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.bgmVolume));
+      const playPromise = this.havocBgmAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(err => {
+          console.warn("Havoc boss MP3 playback was blocked or failed:", err);
+        });
+      }
+    }
+  }
+
+  stopBossBgm() {
+    if (this.havocBgmAudio) {
+      this.havocBgmAudio.pause();
     }
   }
 

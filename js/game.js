@@ -720,6 +720,28 @@ class Game {
             this.killBossNow();
             return;
           }
+          if (this.godBtnEnraged &&
+              cx >= this.godBtnEnraged.x && cx <= this.godBtnEnraged.x + this.godBtnEnraged.w &&
+              cy >= this.godBtnEnraged.y && cy <= this.godBtnEnraged.y + this.godBtnEnraged.h) {
+            e.preventDefault();
+            if (this.boss && this.boss.isAlive) {
+              this.boss.enraged = true;
+              this.boss.enrageTimer = 0;
+              this.boss.specialAttackTimer = 0;
+              if (this.boss.hp > this.boss.maxHp * 0.35) {
+                this.boss.hp = this.boss.maxHp * 0.35;
+              }
+              if (this.boss2 && this.boss2.isAlive) {
+                this.boss2.hp = 0;
+                this.boss2.isAlive = false;
+              }
+              if (typeof audio !== 'undefined' && audio) {
+                audio.playBossAlarm();
+                audio.speak("BOSS ENRAGED!");
+              }
+            }
+            return;
+          }
         }
 
         if (this.state === 'PLAYING') {
@@ -784,6 +806,7 @@ class Game {
       if (snd) {
         snd.playBossAlarm();
         snd.speak("Warning! Boss detected!");
+        snd.startBossBgm();
       }
     }
   }
@@ -798,6 +821,7 @@ class Game {
       if (snd) {
         snd.playExplosion(2.0);
         snd.speak("Boss destroyed!");
+        snd.stopBossBgm();
       }
     }
   }
@@ -883,6 +907,7 @@ class Game {
         if (snd) {
           snd.playBossAlarm();
           snd.speak("Warning! Boss detected!");
+          snd.startBossBgm();
         }
       }
       this.boss.update(dt, this.player, this.bullets, this.particles, snd);
@@ -1023,6 +1048,8 @@ class Game {
       const allBossesDead = !this.boss.isAlive && (!this.boss2 || !this.boss2.isAlive);
       if (allBossesDead) {
         this.victoryScheduled = true;
+        const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+        if (snd) snd.stopBossBgm();
         setTimeout(() => {
           if (this.state === 'PLAYING') this.showVictory();
         }, 2500);
@@ -1844,8 +1871,17 @@ class Game {
       ctx.fillStyle = '#fb3d5d';
       ctx.fillText('ZABIJ BOSA', btnX + 6, btn2Y + 13);
 
+      // Button 3: Force Enraged Boss (for testing)
+      const btn3Y = heartY + 56;
+      ctx.fillRect(btnX, btn3Y, btnW, btnH);
+      ctx.strokeRect(btnX, btn3Y, btnW, btnH);
+      ctx.fillStyle = '#ff2a2a';
+      ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillText('ENRAGED BOSS', btnX + 6, btn3Y + 13);
+
       this.godBtnSpawn = { x: btnX, y: btn1Y, w: btnW, h: btnH };
       this.godBtnKill = { x: btnX, y: btn2Y, w: btnW, h: btnH };
+      this.godBtnEnraged = { x: btnX, y: btn3Y, w: btnW, h: btnH };
     } else {
       this.godBtnSpawn = null;
       this.godBtnKill = null;

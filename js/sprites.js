@@ -1831,47 +1831,44 @@ const Sprites = {
   },
   drawRebelTank(ctx, e) {
     const moving = Math.abs(e.vx || 0) > 5;
+
+    // Czołg używa osobnych klatek PNG (tak jak Havoc), wyciętych z arkusza źródłowego
+    // Każda klatka ma własny pivot w swoim centrum
     let spriteKey;
     if ((e.hitAnimTimer || 0) > 0) {
-      const frame = Math.min(5, Math.floor((0.42 - e.hitAnimTimer) / 0.084) + 1);
-      spriteKey = `enemy_tank_hit_${Math.max(1, frame)}`;
+      // Hit animation — 1 klatka (enemy_tank_hit_1.png)
+      spriteKey = 'enemy_tank_hit_1';
     } else if ((e.attackAnimTimer || 0) > 0) {
-      const elapsed = 0.48 - e.attackAnimTimer;
-      const frame = Math.min(6, Math.floor(elapsed / 0.08) + 1);
-      spriteKey = `enemy_tank_fire_${Math.max(1, frame)}`;
+      // Fire animation — 2 klatki (enemy_tank_attack1_1..2)
+      const frame = Math.min(2, Math.floor((0.48 - (e.attackAnimTimer || 0)) / 0.24) + 1);
+      spriteKey = `enemy_tank_attack1_${frame}`;
     } else if (moving) {
-      // Frame 1 contains a stray label; a stable grounded frame removes the
-      // distracting bounce while the physics moves the tank.
-      spriteKey = 'enemy_tank_move_2';
+      // Move animation — 1 klatka (enemy_tank_attack2_1.png)
+      spriteKey = 'enemy_tank_attack2_1';
     } else {
-      spriteKey = 'enemy_tank_idle_2';
+      // Idle — używa tej samej klatki co move (attack2_1)
+      spriteKey = 'enemy_tank_attack2_1';
     }
 
-    const img = SpriteSheet.get('enemy_tank_sheet');
+    const img = SpriteSheet.get(spriteKey);
+    if (!img) return;
+
+    const scale = 1.04;
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+
+    // Pivot w centrum klatki, tak by mirror image (scale(-1,1)) działało poprawnie
+    const pivotX = img.naturalWidth / 2 * scale;
+    const pivotY = img.naturalHeight * 0.6 * scale;
+
     ctx.save();
     ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
     if (e.flashTimer > 0) ctx.filter = 'brightness(1.4)';
     ctx.imageSmoothingEnabled = false;
     const groundLine = (e.height || 70) / 2 + 0.5;
-    const scale = 1.04;
-    const drawWidth = 158 * scale; // arkusz 1264 / 8 kolumn = 158 px na klatkę
-    const drawHeight = 106 * scale; // arkusz 848 / 8 wierszy = 106 px na klatkę
-    const drawY = groundLine - drawHeight * 0.84;
-    // Arkusz 8x8: rząd 0=IDLE, rząd 1=MOVE, rząd 2=FIRE, rząd 3=HIT, rząd 4+=DIE
-    const sheetCols = 8;
-    const frameW = img.naturalWidth / sheetCols;
-    const frameH = img.naturalHeight / sheetCols;
-    let row = 0; // IDLE
-    if ((e.hitAnimTimer || 0) > 0) row = 3; // HIT
-    else if ((e.attackAnimTimer || 0) > 0) row = 2; // FIRE
-    else if (moving) row = 1; // MOVE
-    const frameCount = 8;
-    const animSpeed = moving ? 10 : (row === 3 ? 15 : 6);
-    const col = Math.floor(Date.now() / 1000 * animSpeed) % frameCount;
-    const sx = col * frameW;
-    const sy = row * frameH;
-    ctx.drawImage(img, sx, sy, frameW, frameH, -drawWidth / 2, drawY, drawWidth, drawHeight);
+    const drawY = groundLine - h * 0.84;
+    ctx.drawImage(img, -pivotX, drawY - pivotY, w, h);
     ctx.restore();
   },
 

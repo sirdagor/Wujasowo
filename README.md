@@ -92,9 +92,10 @@ Before enraged, a countdown timer above the Havoc sprite shows "ENRAGE: XXs" unt
 **Second Boss:** After 1 minute, a **second Havoc** spawns 500px to the right of the first (no model overlap). Both bosses must be destroyed for victory.
 
 ### Godmode Testing Buttons
-Launch the game with `?godmode=true` in the URL to enable godmode. Two buttons appear under the life hearts in the top-right HUD:
+Launch the game with `?godmode=true` in the URL to enable godmode. Three buttons appear under the life hearts in the top-right HUD:
 - **WYWOŁAJ BOSSA HAVOC** — spawns Havoc immediately near the player
 - **ZABIJ BOSA** — instantly defeats the active boss
+- **ENRAGED BOSS** — forces Havoc into enraged mode (for testing second boss spawn)
 
 
 - `index.html` — game canvas, hero selection, and touch controls
@@ -113,7 +114,7 @@ Launch the game with `?godmode=true` in the URL to enable godmode. Two buttons a
 
 ### Browser gameplay suite
 
-Start the local server from the project root, then open <http://127.0.0.1:8000/tests/unit_tests.html>. The suite checks hero data and menu layout, hero selection and deployment, keyboard start, audio fallback, player movement and rendering, grenade impact, **Havoc boss spawn & HP (Test 19)**, **Havoc attack types (Test 20)**, **godmode boss spawn/kill buttons (Tests 21–23)**, **absence of procedural backgrounds (Test 24)**, **Havoc mirror image facing the player (Test 25)**, **Havoc rockets aiming at the player (Test 26)**, **Havoc taking damage & dying at 0 HP (Tests 27–28)**, **Havoc idle animation frames loaded (Test 29)**, **boss enraged timer after 60s (Test 30)**, **enraged faster attacks & more damage (Test 31)**, **second boss spawns when first goes enraged (Test 32)**, **victory requires all bosses dead (Test 33)**, **boss health bar renders (Test 34)**, **enrage timer countdown text (Test 35)**, and **enraged text shows when enraged (Test 36)**. It needs the same local HTTP origin for both the test page and game iframe; opening the test page as `file://` is blocked by browser origin isolation.
+Start the local server from the project root, then open <http://127.0.0.1:8000/tests/unit_tests.html>. The suite checks hero data and menu layout, hero selection and deployment, keyboard start, audio fallback, player movement and rendering, grenade impact, **Havoc boss spawn & HP (Test 19)**, **Havoc attack types (Test 20)**, **godmode boss spawn/kill/enrage buttons (Tests 21–23, 41)**, **absence of procedural backgrounds (Test 24)**, **Havoc mirror image facing the player (Test 25)**, **Havoc rockets aiming at the player (Test 26)**, **Havoc taking damage & dying at 0 HP (Tests 27–28)**, **Havoc idle animation frames loaded (Test 29)**, **boss enraged timer after 60s (Test 30)**, **enraged faster attacks & more damage (Test 31)**, **second boss spawns when first goes enraged (Test 32)**, **victory requires all bosses dead (Test 33)**, **boss health bar renders (Test 34)**, **enrage timer countdown text (Test 35)**, **enraged text shows when enraged (Test 36)**, **second boss spawns when boss goes enraged (Test 37)**, **boss2 is rendered (Test 38)**, **boss2 does not overlap boss1 (Test 39)**, **boss2 is enraged when spawned (Test 40)**, **godmode enraged boss button (Test 41)**, **Havoc boss music asset loads (Test 42)**, **enemy tank frames loaded (Test 43)**, **enemy tank fire frame dimensions (Test 44)**, **drawRebelTank uses individual frames (Test 45)**, **enemy tank hit frame (Test 46)**, **enemy tank death frame loaded (Test 47)**, and **drawRebelTank mirror image pivot (Test 48)**. It needs the same local HTTP origin for both the test page and game iframe; opening the test page as `file://` is blocked by browser origin isolation.
 
 ### Windows static checks
 
