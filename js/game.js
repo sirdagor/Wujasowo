@@ -1302,6 +1302,12 @@ class Game {
         <p class="game-subtitle" style="color: #fbbf24; margin-top: 6px;">ZABITĄ Cię: ${this.player.lastKiller || 'nieznany wróg'}</p>
         <div style="font-size: 14px; color: #fbbf24; margin: 16px 0;">WYNIK: ${this.player.score} PKT</div>
 
+        <!-- Podsumowanie zabitych wrogów -->
+        <div style="font-size: 14px; color: #cbd5e1; margin-bottom: 4px;">WYNIKI:</div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 2px;">• Wrógów: ${this.enemiesKilled} × ~200 PKT = ${this.enemiesKilled * 200}</div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 2px;">• POWÓW: ${this.powsFreed} × 500 PKT = ${this.powsFreed * 500}</div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 2px;">• Medalek: ${this.medalsCollected} × 1000 PKT = ${this.medalsCollected * 1000}</div>
+
         <!-- Credits roll -->
         <div style="margin-top: 24px; border-top: 2px solid #f59e0b; padding-top: 12px;">
           <h2 style="color: #ffcc00; margin-bottom: 10px; letter-spacing: 2px;">CREDITS</h2>
