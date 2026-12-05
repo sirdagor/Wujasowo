@@ -1522,7 +1522,7 @@ class BattleGate {
     if (!game) return;
     this.spawnedCount++;
     const isFinalHeavy = this.spawnedCount === this.requiredKills && this.requiredKills >= 5;
-    const type = isFinalHeavy ? 'TANK' : Math.random() < 0.18 ? 'SHIELD' : 'INFANTRY';
+    const type = isFinalHeavy ? 'INFANTRY' : Math.random() < 0.18 ? 'SHIELD' : 'INFANTRY';
     const slot = this.spawnedCount - 1;
     const spacing = this.width / Math.max(1, this.requiredKills);
     const spawnX = this.x + 45 + spacing * slot + (Math.random() - 0.5) * 24;

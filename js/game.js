@@ -364,6 +364,8 @@ class Game {
   }
 
   spawnEnemy(x, y, type) {
+    // Tymczasowo wyłączono spawnowanie czołgów jako wrogów (na prośbę użytkownika, jutro do ogarnięcia)
+    if (type === 'TANK') return;
     this.enemies.push(new Enemy(x, y, type));
   }
 
