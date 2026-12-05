@@ -113,29 +113,10 @@ class SoundEngine {
     }
   }
 
-  // Announcer Voice Synthesizer
+  // Announcer Voice Synthesizer — DISABLED (no voice narration, SFX only)
   speak(text) {
-    if (this.isMutedSfx) return;
-    if (!this.speechAvailable || !window.speechSynthesis) return;
-    try {
-      // Cooldown guard: prevents the lector from spamming rapid-fire announcements
-      // during intense gameplay (weapon pickups, battle gates, power-ups).
-      const now = Date.now();
-      if (now - this.lastSpeakTime < this.speakCooldown) return;
-      this.lastSpeakTime = now;
-
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.95; // relaxed pace instead of rushed arcade tempo
-      utterance.pitch = 0.9; // slightly less deep, less fatiguing
-      utterance.volume = 0.5; // comfortable level, not max volume
-
-      const voices = window.speechSynthesis.getVoices();
-      const maleVoice = voices.find(v => v.lang.includes('en') && (v.name.includes('David') || v.name.includes('Mark') || v.name.includes('Male')));
-      if (maleVoice) utterance.voice = maleVoice;
-
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {}
+    // Voice narration disabled — keep only sound effects
+    return;
   }
 
   // --- Sound Effects Generation ---

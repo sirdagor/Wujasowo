@@ -123,7 +123,9 @@ class Game {
     this.player.godMode = this.godMode;
     // Three SV-001 Metal Slug tanks positioned across the level
     this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
-    this.boss = new Boss(14700, 360);
+    // Havoc — the only boss, at the end of the level
+    this.boss = new Boss(29000, 180);
+    this.boss.havocBoss = true;
 
     this.enemies = [];
     this.battleGates = [];
@@ -689,6 +691,30 @@ class Game {
     // Canvas Mouse Controls
     if (this.canvas) {
       this.canvas.addEventListener('mousedown', (e) => {
+        // Godmode boss buttons — check clicks before firing
+        if (this.state === 'PLAYING' && this.godMode && e.button === 0) {
+          const rect = this.canvas.getBoundingClientRect();
+          const scaleX = this.canvas.width / rect.width;
+          const scaleY = this.canvas.height / rect.height;
+          const cx = (e.clientX - rect.left) * scaleX;
+          const cy = (e.clientY - rect.top) * scaleY;
+
+          if (this.godBtnSpawn &&
+              cx >= this.godBtnSpawn.x && cx <= this.godBtnSpawn.x + this.godBtnSpawn.w &&
+              cy >= this.godBtnSpawn.y && cy <= this.godBtnSpawn.y + this.godBtnSpawn.h) {
+            e.preventDefault();
+            this.spawnBossNow();
+            return;
+          }
+          if (this.godBtnKill &&
+              cx >= this.godBtnKill.x && cx <= this.godBtnKill.x + this.godBtnKill.w &&
+              cy >= this.godBtnKill.y && cy <= this.godBtnKill.y + this.godBtnKill.h) {
+            e.preventDefault();
+            this.killBossNow();
+            return;
+          }
+        }
+
         if (this.state === 'PLAYING') {
           if (e.button === 0) {
             this.keys.fire = true;
@@ -732,6 +758,36 @@ class Game {
             break;
           }
         }
+      }
+    }
+  }
+
+  // Godmode: spawn the Iron Behemoth boss immediately
+  spawnBossNow() {
+    if (!this.boss) return;
+    if (!this.boss.active) {
+      this.boss.active = true;
+      this.bossSpawned = true;
+      this.bossWarningTimer = 4.0;
+      this.bossWarningName = this.boss.havocBoss ? 'HAVOC' : 'IRON BEHEMOTH';
+      const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+      if (snd) {
+        snd.playBossAlarm();
+        snd.speak("Warning! Boss detected!");
+      }
+    }
+  }
+
+  // Godmode: instantly kill the active boss
+  killBossNow() {
+    if (this.boss && this.boss.active && this.boss.isAlive) {
+      this.boss.hp = 0;
+      this.boss.isAlive = false;
+      this.player.score += 10000;
+      const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+      if (snd) {
+        snd.playExplosion(2.0);
+        snd.speak("Boss destroyed!");
       }
     }
   }
@@ -812,7 +868,7 @@ class Game {
       if (this.player.x > this.bossTriggerX && !this.bossSpawned) {
         this.bossSpawned = true;
         this.boss.active = true;
-        this.bossWarningName = 'IRON BEHEMOTH';
+        this.bossWarningName = this.boss.havocBoss ? 'HAVOC' : 'IRON BEHEMOTH';
         this.bossWarningTimer = 4.0;
         if (snd) {
           snd.playBossAlarm();
@@ -936,9 +992,6 @@ class Game {
         const lockCamX = gate.barrierX - this.width + 40;
         const targetCamX = this.player.x - this.width * 0.35;
         this.cameraX = Math.min(targetCamX, lockCamX);
-        if (this.player.x > gate.barrierX - 45) {
-          this.player.x = gate.barrierX - 45;
-        }
         if (this.player.x < this.cameraX + 20) {
           this.player.x = this.cameraX + 20;
         }
@@ -1216,23 +1269,12 @@ class Game {
       ctx.translate(shakeX, shakeY);
     }
 
-    // Use the supplied panorama directly for the beach and forest sections.
+    // Use the supplied panorama directly for all sectors — no procedural backgrounds
     this.drawBackground(ctx);
-    const sceneX = this.cameraX + this.width / 2;
-    const sceneBackdropActive = (sceneX < 3000 && SpriteSheet.get('background_beach')?.complete && SpriteSheet.get('background_beach')?.naturalWidth > 0)
-      || (sceneX >= 3000 && sceneX < 6500 && SpriteSheet.get('background_ruins')?.complete && SpriteSheet.get('background_ruins')?.naturalWidth > 0)
-      || (sceneX >= 6500 && sceneX < 10200 && SpriteSheet.get('background_forest')?.complete && SpriteSheet.get('background_forest')?.naturalWidth > 0);
-    if (!sceneBackdropActive) {
-      this.drawDistantLayer(ctx);
-      this.drawMidGround(ctx);
-    }
 
     // Apply Camera translation for world entities
     ctx.save();
     ctx.translate(-Math.floor(this.cameraX), 0);
-
-    // 3. Draw Foreground Ground (textured ground with soft shadow)
-    this.drawForegroundGround(ctx);
 
     // 4. Draw Platforms (elevated only, textured)
     this.drawPlatforms(ctx);
@@ -1303,7 +1345,7 @@ class Game {
   }
 
   drawBackground(ctx) {
-    // Determine current sector based on camera position
+    // Only loaded backdrop images — no procedural backgrounds
     const sectorX = this.cameraX + this.width / 2;
     let sectorIndex = 0;
     const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400, 31000, 34400, 37800];
@@ -1313,178 +1355,35 @@ class Game {
         break;
       }
     }
-    sectorIndex = Math.min(sectorIndex, sectorBounds.length); // 0-11 for 12 sectors
+    sectorIndex = Math.min(sectorIndex, sectorBounds.length);
 
-    const sceneBackdrop =
-      sectorIndex === 0 ? { image: SpriteSheet.get('background_beach'), start: 0, end: 3000 } :
-      sectorIndex === 1 ? { image: SpriteSheet.get('background_ruins'), start: 3000, end: 6500 } :
-      sectorIndex === 2 ? { image: SpriteSheet.get('background_forest'), start: 6500, end: 10200 } :
-      sectorIndex === 9 ? { image: SpriteSheet.get('background_jungle_village'), start: 31000, end: 34400 } :
-      sectorIndex === 10 ? { image: SpriteSheet.get('background_battlefield'), start: 34400, end: 37800 } :
-      sectorIndex === 11 ? { image: SpriteSheet.get('background_temple'), start: 37800, end: 41200 } :
-      null;
-    if (sceneBackdrop?.image?.complete && sceneBackdrop.image.naturalWidth > 0) {
-      const image = sceneBackdrop.image;
-      const drawWidth = this.height * image.naturalWidth / image.naturalHeight;
+    const backdropName = sectorIndex === 0 ? 'background_beach' :
+      sectorIndex === 1 ? 'background_ruins' :
+      sectorIndex === 2 ? 'background_forest' :
+      sectorIndex === 3 ? 'background_village' :
+      sectorIndex === 4 ? 'background_jungle_village' :
+      sectorIndex === 5 ? 'background_battlefield' :
+      sectorIndex === 6 ? 'background_temple' :
+      sectorIndex === 7 ? 'background_beach' :
+      sectorIndex === 8 ? 'background_ruins' :
+      sectorIndex === 9 ? 'background_forest' :
+      sectorIndex === 10 ? 'background_battlefield' :
+      sectorIndex === 11 ? 'background_temple' : null;
+
+    const img = backdropName ? SpriteSheet.get(backdropName) : null;
+    if (img && img.complete && img.naturalWidth > 0) {
+      const drawWidth = this.height * img.naturalWidth / img.naturalHeight;
       const panDistance = Math.max(0, drawWidth - this.width);
       const panProgress = Math.max(0, Math.min(1,
-        (this.cameraX - sceneBackdrop.start) / Math.max(1, sceneBackdrop.end - sceneBackdrop.start - this.width)));
+        (this.cameraX - sectorIndex * 3500) / Math.max(1, 3500 - this.width)));
       const panX = panDistance * panProgress;
-      ctx.drawImage(image, -panX, 0, drawWidth, this.height);
+      ctx.drawImage(img, -panX, 0, drawWidth, this.height);
       return;
     }
 
-    // --- Sky gradient: sector-specific atmosphere ---
-    // sectorSkyColors[sectorIndex] = [deepTop, mid, lighter, warmHorizonGlow]
-    // 9 sectors matching sectorBounds: Beach, Ruins, Forest, Bridge, Bunker, Military, Fortress, Pre-Boss, Boss
-    const sectorSkyColors = [
-      // Sector 0: Beach — warm coastal sunset
-      ['#203b45', '#626072', '#e58a63', '#ffd39a'],
-      // Sector 1: Ruins — dusty overcast
-      ['#1f2937', '#4b5563', '#9ca3af', '#c26553'],
-      // Sector 2: Forest — sunset canopy
-      ['#172c2a', '#4b414e', '#a96257', '#ffb56e'],
-      // Sector 3: Bridge — industrial haze
-      ['#0f172a', '#334155', '#64748b', '#943d0e'],
-      // Sector 4: Bunker — stormy gray
-      ['#1e1a18', '#374151', '#5b6784', '#78350f'],
-      // Sector 5: Military — desert sunset
-      ['#2c1e1a', '#5d4037', '#8d6e63', '#c53010'],
-      // Sector 6: Fortress — twilight purple
-      ['#1a1a2e', '#372a43', '#6b4c93', '#be185d'],
-      // Sector 7: Pre-Boss — ominous dark
-      ['#0f172a', '#1e293b', '#334155', '#dc2626'],
-      // Sector 8: Boss — blood-red sky
-      ['#1a0a0a', '#3e2727', '#7b1a1a', '#dc2626'],
-      // Sector 9: Jungle Village — lush green sunset
-      ['#064e3b', '#065f46', '#059669', '#fcd34d'],
-      // Sector 10: Battlefield — dusty orange
-      ['#451a03', '#78350f', '#92400e', '#fbbf24'],
-      // Sector 11: Temple — ancient twilight
-      ['#1e1b4b', '#312e81', '#4338ca', '#f472b6'],
-    ];
-
-    const skyColors = sectorSkyColors[sectorIndex];
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, this.height);
-    skyGrad.addColorStop(0, skyColors[0]);   // deep top
-    skyGrad.addColorStop(0.45, skyColors[1]); // mid
-    skyGrad.addColorStop(0.75, skyColors[2]); // lighter
-    skyGrad.addColorStop(1, skyColors[3]);    // warm horizon glow
-    ctx.fillStyle = skyGrad;
+    // No procedural background — fill black when no backdrop image is loaded
+    ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, this.width, this.height);
-
-    const isBeach = sectorIndex === 0;
-    const isJungle = sectorIndex === 2;
-    if (isBeach) {
-      const seaGrad = ctx.createLinearGradient(0, 245, 0, 450);
-      seaGrad.addColorStop(0, '#735c6c');
-      seaGrad.addColorStop(0.35, '#4e6673');
-      seaGrad.addColorStop(1, '#283d4b');
-      ctx.fillStyle = seaGrad;
-      ctx.fillRect(0, 245, this.width, 205);
-
-      // Distant island silhouettes frame the sunset horizon.
-      const drift = (this.cameraX * 0.035) % this.width;
-      const islands = [
-        [this.width * 0.18 - drift, 265, 70, 18],
-        [this.width * 0.51 - drift, 251, 94, 24],
-        [this.width * 0.87 - drift, 267, 62, 16]
-      ];
-      for (const [ix, iy, iw, ih] of islands) {
-        for (const wrapX of [ix, ix + this.width, ix - this.width]) {
-          ctx.fillStyle = 'rgba(57, 48, 63, 0.82)';
-          ctx.beginPath();
-          ctx.moveTo(wrapX - iw, iy + ih);
-          ctx.quadraticCurveTo(wrapX - iw * 0.46, iy - ih, wrapX, iy);
-          ctx.quadraticCurveTo(wrapX + iw * 0.46, iy - ih * 0.2, wrapX + iw, iy + ih);
-          ctx.closePath(); ctx.fill();
-        }
-      }
-
-      // Broken bands of reflected sunset light shimmer on the water.
-      const sunScreenX = this.width * 0.72 - (this.cameraX * 0.035) % this.width;
-      for (let row = 0; row < 9; row++) {
-        const y = 282 + row * 17;
-        const halfWidth = Math.max(12, 72 - row * 6);
-        const shimmer = Math.sin(Date.now() * 0.002 + row * 1.7) * 12;
-        ctx.fillStyle = `rgba(255, 190, 132, ${0.24 - row * 0.018})`;
-        ctx.fillRect(sunScreenX - halfWidth + shimmer, y, halfWidth * 2 - row * 3, 2);
-        ctx.fillRect(sunScreenX - halfWidth * 0.55 - shimmer, y + 5, halfWidth, 1);
-      }
-      ctx.strokeStyle = 'rgba(255, 223, 190, 0.48)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, 250); ctx.quadraticCurveTo(this.width * 0.52, 244, this.width, 252); ctx.stroke();
-
-      // Canyon walls and distant peaks frame the first beach area.
-      const mountainDrift = (this.cameraX * 0.045) % 760;
-      for (let x = -760; x < this.width + 760; x += 760) {
-        const mx = x - mountainDrift;
-        ctx.fillStyle = '#795663';
-        ctx.beginPath();
-        ctx.moveTo(mx, 300); ctx.lineTo(mx + 110, 228); ctx.lineTo(mx + 215, 260);
-        ctx.lineTo(mx + 340, 166); ctx.lineTo(mx + 460, 254); ctx.lineTo(mx + 590, 194);
-        ctx.lineTo(mx + 760, 300); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#594454';
-        ctx.beginPath();
-        ctx.moveTo(mx + 50, 304); ctx.lineTo(mx + 180, 285); ctx.lineTo(mx + 310, 306);
-        ctx.lineTo(mx + 450, 220); ctx.lineTo(mx + 610, 286); ctx.lineTo(mx + 790, 304);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(255, 188, 130, 0.16)';
-        ctx.beginPath();
-        ctx.moveTo(mx + 330, 170); ctx.lineTo(mx + 350, 236); ctx.lineTo(mx + 390, 252);
-        ctx.lineTo(mx + 365, 203); ctx.closePath(); ctx.fill();
-      }
-    }
-
-    if (isJungle) {
-      const ridgeOffset = (this.cameraX * 0.075) % 520;
-      for (let x = -520; x < this.width + 520; x += 520) {
-        const rx = x - ridgeOffset;
-        ctx.fillStyle = '#795064';
-        ctx.beginPath();
-        ctx.moveTo(rx, 350); ctx.lineTo(rx + 85, 270); ctx.lineTo(rx + 165, 292);
-        ctx.lineTo(rx + 270, 178); ctx.lineTo(rx + 350, 260); ctx.lineTo(rx + 430, 225);
-        ctx.lineTo(rx + 520, 350); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#52394f';
-        ctx.beginPath();
-        ctx.moveTo(rx + 80, 350); ctx.lineTo(rx + 185, 282); ctx.lineTo(rx + 275, 310);
-        ctx.lineTo(rx + 390, 220); ctx.lineTo(rx + 500, 300); ctx.lineTo(rx + 570, 350);
-        ctx.closePath(); ctx.fill();
-      }
-    }
-
-    // --- Sun with glow and rays (no parallax) ---
-    const sunX = isBeach ? this.width * 0.72 - (this.cameraX * 0.035) % this.width : (isJungle ? this.width * 0.52 : this.width * 0.75);
-    const sunY = isBeach ? 220 : (isJungle ? 224 : 140);
-    const sunRadius = isBeach ? 76 : (isJungle ? 78 : 70);
-    const sunColor = isBeach || isJungle ? '#ffe0ad' : '#fbbf24';
-    // Outer glow
-    const glowGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius * 1.6);
-    glowGrad.addColorStop(0, isBeach || isJungle ? 'rgba(255, 202, 157, 0.68)' : 'rgba(254, 240, 138, 0.5)');
-    glowGrad.addColorStop(0.4, isBeach || isJungle ? 'rgba(255, 169, 145, 0.24)' : 'rgba(254, 240, 138, 0.15)');
-    glowGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-    ctx.fillStyle = glowGrad;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunRadius * 1.6, 0, Math.PI * 2);
-    ctx.fill();
-    // Sun body
-    ctx.fillStyle = sunColor;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
-    ctx.fill();
-    // Sun rays with varying lengths
-    ctx.strokeStyle = isBeach ? 'rgba(254, 240, 138, 0.24)' : 'rgba(254, 240, 138, 0.5)';
-    ctx.lineWidth = 2.5;
-    for (let a = 0; !isBeach && a < Math.PI * 2; a += Math.PI / 8) {
-      const len1 = sunRadius * 1.15 + Math.sin(a * 3) * 12;
-      const len2 = sunRadius * 1.45 + Math.cos(a * 2) * 18;
-      ctx.beginPath();
-      ctx.moveTo(sunX + Math.cos(a) * sunRadius, sunY + Math.sin(a) * sunRadius);
-      ctx.lineTo(sunX + Math.cos(a) * len1, sunY + Math.sin(a) * len1);
-      ctx.moveTo(sunX + Math.cos(a) * sunRadius, sunY + Math.sin(a) * sunRadius);
-      ctx.lineTo(sunX + Math.cos(a) * len2, sunY + Math.sin(a) * len2);
-      ctx.stroke();
-    }
   }
 
   // =========================================================================
@@ -2261,6 +2160,37 @@ class Game {
     ctx.font = '8px "Press Start 2P", monospace';
     ctx.fillText(`× ${lives}`, this.width - 66, 56);
 
+    // Godmode: boss spawn/kill buttons under the hearts
+    if (this.godMode) {
+      const btnX = heartStartX - 12;
+      const btnW = 150;
+      const btnH = 17;
+
+      // Button 1: Spawn Boss
+      const btn1Y = heartY + 20;
+      ctx.fillStyle = 'rgba(251, 61, 93, 0.15)';
+      ctx.strokeStyle = '#fb3d5d';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(btnX, btn1Y, btnW, btnH);
+      ctx.strokeRect(btnX, btn1Y, btnW, btnH);
+      ctx.fillStyle = '#fb3d5d';
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.fillText('WYWOŁAJ BOSSA HAVOC', btnX + 6, btn1Y + 13);
+
+      // Button 2: Kill Boss
+      const btn2Y = heartY + 38;
+      ctx.fillRect(btnX, btn2Y, btnW, btnH);
+      ctx.strokeRect(btnX, btn2Y, btnW, btnH);
+      ctx.fillStyle = '#fb3d5d';
+      ctx.fillText('ZABIJ BOSA', btnX + 6, btn2Y + 13);
+
+      this.godBtnSpawn = { x: btnX, y: btn1Y, w: btnW, h: btnH };
+      this.godBtnKill = { x: btnX, y: btn2Y, w: btnW, h: btnH };
+    } else {
+      this.godBtnSpawn = null;
+      this.godBtnKill = null;
+    }
+
     ctx.restore();
 
     // Tank Status (if player is inside)
@@ -2295,7 +2225,7 @@ class Game {
 
       ctx.font = '10px "Press Start 2P", monospace';
       ctx.fillStyle = '#ef4444';
-      ctx.fillText('BOSS: IRON BEHEMOTH', barX, barY - 4);
+      ctx.fillText('BOSS: ' + (this.boss.havocBoss ? 'HAVOC' : 'IRON BEHEMOTH'), barX, barY - 4);
 
       ctx.fillStyle = '#450a0a';
       ctx.fillRect(barX, barY, barWidth, barHeight);

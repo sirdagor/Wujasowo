@@ -665,12 +665,6 @@ class Enemy {
       this.hp = 14;
       this.attackCooldown = 2.0;
       this.baseY = y;
-    } else if (type === 'HAVOC_V2') {
-      this.width = 120;
-      this.height = 60;
-      this.hp = 40;
-      this.attackCooldown = 1.5;
-      this.baseY = y;
     }
   }
 
@@ -934,8 +928,8 @@ class Boss {
     this.y = y;
     this.width = 320;
     this.height = 190;
-    this.hp = 2200;
-    this.maxHp = 2200;
+    this.hp = 600;
+    this.maxHp = 600;
     this.isAlive = true;
     this.flashTimer = 0;
     this.attackTimer = 3.0;
@@ -1007,6 +1001,8 @@ class Boss {
 
     if (attackType < 0.30) {
       // Dual Heavy Artillery Cannon
+      this.attackAnimType = 'cannon';
+      this.attackAnimTimer = 0.3;
       audio.playSlugCannon();
       bullets.push(new Bullet(this.x - 160, this.y - 45, -600, 0, 2, 'TANK_SHELL', true));
       bullets.push(new Bullet(this.x - 160, this.y - 20, -560, 30, 2, 'TANK_SHELL', true));
@@ -1020,6 +1016,8 @@ class Boss {
 
     } else if (attackType < 0.60) {
       // Anti-Air Rocket Salvo
+      this.attackAnimType = 'missile';
+      this.attackAnimTimer = 0.5;
       audio.playRocket();
       const count = this.phase === 3 ? 4 : this.phase === 2 ? 3 : 2;
       for (let i = 0; i < count; i++) {
@@ -1031,14 +1029,22 @@ class Boss {
       }
 
     } else {
-      // Carpet Mortar Bombardment
+      // Carpet Mortar Bombardment — fires rockets at the player
+      this.attackAnimType = 'missile';
+      this.attackAnimTimer = 0.5;
       try {
         if (audio.playGrenadeThrow) audio.playGrenadeThrow();
         else audio.playExplosion(0.5);
       } catch (e) {}
       const count = this.phase >= 2 ? 4 : this.phase === 1 ? 3 : 2;
       for (let i = 0; i < count; i++) {
-        bullets.push(new Grenade(this.x - 100 + i * 45, this.y - 60, -180 - i * 50, -450, true));
+        const sx = this.x - 100 + i * 45;
+        const sy = this.y + 40;
+        const dx = player.x - sx;
+        const dy = player.y - sy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const speed = 300 + i * 50;
+        bullets.push(new Bullet(sx, sy, (dx / dist) * speed, (dy / dist) * speed, 2, 'ROCKET', true));
       }
     }
   }
@@ -1085,7 +1091,7 @@ class Boss {
       this.isAlive = false;
       this.hp = 0;
       audio.playExplosion(2.0);
-      if (!this.isHavoc) audio.speak("Mission Complete!");
+      audio.speak("Mission Complete!");
 
       // Massive chain of victory explosions
       for (let i = 0; i < 24; i++) {
@@ -1234,10 +1240,10 @@ class Bullet {
     this.life -= dt;
     if (this.life <= 0) this.isAlive = false;
 
-    // Keep ordinary rockets smoky; Havoc napalm leaves a lighter orange flame trail.
-    if (this.type === 'ROCKET' && particles && Math.random() < (this.isNapalm ? 0.28 : 0.6)) {
-      const color = this.isNapalm ? (Math.random() < 0.5 ? '#fb923c' : '#7c2d12') : '#94a3b8';
-      particles.push(new Particle(this.x, this.y, -this.vx * 0.1, -this.vy * 0.1, color, this.isNapalm ? 0.32 : 0.25));
+    // Keep ordinary rockets smoky.
+    if (this.type === 'ROCKET' && particles && Math.random() < 0.6) {
+      const color = (Math.random() < 0.5 ? '#fb923c' : '#7c2d12');
+      particles.push(new Particle(this.x, this.y, -this.vx * 0.1, -this.vy * 0.1, color, 0.32));
     }
   }
 }
@@ -1470,11 +1476,6 @@ class BattleGate {
     }
 
     if (this.active) {
-      // Prevent player from walking past the active barrier
-      if (player.x > this.barrierX - 45) {
-        player.x = this.barrierX - 45;
-      }
-
       // Check if arena is cleared
       if (this.kills >= this.requiredKills) {
         this.isCleared = true;

@@ -36,6 +36,7 @@ const SpriteSheet = {
       background_jungle_village: 'assets/backgrounds/jungle-village.jpg',
       background_battlefield: 'assets/backgrounds/battlefield-sunset.png',
       background_temple: 'assets/backgrounds/temple-ruins.webp',
+      background_village: 'assets/backgrounds/village-area.jpg',
 
       // Portraits
       portrait_badziejek: 'assets/portraits/badziejek.png',
@@ -237,6 +238,7 @@ const SpriteSheet = {
       enemy_tank_death_6: 'assets/sprites/enemy_tank_death_6.png',
       enemy_tank_death_7: 'assets/sprites/enemy_tank_death_7.png',
       enemy_tank_death_8: 'assets/sprites/enemy_tank_death_8.png',
+      enemy_tank_sheet: 'assets/sprites/enemy_tank_sheet.png',
       player_tank_idle_1: 'assets/sprites/player_tank_idle_1.png',
       player_tank_idle_2: 'assets/sprites/player_tank_idle_2.png',
       player_tank_idle_3: 'assets/sprites/player_tank_idle_3.png',
@@ -317,7 +319,45 @@ const SpriteSheet = {
       helicopter_damage4:     'assets/sprites/helicopter_impact_effects_4.png',
       helicopter_damage5:     'assets/sprites/helicopter_impact_effects_5.png',
       helicopter_damage6:     'assets/sprites/helicopter_impact_effects_6.png',
-    };
+
+      // Havoc attack helicopter sprite sheet (single sheet with all animation rows)
+      havoc_sheet: 'assets/sprites/havoc_sheet.png',
+
+      // Havoc cannon fire attack frames (extracted from sheet)
+      havoc_cannon1: 'assets/sprites/havoc_frames/havoc_cannon_1.png',
+      havoc_cannon2: 'assets/sprites/havoc_frames/havoc_cannon_2.png',
+      havoc_cannon3: 'assets/sprites/havoc_frames/havoc_cannon_3.png',
+      havoc_cannon4: 'assets/sprites/havoc_frames/havoc_cannon_4.png',
+      havoc_cannon5: 'assets/sprites/havoc_frames/havoc_cannon_5.png',
+      havoc_cannon6: 'assets/sprites/havoc_frames/havoc_cannon_6.png',
+
+      // Havoc missile attack frames (extracted from sheet)
+      havoc_missile1: 'assets/sprites/havoc_frames/havoc_missile_1.png',
+      havoc_missile2: 'assets/sprites/havoc_frames/havoc_missile_2.png',
+      havoc_missile3: 'assets/sprites/havoc_frames/havoc_missile_3.png',
+      havoc_missile4: 'assets/sprites/havoc_frames/havoc_missile_4.png',
+      havoc_missile5: 'assets/sprites/havoc_frames/havoc_missile_5.png',
+
+      // Havoc idle frames (extracted from sheet)
+      havoc_idle1: 'assets/sprites/havoc_frames/havoc_idle_1.png',
+      havoc_idle2: 'assets/sprites/havoc_frames/havoc_idle_2.png',
+      havoc_idle3: 'assets/sprites/havoc_frames/havoc_idle_3.png',
+      havoc_idle4: 'assets/sprites/havoc_frames/havoc_idle_4.png',
+      havoc_idle5: 'assets/sprites/havoc_frames/havoc_idle_5.png',
+      havoc_idle6: 'assets/sprites/havoc_frames/havoc_idle_6.png',
+
+      // Havoc damaged frames (extracted from sheet)
+      havoc_damaged1: 'assets/sprites/havoc_frames/havoc_damaged_1.png',
+      havoc_damaged2: 'assets/sprites/havoc_frames/havoc_damaged_2.png',
+      havoc_damaged3: 'assets/sprites/havoc_frames/havoc_damaged_3.png',
+      havoc_damaged4: 'assets/sprites/havoc_frames/havoc_damaged_4.png',
+      havoc_damaged5: 'assets/sprites/havoc_frames/havoc_damaged_5.png',
+
+      // Havoc destroyed frames (extracted from sheet)
+      havoc_destroyed1: 'assets/sprites/havoc_frames/havoc_destroyed_1.png',
+      havoc_destroyed2: 'assets/sprites/havoc_frames/havoc_destroyed_2.png',
+      havoc_destroyed3: 'assets/sprites/havoc_frames/havoc_destroyed_3.png',
+      };
 
     for (const [key, src] of Object.entries(assets)) {
       const img = new Image();
@@ -411,6 +451,62 @@ const HELICOPTER_SPRITE_META = {
   helicopter_damage6:       { pivotX: 64, pivotY: 35, yOffset: 0, scale: 0.7 },
 };
 
+// Havoc attack helicopter — pivot points (per-frame, relative to frame top-left)
+// Idle frames: varying widths from extracted sheet
+const HAVOC_IDLE_META = {
+  havoc_idle1:  { pivotX: 86,  pivotY: 45, yOffset: 0, scale: 0.7 },
+  havoc_idle2:  { pivotX: 90,  pivotY: 45, yOffset: 0, scale: 0.7 },
+  havoc_idle3:  { pivotX: 91,  pivotY: 45, yOffset: 0, scale: 0.7 },
+  havoc_idle4:  { pivotX: 87,  pivotY: 45, yOffset: 0, scale: 0.7 },
+  havoc_idle5:  { pivotX: 93,  pivotY: 45, yOffset: 0, scale: 0.7 },
+  havoc_idle6:  { pivotX: 88,  pivotY: 45, yOffset: 0, scale: 0.7 },
+};
+
+// Havoc cannon fire attack frames — 209x95 each
+const HAVOC_CANNON_META = {
+  havoc_cannon1: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
+  havoc_cannon2: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
+  havoc_cannon3: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
+  havoc_cannon4: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
+  havoc_cannon5: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
+  havoc_cannon6: { pivotX: 104, pivotY: 50, yOffset: 0, scale: 0.7 },
+};
+
+// Havoc missile attack frames — 251x194 each
+const HAVOC_MISSILE_META = {
+  havoc_missile1: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
+  havoc_missile2: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
+  havoc_missile3: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
+  havoc_missile4: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
+  havoc_missile5: { pivotX: 125, pivotY: 97, yOffset: 0, scale: 0.7 },
+};
+
+// Havoc damaged frames — 250x63 each
+const HAVOC_DAMAGED_META = {
+  havoc_damaged1: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
+  havoc_damaged2: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
+  havoc_damaged3: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
+  havoc_damaged4: { pivotX: 125, pivotY: 35, yOffset: 0, scale: 0.7 },
+  havoc_damaged5: { pivotX: 127, pivotY: 35, yOffset: 0, scale: 0.7 },
+};
+
+// Havoc destroyed frames — 418x65 each
+const HAVOC_DESTROYED_META = {
+  havoc_destroyed1: { pivotX: 209, pivotY: 35, yOffset: 0, scale: 0.7 },
+  havoc_destroyed2: { pivotX: 209, pivotY: 35, yOffset: 0, scale: 0.7 },
+  havoc_destroyed3: { pivotX: 209, pivotY: 35, yOffset: 0, scale: 0.7 },
+};
+
+// Old sheet-based frame rectangles (kept for reference, no longer used)
+const HAVOC_FRAMES = [
+  { x: 17,  y: 38, w: 173, h: 74 },
+  { x: 218, y: 38, w: 182, h: 74 },
+  { x: 431, y: 38, w: 184, h: 74 },
+  { x: 642, y: 38, w: 176, h: 74 },
+  { x: 838, y: 38, w: 187, h: 74 },
+  { x: 1049, y: 38, w: 177, h: 74 },
+];
+
 // --- Sprite Manifest (pivot points & hitboxes) ---
 let spriteManifest = null;
 (async () => {
@@ -445,6 +541,7 @@ SpritePadder.padBadziejek = (name) => SpritePadder.pad(name);
 SpritePadder.padAlsoomese = (name) => SpritePadder.pad(name);
 SpritePadder.padMarewik = (name) => SpritePadder.pad(name);
 SpritePadder.padHelicopter = (name) => SpritePadder.pad(name);
+SpritePadder.padHavoc = (name) => SpritePadder.pad(name);
 
 // Convert a hex color like '#38bdf8' to an rgb string '56, 189, 248' for use in rgba().
 const hexToRgb = (hex) => {
@@ -1778,18 +1875,82 @@ const Sprites = {
       spriteKey = 'enemy_tank_idle_2';
     }
 
-    const img = SpriteSheet.get(spriteKey) || SpriteSheet.get('enemy_tank_idle_1');
-    if (!img || !img.complete || !img.naturalWidth) return;
+    const img = SpriteSheet.get('enemy_tank_sheet');
     ctx.save();
     ctx.translate(Math.floor(e.x), Math.floor(e.y));
     if (e.facing === -1) ctx.scale(-1, 1);
     if (e.flashTimer > 0) ctx.filter = 'brightness(1.4)';
     ctx.imageSmoothingEnabled = false;
-    const groundLine = (e.height || 70) / 2;
-    const drawWidth = 150;
-    const drawHeight = 82;
-    ctx.drawImage(img, -drawWidth / 2, groundLine - drawHeight, drawWidth, drawHeight);
+    const groundLine = (e.height || 70) / 2 + 0.5;
+    const scale = 1.04;
+    const drawWidth = 158 * scale; // arkusz 1264 / 8 kolumn = 158 px na klatkę
+    const drawHeight = 106 * scale; // arkusz 848 / 8 wierszy = 106 px na klatkę
+    const drawY = groundLine - drawHeight * 0.84;
+    // Arkusz 8x8: rząd 0=IDLE, rząd 1=MOVE, rząd 2=FIRE, rząd 3=HIT, rząd 4+=DIE
+    const sheetCols = 8;
+    const frameW = img.naturalWidth / sheetCols;
+    const frameH = img.naturalHeight / sheetCols;
+    let row = 0; // IDLE
+    if ((e.hitAnimTimer || 0) > 0) row = 3; // HIT
+    else if ((e.attackAnimTimer || 0) > 0) row = 2; // FIRE
+    else if (moving) row = 1; // MOVE
+    const frameCount = 8;
+    const animSpeed = moving ? 10 : (row === 3 ? 15 : 6);
+    const col = Math.floor(Date.now() / 1000 * animSpeed) % frameCount;
+    const sx = col * frameW;
+    const sy = row * frameH;
+    ctx.drawImage(img, sx, sy, frameW, frameH, -drawWidth / 2, drawY, drawWidth, drawHeight);
     ctx.restore();
+  },
+
+  // --- HAVOC SPRITE — draws one hover frame from havoc_sheet.png within the current ctx transform ---
+  drawHavocSprite(ctx, e, sheet) {
+    // Animate through 6 idle frames
+    const hoverStep = (Math.floor(Date.now() / 100) % 6) + 1;
+    const frame = HAVOC_FRAMES[hoverStep - 1];
+    const manifest = HAVOC_SPRITE_META[`havoc_idle${hoverStep}`];
+    const scale = manifest ? manifest.scale : 0.7;
+
+    const w = frame.w * scale;
+    const h = frame.h * scale;
+
+    const pivotSourceX = manifest ? manifest.pivotX : frame.w / 2;
+    const pivotSourceY = manifest ? manifest.pivotY : frame.h * 0.6;
+    const pivotX = pivotSourceX * scale;
+    const pivotY = pivotSourceY * scale;
+    const drawY = -pivotY;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(
+      sheet,
+      frame.x, frame.y, frame.w, frame.h,
+      -pivotX, drawY, w, h
+    );
+
+    // Rotor wobble — suggest spinning main rotor
+    const phase = (e.animTimer || 0) * 40;
+    const wobble = Math.sin(phase) * 2;
+    const rotorCX = -pivotX + (frame.w * 0.5) * scale;
+    const rotorCY = drawY + (frame.h * 0.18) * scale;
+    const rotorW = (frame.w * 0.45) * scale;
+    const rotorH = 4 * scale;
+    ctx.save();
+    ctx.translate(rotorCX, rotorCY);
+    ctx.rotate(wobble * 0.05);
+    ctx.drawImage(
+      sheet,
+      frame.x + frame.w * 0.3, frame.y + 6, frame.w * 0.4, 4,
+      -rotorW / 2, -rotorH / 2, rotorW, rotorH
+    );
+    ctx.restore();
+
+    // Red flash when hit
+    if ((e.hitAnimTimer || 0) > 0) {
+      ctx.fillStyle = 'rgba(255, 60, 60, 0.5)';
+      ctx.fillRect(-pivotX, drawY, w, h);
+    }
+
+    return true;
   },
 
   drawHelicopter(ctx, e) {
@@ -2315,158 +2476,136 @@ const Sprites = {
     ctx.restore();
   },
 
+  // --- HAVOC BOSS — draws Havoc as a scaled-up boss sprite using extracted frame PNGs ---
+  drawHavocBoss(ctx, boss) {
+    ctx.save();
+
+    const flipped = boss.facing === -1;
+
+    // Determine which frame set to show based on state
+    let frameImg, frameW, frameH, pivotX, pivotY, drawY, scale;
+    let isAttackFrame = false;
+
+    if (!boss.isAlive) {
+      // Destroyed animation — 3 frames
+      const destroyedStep = Math.min(3, Math.floor(Date.now() / 100) % 3 + 1);
+      const key = `havoc_destroyed${destroyedStep}`;
+      frameImg = SpritePadder.pad(key);
+      const m = HAVOC_DESTROYED_META[key];
+      scale = (m ? m.scale : 0.7) * 1.5;
+      frameW = frameImg ? frameImg.width : 0;
+      frameH = frameImg ? frameImg.height : 0;
+      pivotX = (m ? m.pivotX : frameW / 2) * scale;
+      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
+      drawY = -pivotY;
+    } else if (boss.attackAnimTimer > 0 && boss.attackAnimType === 'cannon') {
+      // Cannon fire animation — 6 frames
+      isAttackFrame = true;
+      const cannonStep = Math.min(6, Math.max(1, Math.floor(((0.3 - boss.attackAnimTimer) / 0.3) * 6) + 1));
+      const key = `havoc_cannon${cannonStep}`;
+      frameImg = SpritePadder.pad(key);
+      const m = HAVOC_CANNON_META[key];
+      scale = (m ? m.scale : 0.7) * 1.5;
+      frameW = frameImg ? frameImg.width : 0;
+      frameH = frameImg ? frameImg.height : 0;
+      pivotX = (m ? m.pivotX : frameW / 2) * scale;
+      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
+      drawY = -pivotY;
+    } else if (boss.attackAnimTimer > 0 && boss.attackAnimType === 'missile') {
+      // Missile attack animation — 5 frames
+      isAttackFrame = true;
+      const missileStep = Math.min(5, Math.max(1, Math.floor(((0.5 - boss.attackAnimTimer) / 0.5) * 5) + 1));
+      const key = `havoc_missile${missileStep}`;
+      frameImg = SpritePadder.pad(key);
+      const m = HAVOC_MISSILE_META[key];
+      scale = (m ? m.scale : 0.7) * 1.5;
+      frameW = frameImg ? frameImg.width : 0;
+      frameH = frameImg ? frameImg.height : 0;
+      pivotX = (m ? m.pivotX : frameW / 2) * scale;
+      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
+      drawY = -pivotY;
+    } else if ((boss.flashTimer || 0) > 0) {
+      // Damaged frame — show damaged sprite during flash
+      const damagedStep = Math.min(5, Math.floor(Date.now() / 100) % 5 + 1);
+      const key = `havoc_damaged${damagedStep}`;
+      frameImg = SpritePadder.pad(key);
+      const m = HAVOC_DAMAGED_META[key];
+      scale = (m ? m.scale : 0.7) * 1.5;
+      frameW = frameImg ? frameImg.width : 0;
+      frameH = frameImg ? frameImg.height : 0;
+      pivotX = (m ? m.pivotX : frameW / 2) * scale;
+      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
+      drawY = -pivotY;
+    } else {
+      // Idle animation — 6 frames from extracted sheet
+      const hoverStep = (Math.floor(Date.now() / 100) % 6) + 1;
+      const key = `havoc_idle${hoverStep}`;
+      frameImg = SpritePadder.pad(key);
+      const m = HAVOC_IDLE_META[key];
+      scale = (m ? m.scale : 0.7) * 1.5;
+      frameW = frameImg ? frameImg.width : 0;
+      frameH = frameImg ? frameImg.height : 0;
+      pivotX = (m ? m.pivotX : frameW / 2) * scale;
+      pivotY = (m ? m.pivotY : frameH * 0.6) * scale;
+      drawY = -pivotY;
+    }
+
+    if (!frameImg || !frameImg.complete || frameImg.naturalWidth === 0) {
+      ctx.restore();
+      return;
+    }
+
+    const w = frameW * scale;
+    const h = frameH * scale;
+
+    // Mirror image via drawImage with negative sw/dw (no ctx.scale — keeps fillRect
+    // and drawImage in the exact same coordinate space, so the red flash covers
+    // only the sprite pixels, not a stray bounding box).
+    let sx, sw, dx, dw;
+    if (flipped) {
+      sx = frameW;
+      sw = -frameW;
+      dx = pivotX;
+      dw = -w;
+    } else {
+      sx = 0;
+      sw = frameW;
+      dx = -pivotX;
+      dw = w;
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(frameImg, sx, 0, sw, frameH, dx, drawY, dw, h);
+    ctx.imageSmoothingEnabled = false;
+
+    // Rotor wobble — only for idle frames
+    if (!isAttackFrame && boss.isAlive) {
+      const phase = (boss.animTimer || 0) * 40;
+      const wobble = Math.sin(phase) * 3;
+      const rotorCX = flipped ? (pivotX - frameW * 0.5 * scale) : (-pivotX + frameW * 0.5 * scale);
+      const rotorCY = drawY + (frameH * 0.18) * scale;
+      const rotorW = (frameW * 0.45) * scale;
+      const rotorH = 5 * scale;
+      ctx.save();
+      ctx.translate(rotorCX, rotorCY);
+      ctx.rotate(wobble * 0.05);
+      // Small rotor blur from the same frame
+      ctx.drawImage(
+        frameImg,
+        sx + frameW * 0.25, 4, frameW * 0.5, 4,
+        -rotorW / 2, -rotorH / 2, rotorW, rotorH
+      );
+      ctx.restore();
+    }
+
+    ctx.restore();
+  },
+
   drawBoss(ctx, boss) {
+    // Havoc is the only boss — drawn with extracted frame PNGs
     ctx.save();
     ctx.translate(Math.floor(boss.x), Math.floor(boss.y));
-    ctx.scale(1.65, 1.65); // Massive Iron Behemoth Battleship!
-
-    if (boss.flashTimer > 0) ctx.filter = 'brightness(2.2)';
-
-    // Main hull — shaded with outline
-    ctx.fillStyle = '#18181b';
-    ctx.beginPath();
-    ctx.roundRect(-90, 40, 180, 45, 12);
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.roundRect(-90, 52, 180, 28, 12);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(-90, 40, 180, 45, 12);
-    ctx.stroke();
-
-    // Rivets / plating detail — dithered
-    ctx.fillStyle = '#52525b';
-    for (let i = -70; i <= 70; i += 28) {
-      ctx.beginPath();
-      ctx.arc(i, 62, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#334155';
-      ctx.beginPath();
-      ctx.arc(i + 2, 64, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#71717a';
-      ctx.beginPath();
-      ctx.arc(i - 2, 60, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Superstructure — shaded with outline
-    ctx.fillStyle = '#3f3f46';
-    ctx.beginPath();
-    ctx.roundRect(-85, -25, 170, 70, 8);
-    ctx.fill();
-    ctx.fillStyle = '#27272a';
-    ctx.beginPath();
-    ctx.roundRect(-85, -15, 170, 45, 8);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(-85, -25, 170, 70, 8);
-    ctx.stroke();
-
-    // Control band / portholes
-    ctx.fillStyle = '#eab308';
-    ctx.fillRect(-80, 15, 160, 6);
-    ctx.fillStyle = '#c53010';
-    ctx.fillRect(-80, 16, 160, 2);
-    ctx.fillStyle = '#000000';
-    for (let i = -80; i < 80; i += 16) {
-      ctx.fillRect(i, 15, 8, 6);
-      ctx.fillStyle = '#1a1a1a';
-      ctx.fillRect(i + 2, 17, 4, 2);
-    }
-
-    // Core — pulsing red with outline
-    const corePulse = Math.sin(Date.now() * 0.008) * 0.3 + 0.7;
-    ctx.fillStyle = `rgba(239, 68, 68, ${corePulse})`;
-    ctx.beginPath();
-    ctx.arc(0, 5, 20, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-6, 0, 12, 10);
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillRect(-4, 2, 8, 6);
-
-    // Left turret — shaded with outline
-    ctx.fillStyle = '#27272a';
-    ctx.fillRect(-65, -55, 60, 24);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-65, -47, 60, 16);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-65, -55, 60, 24);
-    ctx.fillStyle = '#09090b';
-    ctx.fillRect(-120, -50, 60, 14);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-120, -48, 60, 8);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-120, -50, 60, 14);
-    ctx.fillStyle = '#71717a';
-    ctx.fillRect(-125, -53, 10, 20);
-    ctx.fillStyle = '#44403c';
-    ctx.fillRect(-125, -51, 10, 16);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-125, -53, 10, 20);
-
-    // Right turret — shaded with outline
-    ctx.fillStyle = '#27272a';
-    ctx.fillRect(10, -55, 65, 24);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(10, -47, 65, 16);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(10, -55, 65, 24);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(20, -60, 8, 8);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(20, -62, 8, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(20, -60, 8, 8);
-    ctx.fillRect(35, -60, 8, 8);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(35, -62, 8, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(35, -60, 8, 8);
-    ctx.fillRect(50, -60, 8, 8);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(50, -62, 8, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(50, -60, 8, 8);
-
-    // Cannon barrel — shaded with outline
-    ctx.fillStyle = '#1c1917';
-    ctx.fillRect(-25, -80, 50, 30);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-25, -72, 50, 18);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-25, -80, 50, 30);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(-15, -72, 30, 8);
-    ctx.fillStyle = '#b91c1c';
-    ctx.fillRect(-15, -74, 30, 4);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-15, -72, 30, 8);
-
-    // Barrel muzzle detail
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillRect(20, -72, 8, 6);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(22, -74, 4, 2);
-
+    this.drawHavocBoss(ctx, boss);
     ctx.restore();
   },
 
