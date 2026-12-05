@@ -85,9 +85,11 @@ Havoc is rendered from the extracted sprite sheet (`havoc_sheet.png`) with 6 idl
 - Deals more damage (3 vs 2 per hit)
 - Fires 2 extra rockets per salvo
 - Screen shake increases
-- Text above sprite changes to "ENRAGED!" (red)
+- Text "ENRAGED!" shows in red beside the boss health bar in the top-right HUD
 
-Before enraged, a countdown timer above the Havoc sprite shows "ENRAGE: XXs" until enrage activates.
+Before enraged, a countdown timer "ENRAGE: XXs" shows beside the boss health bar in the top-right HUD until enrage activates.
+
+**Boss Health Bar:** A red health bar is displayed in the top-right corner of the screen (next to life hearts), showing Havoc's remaining HP.
 
 **Second Boss:** After 1 minute, a **second Havoc** spawns 500px to the right of the first (no model overlap). Both bosses must be destroyed for victory.
 

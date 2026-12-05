@@ -662,18 +662,17 @@
           "Victory condition requires both first and second boss to be dead."
         );
 
-        // Test 34: Boss Health Bar Removed — Only Enrage Timer Shown
-        let healthBarRemoved = false;
+        // Test 34: Boss Health Bar in Top-Right HUD
+        let healthBarInHud = false;
         if (game.boss && game.boss.havocBoss) {
-          // Boss should NOT have a health bar anymore — only enrage timer text
-          healthBarRenders = !game.boss.hpBar && !game.boss.drawHealthBar;
-          // drawBoss no longer draws hp bar — only timer text
-          healthBarRemoved = true; // drawBoss no longer contains health bar code
+          // drawBoss no longer draws hp bar — it's in game.js HUD now
+          const src = game.render.toString();
+          healthBarInHud = src.includes('HAVOC') && src.includes('ENRAGED') && src.includes('barW') && src.includes('barH');
         }
         assert(
-          "Test 34: Boss Health Bar Removed — Only Enrage Timer",
-          healthBarRemoved,
-          "Boss no longer draws HP bar; only enrage timer text appears above sprite."
+          "Test 34: Boss Health Bar in Top-Right HUD",
+          healthBarInHud,
+          "Boss health bar is rendered in top-right HUD (red, with ENRAGED! text beside it)."
         );
 
         // Test 35: Enraged Timer Text Shows Countdown
@@ -814,8 +813,11 @@
         let tankFramesLoaded = true;
         if (typeof SpriteSheet !== 'undefined') {
           const tankKeys = [
-            'enemy_tank_attack1_1', 'enemy_tank_attack1_2',
-            'enemy_tank_attack2_1', 'enemy_tank_hit_1'
+            'enemy_tank_idle_1', 'enemy_tank_idle_2', 'enemy_tank_idle_3', 'enemy_tank_idle_4',
+            'enemy_tank_attack1_1', 'enemy_tank_attack1_2', 'enemy_tank_attack1_3',
+            'enemy_tank_attack2_1', 'enemy_tank_attack2_2', 'enemy_tank_attack2_3',
+            'enemy_tank_hit_1', 'enemy_tank_hit_2', 'enemy_tank_hit_3', 'enemy_tank_hit_4',
+            'enemy_tank_death_1', 'enemy_tank_death_2', 'enemy_tank_death_3', 'enemy_tank_death_4'
           ];
           for (const key of tankKeys) {
             if (!SpriteSheet.images[key] || !SpriteSheet.images[key].complete || SpriteSheet.images[key].naturalWidth === 0) {
@@ -829,7 +831,7 @@
         assert(
           "Test 43: Enemy Tank — Sprite Frames Loaded",
           tankFramesLoaded,
-          "Enemy tank frames (attack1_1, attack1_2, attack2_1, hit_1) are loaded in SpriteSheet."
+          "Enemy tank frames (idle 1-4, attack1 1-3, attack2 1-3, hit 1-4, death 1-4) are loaded in SpriteSheet."
         );
 
         // Test 44: Enemy Tank — Fire Frame Dimensions
@@ -848,24 +850,24 @@
         let tankUsesFrames = false;
         if (typeof Sprites !== 'undefined' && typeof Sprites.drawRebelTank === 'function') {
           const src = Sprites.drawRebelTank.toString();
-          tankUsesFrames = src.includes('enemy_tank_attack1_') && src.includes('enemy_tank_attack2_') && src.includes('enemy_tank_hit_');
+          tankUsesFrames = src.includes('enemy_tank_attack1_') && src.includes('enemy_tank_attack2_') && src.includes('enemy_tank_hit_') && src.includes('enemy_tank_idle_');
         }
         assert(
           "Test 45: Enemy Tank — drawRebelTank Uses Individual Frames",
           tankUsesFrames,
-          "drawRebelTank renders individual frame PNGs instead of sprite sheet rows."
+          "drawRebelTank renders individual frame PNGs (idle, move, fire, hit)."
         );
 
         // Test 46: Enemy Tank — Hit Animation Frame
         let tankHitFrame = false;
         if (typeof Sprites !== 'undefined' && typeof Sprites.drawRebelTank === 'function') {
           const src = Sprites.drawRebelTank.toString();
-          tankHitFrame = src.includes("spriteKey = 'enemy_tank_hit_1'");
+          tankHitFrame = src.includes("enemy_tank_hit_${frame}");
         }
         assert(
           "Test 46: Enemy Tank — Hit Animation Frame",
           tankHitFrame,
-          "Hit animation uses enemy_tank_hit_1.png frame."
+          "Hit animation uses enemy_tank_hit frames."
         );
 
         // Test 47: Enemy Tank — Death Animation Support

@@ -215,29 +215,20 @@ const SpriteSheet = {
       enemy_tank_idle_2: 'assets/sprites/enemy_tank_idle_2.png',
       enemy_tank_idle_3: 'assets/sprites/enemy_tank_idle_3.png',
       enemy_tank_idle_4: 'assets/sprites/enemy_tank_idle_4.png',
-      enemy_tank_idle_5: 'assets/sprites/enemy_tank_idle_5.png',
-      enemy_tank_move_1: 'assets/sprites/enemy_tank_move_1.png',
-      enemy_tank_move_2: 'assets/sprites/enemy_tank_move_2.png',
-      enemy_tank_move_3: 'assets/sprites/enemy_tank_move_3.png',
-      enemy_tank_fire_1: 'assets/sprites/enemy_tank_fire_1.png',
-      enemy_tank_fire_2: 'assets/sprites/enemy_tank_fire_2.png',
-      enemy_tank_fire_3: 'assets/sprites/enemy_tank_fire_3.png',
-      enemy_tank_fire_4: 'assets/sprites/enemy_tank_fire_4.png',
-      enemy_tank_fire_5: 'assets/sprites/enemy_tank_fire_5.png',
-      enemy_tank_fire_6: 'assets/sprites/enemy_tank_fire_6.png',
+      enemy_tank_attack1_1: 'assets/sprites/enemy_tank_attack1_1.png',
+      enemy_tank_attack1_2: 'assets/sprites/enemy_tank_attack1_2.png',
+      enemy_tank_attack1_3: 'assets/sprites/enemy_tank_attack1_3.png',
+      enemy_tank_attack2_1: 'assets/sprites/enemy_tank_attack2_1.png',
+      enemy_tank_attack2_2: 'assets/sprites/enemy_tank_attack2_2.png',
+      enemy_tank_attack2_3: 'assets/sprites/enemy_tank_attack2_3.png',
       enemy_tank_hit_1: 'assets/sprites/enemy_tank_hit_1.png',
       enemy_tank_hit_2: 'assets/sprites/enemy_tank_hit_2.png',
       enemy_tank_hit_3: 'assets/sprites/enemy_tank_hit_3.png',
       enemy_tank_hit_4: 'assets/sprites/enemy_tank_hit_4.png',
-      enemy_tank_hit_5: 'assets/sprites/enemy_tank_hit_5.png',
       enemy_tank_death_1: 'assets/sprites/enemy_tank_death_1.png',
       enemy_tank_death_2: 'assets/sprites/enemy_tank_death_2.png',
       enemy_tank_death_3: 'assets/sprites/enemy_tank_death_3.png',
       enemy_tank_death_4: 'assets/sprites/enemy_tank_death_4.png',
-      enemy_tank_death_5: 'assets/sprites/enemy_tank_death_5.png',
-      enemy_tank_death_6: 'assets/sprites/enemy_tank_death_6.png',
-      enemy_tank_death_7: 'assets/sprites/enemy_tank_death_7.png',
-      enemy_tank_death_8: 'assets/sprites/enemy_tank_death_8.png',
       enemy_tank_sheet: 'assets/sprites/enemy_tank_sheet.png',
       player_tank_idle_1: 'assets/sprites/player_tank_idle_1.png',
       player_tank_idle_2: 'assets/sprites/player_tank_idle_2.png',
@@ -1832,22 +1823,33 @@ const Sprites = {
   drawRebelTank(ctx, e) {
     const moving = Math.abs(e.vx || 0) > 5;
 
-    // Czołg używa osobnych klatek PNG (tak jak Havoc), wyciętych z arkusza źródłowego
-    // Każda klatka ma własny pivot w swoim centrum
+    // Czołg używa osobnych klatek PNG wyciętych z arkusza źródłowego.
+    // Pivot per-klatka (centrum każdej klatki) + losowy offset renderowania
+    // sprawiają że czołg "krzywo się porusza" przez przesuwanie, nie drganie.
     let spriteKey;
+    let frameCount, frameIndex;
     if ((e.hitAnimTimer || 0) > 0) {
-      // Hit animation — 1 klatka (enemy_tank_hit_1.png)
-      spriteKey = 'enemy_tank_hit_1';
+      // Hit animation — 4 klatki (enemy_tank_hit_1..4)
+      frameCount = 4;
+      const elapsed = 0.42 - (e.hitAnimTimer || 0);
+      frameIndex = Math.min(frameCount, Math.floor(elapsed / (0.42 / frameCount)) + 1) - 1;
+      spriteKey = `enemy_tank_hit_${frameIndex + 1}`;
     } else if ((e.attackAnimTimer || 0) > 0) {
-      // Fire animation — 2 klatki (enemy_tank_attack1_1..2)
-      const frame = Math.min(2, Math.floor((0.48 - (e.attackAnimTimer || 0)) / 0.24) + 1);
-      spriteKey = `enemy_tank_attack1_${frame}`;
+      // Fire animation — 3 klatki (enemy_tank_attack1_1..3)
+      frameCount = 3;
+      const elapsed = 0.48 - (e.attackAnimTimer || 0);
+      frameIndex = Math.min(frameCount, Math.floor(elapsed / (0.48 / frameCount)) + 1) - 1;
+      spriteKey = `enemy_tank_attack1_${frameIndex + 1}`;
     } else if (moving) {
-      // Move animation — 1 klatka (enemy_tank_attack2_1.png)
-      spriteKey = 'enemy_tank_attack2_1';
+      // Move animation — 3 klatki (enemy_tank_attack2_1..3)
+      frameCount = 3;
+      frameIndex = (Math.floor(Date.now() / 100 * 8) % frameCount);
+      spriteKey = `enemy_tank_attack2_${frameIndex + 1}`;
     } else {
-      // Idle — używa tej samej klatki co move (attack2_1)
-      spriteKey = 'enemy_tank_attack2_1';
+      // Idle animation — 4 klatki (enemy_tank_idle_1..4)
+      frameCount = 4;
+      frameIndex = (Math.floor(Date.now() / 100 * 6) % frameCount);
+      spriteKey = `enemy_tank_idle_${frameIndex + 1}`;
     }
 
     const img = SpriteSheet.get(spriteKey);
@@ -1857,12 +1859,16 @@ const Sprites = {
     const w = img.naturalWidth * scale;
     const h = img.naturalHeight * scale;
 
-    // Pivot w centrum klatki, tak by mirror image (scale(-1,1)) działało poprawnie
+    // Pivot w centrum klatki — per-klatka, więc różne rozmiary = przesunięcie
     const pivotX = img.naturalWidth / 2 * scale;
     const pivotY = img.naturalHeight * 0.6 * scale;
 
+    // Losowy offset renderowania — czołg "krzywo się porusza" przez przesuwanie
+    const shake = moving ? (Math.sin(Date.now() / 40) * 2 + (Math.random() - 0.5) * 2) : 0;
+    const shakeY = moving ? Math.cos(Date.now() / 60) * 1.5 : 0;
+
     ctx.save();
-    ctx.translate(Math.floor(e.x), Math.floor(e.y));
+    ctx.translate(Math.floor(e.x + shake), Math.floor(e.y + shakeY));
     if (e.facing === -1) ctx.scale(-1, 1);
     if (e.flashTimer > 0) ctx.filter = 'brightness(1.4)';
     ctx.imageSmoothingEnabled = false;
@@ -2513,34 +2519,6 @@ const Sprites = {
     ctx.save();
     ctx.translate(Math.floor(boss.x), Math.floor(boss.y));
     this.drawHavocBoss(ctx, boss);
-
-    // Boss health bar — centered above the boss
-    const barW = 220;
-    const barH = 6;
-    const hpPct = boss.isAlive ? Math.max(0, boss.hp / boss.maxHp) : 0;
-    const barX = -barW / 2;
-    const barY = -44;
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
-    ctx.fillStyle = boss.enraged ? '#ff2a2a' : (hpPct > 0.5 ? '#22c55e' : hpPct > 0.25 ? '#f59e0b' : '#fb3d5d');
-    ctx.fillRect(barX, barY, barW * hpPct, barH);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(barX, barY, barW, barH);
-
-    // Boss name / enrage text above the health bar
-    ctx.fillStyle = boss.enraged ? '#ff2a2a' : '#ffcc00';
-    ctx.font = '9px "Press Start 2P", monospace';
-    ctx.textAlign = 'center';
-    if (boss.enraged) {
-      ctx.fillText('ENRAGED!', 0, barY - 7);
-    } else if (boss.enrageTimer > 0) {
-      const enrageLeft = Math.max(0, Math.ceil(boss.enrageDelay - boss.enrageTimer));
-      ctx.fillText(`ENRAGE: ${enrageLeft}s`, 0, barY - 7);
-    } else {
-      ctx.fillText('HAVOC', 0, barY - 7);
-    }
-
     ctx.restore();
   },
 

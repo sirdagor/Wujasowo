@@ -364,7 +364,7 @@ class Game {
   }
 
   spawnEnemy(x, y, type) {
-    // Tymczasowo wyłączono spawnowanie czołgów jako wrogów (na prośbę użytkownika, jutro do ogarnięcia)
+    // Tymczasowo wyłączono czołgi wroga (na prośbę użytkownika, inne rzeczy do dopracowania)
     if (type === 'TANK') return;
     this.enemies.push(new Enemy(x, y, type));
   }
@@ -939,6 +939,7 @@ class Game {
       this.boss2 = new Boss(this.boss.x + 500, 140);
       this.boss2.havocBoss = true;
       this.boss2.enraged = true; // second boss spawns already enraged
+      this.boss2.active = true; // activate so it updates and renders
       if (snd) {
         snd.playBossAlarm();
         snd.speak("SECOND BOSS DETECTED!");
@@ -1848,6 +1849,35 @@ class Game {
     ctx.fillStyle = '#f1f5f9';
     ctx.font = '8px "Press Start 2P", monospace';
     ctx.fillText(`× ${lives}`, this.width - 66, 56);
+
+    // Havoc boss health bar — top-right HUD, red (always red, no green segment)
+    if (this.boss && this.boss.active && this.boss.isAlive) {
+      const barW = 200;
+      const barH = 8;
+      const barX = this.width - barW - 20;
+      const barY = 10;
+      const hpPct = Math.max(0, this.boss.hp / this.boss.maxHp);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
+      ctx.fillStyle = '#ff2a2a';
+      ctx.fillRect(barX, barY, barW * hpPct, barH);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(barX, barY, barW, barH);
+      ctx.fillStyle = '#fff';
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.textAlign = 'start';
+      ctx.fillText('HAVOC', barX, barY - 4);
+      // Enrage text — beside the health bar (not above the boss)
+      if (this.boss.enraged) {
+        ctx.fillStyle = '#ff2a2a';
+        ctx.fillText('ENRAGED!', barX + barW + 10, barY + barH / 2 + 2);
+      } else if (this.boss.enrageTimer > 0) {
+        const enrageLeft = Math.max(0, Math.ceil(this.boss.enrageDelay - this.boss.enrageTimer));
+        ctx.fillStyle = '#ffcc00';
+        ctx.fillText(`ENRAGE: ${enrageLeft}s`, barX + barW + 10, barY + barH / 2 + 2);
+      }
+    }
 
     // Godmode: boss spawn/kill buttons under the hearts
     if (this.godMode) {
