@@ -18,6 +18,9 @@ class Game {
     this.missionStartBanner = 0;
     this.bossWarningTimer = 0;
     this.lastSectorIndex = -1; // do wykrywania przejść między biomami
+    this.sunDragging = false;
+    this.sunDragMouseX = 0;
+    this.sunDragMouseY = 0;
 
     // Active Selected Hero (Default: Badziejek)
     this.selectedHero = (typeof HEROES !== 'undefined' && HEROES.BADZIEJEK) ? HEROES.BADZIEJEK : {
@@ -518,6 +521,15 @@ class Game {
       }
 
       switch (e.code) {
+        case 'F1':
+          e.preventDefault();
+          if (this.godMode) {
+            SUN_CONFIG.debug = !SUN_CONFIG.debug;
+            console.log(`SUN_CONFIG.debug = ${SUN_CONFIG.debug}`);
+          } else {
+            console.log('SUN debug available only in godmode (?godmode=true)');
+          }
+          break;
         case 'KeyA':
         case 'ArrowLeft':
           this.keys.left = true;
@@ -710,6 +722,35 @@ class Game {
     // Canvas Mouse Controls
     if (this.canvas) {
       this.canvas.addEventListener('mousedown', (e) => {
+        // Sun debug dragging — tylko gdy SUN_CONFIG.debug włączone i godmode aktywne
+        if (SUN_CONFIG.debug && this.godMode && this.state === 'PLAYING' && e.button === 0) {
+          const rect = this.canvas.getBoundingClientRect();
+          const scaleX = this.canvas.width / rect.width;
+          const scaleY = this.canvas.height / rect.height;
+          const mx = (e.clientX - rect.left) * scaleX;
+          const my = (e.clientY - rect.top) * scaleY;
+
+          const sectorX = this.cameraX + this.width / 2;
+          let sectorIndex = 0;
+          const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400, 31000, 34400, 37800];
+          for (let i = 0; i < sectorBounds.length; i++) {
+            if (sectorX < sectorBounds[i]) { sectorIndex = i; break; }
+          }
+          const sunPos = SUN_CONFIG.positions[sectorIndex] || { x: 0.50, y: 0.25 };
+          const sunX = this.width * sunPos.x;
+          const sunY = this.height * sunPos.y;
+
+          // Jeśli kliknięto blisko słońca (promień 30px), rozpocznij przeciąganie
+          const dist = Math.hypot(mx - sunX, my - sunY);
+          if (dist < 60) {
+            e.preventDefault();
+            this.sunDragging = true;
+            this.sunDragMouseX = mx;
+            this.sunDragMouseY = my;
+            return;
+          }
+        }
+
         // Godmode boss buttons — check clicks before firing
         if (this.state === 'PLAYING' && this.godMode && e.button === 0) {
           const rect = this.canvas.getBoundingClientRect();
@@ -739,8 +780,18 @@ class Game {
         if (e.button === 0) {
           this.keys.fire = false;
           this.keys.grenade = false;
+          this.sunDragging = false;
         }
         if (e.button === 2) this.keys.grenade = false;
+      });
+      this.canvas.addEventListener('mousemove', (e) => {
+        if (SUN_CONFIG.debug && this.godMode && this.sunDragging) {
+          const rect = this.canvas.getBoundingClientRect();
+          const scaleX = this.canvas.width / rect.width;
+          const scaleY = this.canvas.height / rect.height;
+          this.sunDragMouseX = (e.clientX - rect.left) * scaleX;
+          this.sunDragMouseY = (e.clientY - rect.top) * scaleY;
+        }
       });
       this.canvas.addEventListener('contextmenu', (e) => {
         if (this.state === 'PLAYING') e.preventDefault();
@@ -1510,7 +1561,92 @@ class Game {
     ctx.drawImage(img, 0, 0, drawWidth, this.height);
     ctx.drawImage(img, drawWidth, 0, drawWidth, this.height); // powtórka po prawej dla ciągłości tła
     ctx.restore();
+
+    // Ożywienie statycznego tła: lens flare słońca + poruszająca się trawa
+    this.drawBackgroundEffects(ctx);
   }
+
+  // ============================================================================
+  // BACKGROUND EFFECTS — sun lens flare + swaying grass
+  // ============================================================================
+  drawBackgroundEffects(ctx) {
+    const now = Date.now();
+    const pulse = Math.sin(now * 0.003) * 0.15 + 0.85; // 0.70–1.00
+
+    // --- Sun lens flare — pozycja zależna od sektora/biomu (konfigurowalna w SUN_CONFIG) ---
+    const sectorX = this.cameraX + this.width / 2;
+    let sectorIndex = 0;
+    const sectorBounds = [3000, 6500, 10200, 13800, 17200, 20600, 24000, 27400, 31000, 34400, 37800];
+    for (let i = 0; i < sectorBounds.length; i++) {
+      if (sectorX < sectorBounds[i]) {
+        sectorIndex = i;
+        break;
+      }
+    }
+    sectorIndex = Math.min(sectorIndex, sectorBounds.length);
+
+    const sunPos = SUN_CONFIG.positions[sectorIndex] || { x: 0.50, y: 0.25 };
+
+    // Tryb debugowania: przeciąganie słońca myszką
+    if (SUN_CONFIG.debug && this.sunDragging) {
+      const rect = this.canvas.getBoundingClientRect();
+      const scaleX = this.canvas.width / rect.width;
+      const scaleY = this.canvas.height / rect.height;
+      const mx = (this.sunDragMouseX - rect.left) * scaleX;
+      const my = (this.sunDragMouseY - rect.top) * scaleY;
+      sunPos.x = mx / this.width;
+      sunPos.y = my / this.height;
+      // Wyświetl współrzędne w konsoli
+      if (Math.floor(Date.now() / 100) % 2 === 0) {
+        console.log(`SUN_CONFIG.positions[${sectorIndex}] = { x: ${sunPos.x.toFixed(2)}, y: ${sunPos.y.toFixed(2)} },`);
+      }
+    }
+
+    const sunX = this.width * sunPos.x;
+    const sunY = this.height * sunPos.y;
+
+    if (!SUN_CONFIG.enabled) {
+      ctx.restore();
+      return;
+    }
+
+    // Główny jaśniejszy okrąg słońca (większy i jaśniejszy)
+    const sunRadius = 45 * pulse;
+    const sunGradient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius);
+    sunGradient.addColorStop(0, 'rgba(255, 250, 200, 1)');
+    sunGradient.addColorStop(0.3, 'rgba(255, 210, 80, 0.8)');
+    sunGradient.addColorStop(0.6, 'rgba(255, 150, 40, 0.4)');
+    sunGradient.addColorStop(1, 'rgba(255, 100, 20, 0)');
+    ctx.fillStyle = sunGradient;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Promienie usunięte — zostaje samo poświatę słońca (okrąg z gradientem)
+
+    ctx.restore();
+
+    // Debug overlay — wyświetla aktualną pozycję słońca dla obecnego sektora
+    if (SUN_CONFIG.debug && this.godMode) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+      ctx.fillRect(10, this.height - 110, 340, 100);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, this.height - 110, 340, 100);
+      ctx.fillStyle = '#fff';
+      ctx.font = '14px monospace';
+      ctx.textAlign = 'start';
+      ctx.fillText(`SUN DEBUG (F1 to toggle)`, 20, this.height - 90);
+      ctx.fillText(`Sector: ${sectorIndex}`, 20, this.height - 70);
+      ctx.fillText(`x: ${sunPos.x.toFixed(2)}, y: ${sunPos.y.toFixed(2)}`, 20, this.height - 50);
+      ctx.fillText(`Drag sun with mouse, copy coords to SUN_CONFIG`, 20, this.height - 30);
+      ctx.restore();
+    }
+
+  }
+
 
   showRegionBanner(regionName) {
     const banner = document.getElementById('game-overlay');
