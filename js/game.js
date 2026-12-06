@@ -753,6 +753,8 @@ class Game {
         if (this.state === 'INTRO' && e.button === 0) {
           e.preventDefault();
           this.state = 'TITLE';
+          const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+          if (snd) { try { snd.startMenuBgm(); } catch (err) {} }
           this.openHeroSelect();
           return;
         }
