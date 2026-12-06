@@ -25,6 +25,7 @@ class Game {
     // Intro / title screen image
     this.introImage = null;
     this.introReady = false;
+    this.introMusicStarted = false;
 
     // Active Selected Hero (Default: Badziejek)
     this.selectedHero = (typeof HEROES !== 'undefined' && HEROES.BADZIEJEK) ? HEROES.BADZIEJEK : {
@@ -1508,6 +1509,15 @@ class Game {
 
     // INTRO / Title screen — show intro image before hero selection
     if (this.state === 'INTRO') {
+      // Play menu music during intro
+      if (!this.introMusicStarted) {
+        const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+        if (snd) {
+          try { snd.startMenuBgm(); } catch (e) {}
+        }
+        this.introMusicStarted = true;
+      }
+
       // Hide hero selection overlay during intro
       if (this.overlay) {
         this.overlay.style.display = 'none';
@@ -1525,18 +1535,6 @@ class Game {
         const drawY = (this.height - drawH) / 2;
         ctx.drawImage(this.introImage, drawX, drawY, drawW, drawH);
       }
-
-      // "NACIŚNIJ START" text below
-      const now = Date.now();
-      const pulse = Math.sin(now * 0.003) * 0.3 + 0.7;
-      ctx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
-      ctx.font = 'bold 24px "Press Start 2P", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('NACIŚNIJ START', this.width / 2, this.height - 80);
-      ctx.font = 'bold 14px "Press Start 2P", monospace';
-      ctx.fillStyle = 'rgba(200, 200, 200, 0.8)';
-      ctx.fillText('[ENTER] lub [SPACJA]', this.width / 2, this.height - 45);
 
       ctx.restore();
       return;
