@@ -1508,6 +1508,12 @@ class Game {
 
     // INTRO / Title screen — show intro image before hero selection
     if (this.state === 'INTRO') {
+      // Hide hero selection overlay during intro
+      if (this.overlay) {
+        this.overlay.style.display = 'none';
+        this.overlay.classList.remove('active');
+      }
+
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, this.width, this.height);
       if (this.introImage && this.introReady && this.introImage.complete && this.introImage.naturalWidth > 0) {
