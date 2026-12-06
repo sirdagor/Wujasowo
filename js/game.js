@@ -857,6 +857,13 @@ class Game {
         snd.speak("Boss destroyed!");
         snd.stopBossBgm();
       }
+      // Second Havoc also explodes when the first one dies
+      if (this.boss2 && this.boss2.isAlive) {
+        this.boss2.hp = 0;
+        this.boss2.isAlive = false;
+        this.particles.push(new ExplosionFX(this.boss2.x, this.boss2.y, 60));
+        this.screenShake = 8;
+      }
     }
   }
 
@@ -1274,7 +1281,7 @@ class Game {
             if (b instanceof Grenade) b.explode(this.particles, snd, this);
             else {
               b.isAlive = false; const killed = this.boss.takeDamage(b.damage, this.particles, snd);
-              if (killed) { this.player.score += 10000; this.particles.push(new FloatingText(this.boss.x, this.boss.y - 60, '+10000 BOSS DOWN!', '#ffcc00')); }
+              if (killed) { this.player.score += 10000; this.particles.push(new FloatingText(this.boss.x, this.boss.y - 60, '+10000 BOSS DOWN!', '#ffcc00')); if (this.boss2 && this.boss2.isAlive) { this.boss2.hp = 0; this.boss2.isAlive = false; this.particles.push(new ExplosionFX(this.boss2.x, this.boss2.y, 60)); } }
               this.screenShake = 4;
             }
             hit = true;
@@ -1299,6 +1306,7 @@ class Game {
               if (killed) {
                 this.player.score += 10000;
                 this.particles.push(new FloatingText(this.boss.x, this.boss.y - 60, '+10000 BOSS DEFEATED!', '#ffcc00'));
+                if (this.boss2 && this.boss2.isAlive) { this.boss2.hp = 0; this.boss2.isAlive = false; this.particles.push(new ExplosionFX(this.boss2.x, this.boss2.y, 60)); }
               }
               this.screenShake = 5;
             }
@@ -2146,33 +2154,6 @@ class Game {
       ctx.fillRect(barX, barY, barWidth, barHeight);
 
       const hpPct = Math.max(0, activeBoss.hp / activeBoss.maxHp);
-      ctx.fillStyle = hpPct > 0.4 ? '#ef4444' : '#eab308';
-      ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(barX, barY, barWidth, barHeight);
-    }
-
-    // Second Boss Health Bar — below the first boss bar
-    const secondBoss = this.boss2;
-    if (secondBoss && secondBoss.active && secondBoss.isAlive) {
-      const barWidth = 420;
-      const barHeight = 16;
-      const barX = (this.width - barWidth) / 2;
-      const barY = 65; // below the first boss bar (35 + 16 + 14)
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-      ctx.fillRect(barX - 4, barY - 18, barWidth + 8, barHeight + 26);
-
-      ctx.font = '10px "Press Start 2P", monospace';
-      ctx.fillStyle = '#ef4444';
-      ctx.fillText('HAVOC 2', barX, barY - 4);
-
-      ctx.fillStyle = '#450a0a';
-      ctx.fillRect(barX, barY, barWidth, barHeight);
-
-      const hpPct = Math.max(0, secondBoss.hp / secondBoss.maxHp);
       ctx.fillStyle = hpPct > 0.4 ? '#ef4444' : '#eab308';
       ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
 
