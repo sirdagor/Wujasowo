@@ -1408,12 +1408,14 @@ class Game {
     const accuracy = this.player.totalShotsFired > 0
       ? Math.round((this.player.totalHits / this.player.totalShotsFired) * 100)
       : 0;
+    const initialLives = 5 + (this.selectedHero.bonusLives || 0);
+    const deaths = Math.max(0, initialLives - this.player.lives);
 
     return `🏆 Zchakowana Megarozwałka w Wujasowie v0.1
 ${this.selectedHero.name} zaliczona
 ⏱ czas ${mm}:${ss}
-💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · 🪵 deseczki 0
-❤️ obrażenia 0 · 🎯 celność ${accuracy}%
+💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · ❤️ życia ${this.player.lives}
+☠️ zgony ${deaths} · 🎯 celność ${accuracy}%
 💰 złotówki ${coins} · 🏅 punkty ${this.player.score}`;
   }
 
