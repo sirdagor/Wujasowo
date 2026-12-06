@@ -1294,6 +1294,7 @@ class Game {
               b.explode(this.particles, snd, this);
               break;
             }
+            this.player.totalHits++;
             const killed = enemy.takeDamage(b.damage, this.particles, snd, b);
             if (killed) {
               const pts = (enemy.type === 'TANK' ? 800 : enemy.type === 'HELICOPTER' ? 600 : 200);
@@ -1329,7 +1330,7 @@ class Game {
           if (b.x > this.boss.x - this.boss.width / 2 && b.x < this.boss.x + this.boss.width / 2 && b.y > this.boss.y - this.boss.height / 2 && b.y < this.boss.y + this.boss.height / 2) {
             if (b instanceof Grenade) b.explode(this.particles, snd, this);
             else {
-              b.isAlive = false; const killed = this.boss.takeDamage(b.damage, this.particles, snd);
+              b.isAlive = false; this.player.totalHits++; const killed = this.boss.takeDamage(b.damage, this.particles, snd);
               if (killed) { this.player.score += 10000; this.particles.push(new FloatingText(this.boss.x, this.boss.y - 60, '+10000 BOSS DOWN!', '#ffcc00')); if (this.boss2 && this.boss2.isAlive) { this.boss2.hp = 0; this.boss2.isAlive = false; this.particles.push(new ExplosionFX(this.boss2.x, this.boss2.y, 60)); } }
               this.screenShake = 4;
             }
@@ -1348,6 +1349,7 @@ class Game {
               b.explode(this.particles, snd, this);
             } else {
               b.isAlive = false;
+              this.player.totalHits++;
               const killed = this.boss.takeDamage(b.damage, this.particles, snd);
               if (b.type === 'PLASMA_GREEN') {
                 this.particles.push(new ExplosionFX(b.x, b.y, 24, 'GREEN', 0.22));
@@ -1372,7 +1374,7 @@ class Game {
           ) {
             if (b instanceof Grenade) b.explode(this.particles, snd, this);
             else {
-              b.isAlive = false; const killed = this.boss2.takeDamage(b.damage, this.particles, snd);
+              b.isAlive = false; this.player.totalHits++; const killed = this.boss2.takeDamage(b.damage, this.particles, snd);
               if (killed) { this.player.score += 10000; this.particles.push(new FloatingText(this.boss2.x, this.boss2.y - 60, '+10000 BOSS DEFEATED!', '#ffcc00')); }
               this.screenShake = 5;
             }
@@ -1403,7 +1405,9 @@ class Game {
 
     const coins = Math.floor(this.player.score / 10); // przybliżone złotówki z punktów
     const totalEnemies = this.enemies.length > 0 ? this.enemies.length : 37;
-    const accuracy = this.enemiesKilled > 0 ? Math.min(100, Math.round((this.enemiesKilled / Math.max(1, totalEnemies)) * 100)) : 0;
+    const accuracy = this.player.totalShotsFired > 0
+      ? Math.round((this.player.totalHits / this.player.totalShotsFired) * 100)
+      : 0;
 
     return `🏆 Zchakowana Megarozwałka w Wujasowie v0.42.3
 ${this.selectedHero.name} zaliczona — ${this.selectedHero.nickname || this.selectedHero.name} · ranga SZ — Sztos Nad Sztosami

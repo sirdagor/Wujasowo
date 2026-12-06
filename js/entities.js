@@ -68,6 +68,9 @@ class Player {
     // Hero Special Ability (SZARŻA / POWER UP)
     this.specialTimer = 0;
     this.specialCooldown = 0;
+    // Accuracy tracking
+    this.totalShotsFired = 0;
+    this.totalHits = 0;
     
     // Vehicle status
     this.inTank = false;
@@ -205,6 +208,7 @@ class Player {
       if (nearEnemy && !this.isCrouching) {
         this.performMelee(nearEnemy, particles, audio);
       } else {
+        this.totalShotsFired++;
         this.fireWeapon(bullets, particles, audio);
       }
     }
