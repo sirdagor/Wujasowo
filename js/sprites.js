@@ -1702,9 +1702,14 @@ const Sprites = {
 
     const img = SpriteSheet.get(key);
     if (img && img.complete && img.naturalWidth > 0) {
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const scale = 28 / Math.max(iw, ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
       ctx.shadowBlur = 8;
       ctx.shadowColor = item.type === 'MEDAL' ? '#facc15' : item.type === 'GRENADE' ? '#ef4444' : item.type === 'HEART' ? '#ef4444' : '#22c55e';
-      ctx.drawImage(img, -14, -14, 28, 28);
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
     } else {
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(-14, -14, 28, 28);
