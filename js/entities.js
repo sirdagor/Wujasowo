@@ -223,7 +223,7 @@ class Player {
 
     // Speech bubble with hero quote
     this.speechBubble.text = this.hero.specialQuote || 'POWER UP!';
-    this.speechBubble.timer = 2.0; // display for 2 seconds
+    this.speechBubble.timer = 3.5; // display for 3.5 seconds
 
     // Burst aura particles
     const color = this.hero.themeColor || '#38bdf8';
