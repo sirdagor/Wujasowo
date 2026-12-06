@@ -1687,26 +1687,32 @@ class Game {
   }
 
   drawTexturedGroundBlock(ctx, x, y, w, h, colors, detOff = 0) {
+    // Safety: cap width to prevent timeout on extremely wide platforms
+    if (!isFinite(w) || w <= 0 || !isFinite(h) || h <= 0) {
+      ctx.restore();
+      return;
+    }
+    const safeW = Math.min(w, 2000);
     ctx.save();
     const [base, topEdge, detail] = colors;
     const det = detOff;
     // Shadow underneath (away from sun) — REMOVED
     // Textured fill (sand / earth pattern)
     ctx.fillStyle = this.getGroundPattern(base, topEdge);
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(x, y, w, h); // full rect drawn, loops use safeW
     // Subtle uneven top edge — natural contour without a prominent line
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    for (let i = 0; i <= w; i += 11) {
+    for (let i = 0; i <= safeW; i += 11) {
       const j = Math.sin(i * 0.14) * 1.5 + Math.cos(i * 0.08) * 1;
       ctx.lineTo(x + i, y + j);
     }
     ctx.lineTo(x + w, y);
     ctx.stroke();
     // Scattered details: grass tufts, stones, cracks (deterministic by position)
-    for (let gx = x; gx < x + w; gx += 33) {
+    for (let gx = x; gx < x + safeW; gx += 33) {
       const seed = (gx * 13 + y * 7 + det) % 101;
       if (seed < 22) {
         // Grass tuft
@@ -1732,7 +1738,7 @@ class Game {
     // Cracks (stable, camera-invariant)
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
     ctx.lineWidth = 1;
-    for (let gx = x + 4; gx < x + w - 4; gx += 61) {
+    for (let gx = x + 4; gx < x + safeW - 4; gx += 61) {
       const seed = (gx * 17 + y * 11) % 97;
       if (seed < 18) {
         const cx = gx + (seed % 12) - 6;
@@ -1866,11 +1872,17 @@ class Game {
 
     const ground = groundColors[sectorIndex];
 
+    // Cull platforms outside camera view (with margin) to avoid over-drawing
+    const camLeft = this.cameraX - 200;
+    const camRight = this.cameraX + this.width + 200;
+
     for (const plat of this.platforms) {
       if (plat.y === 450) {
         // Continuous ground is drawn by drawForegroundGround — skip to avoid double-draw
         continue;
       }
+      // Skip platforms far off-screen
+      if (plat.x + plat.w < camLeft || plat.x > camRight) continue;
       // Elevated platforms - sector-specific, textured (hitbox x,y,w,h exact)
       this.drawTexturedGroundBlock(ctx, plat.x, plat.y, plat.w, plat.h, ground);
     }
