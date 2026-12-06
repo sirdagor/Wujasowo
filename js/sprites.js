@@ -538,16 +538,67 @@ const Sprites = {
 
     const heroId = p.hero ? p.hero.id.toLowerCase() : 'badziejek';
 
-    // Draw Special Power-Up Aura (SZARŻA / POWER UP from sheets)
+    // Draw Special Power-Up Aura (SZARŻA / POWER UP) — rozbudowany efekt wizualny
     if (p.specialTimer > 0) {
-      const auraColor = heroId === 'badziejek' ? 'rgba(56, 189, 248, 0.55)' :
-                        heroId === 'alsoomese' ? 'rgba(244, 63, 94, 0.55)' :
-                        'rgba(34, 197, 94, 0.55)';
-      const pulseSize = Math.sin(Date.now() * 0.02) * 8;
+      const now = Date.now();
+      const pulse = Math.sin(now * 0.03) * 0.4 + 0.6; // 0.2 - 1.0 pulsujące
+      const auraColor = heroId === 'badziejek' ? '#38bdf8' :
+                        heroId === 'alsoomese' ? '#f43f5e' :
+                        '#22c55e';
+
+      // Zewnętrzne pulsujące świecenie (duże, delikatne)
+      ctx.save();
+      ctx.globalAlpha = 0.35 * pulse;
       ctx.fillStyle = auraColor;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 32 + pulseSize, 45 + pulseSize, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 52 + pulse * 10, 62 + pulse * 10, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+
+      // Środkowe pierścień (jasny, pulsujący)
+      ctx.save();
+      ctx.globalAlpha = 0.7;
+      ctx.strokeStyle = auraColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 30 + Math.sin(now * 0.05) * 4, 40 + Math.sin(now * 0.05) * 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Wewnętrzne jasne koło
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = auraColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12 + Math.sin(now * 0.08) * 3, 16 + Math.sin(now * 0.08) * 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Iskry/promienie wokół (8 kierunków, rotujące)
+      const sparkCount = 8;
+      const sparkRadius = 42 + Math.sin(now * 0.04) * 6;
+      for (let s = 0; s < sparkCount; s++) {
+        const angle = (now * 0.002) + (s * Math.PI * 2 / sparkCount);
+        const sx = Math.cos(angle) * sparkRadius;
+        const sy = Math.sin(angle) * sparkRadius * 0.7;
+        const sparkAlpha = 0.5 + Math.sin(now * 0.01 + s) * 0.3;
+        ctx.save();
+        ctx.globalAlpha = sparkAlpha;
+        ctx.fillStyle = auraColor;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3 + Math.sin(now * 0.02 + s) * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Poświata pod postacią (ovale na ziemi)
+      ctx.save();
+      ctx.globalAlpha = 0.25 * pulse;
+      ctx.fillStyle = auraColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 28, 40 + pulse * 6, 12 + pulse * 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
     // Determine current multi-frame animated sprite

@@ -2044,16 +2044,45 @@ class Game {
     ctx.fillStyle = '#ef4444';
     ctx.fillText(`GRENADES: ${grenadeCount}`, 74, 70);
 
-    // Special Ability Status Gauge
+    // Special Ability Status Gauge — wskaźnik power-up z kolorem bohatera
+    const powerColor = heroId === 'badziejek' ? '#38bdf8' :
+                       heroId === 'alsoomese' ? '#f43f5e' :
+                       '#22c55e';
+
     if (this.player.specialTimer > 0) {
-      ctx.fillStyle = '#facc15';
+      // Aktywny power-up — kolorowy tekst + wskaźnik czasu na pasku
+      ctx.fillStyle = powerColor;
       ctx.fillText(`OVERDRIVE: ${this.player.specialTimer.toFixed(1)}s`, 74, 78);
+
+      // Pasek czasu trwania power-up (pod tekstem)
+      const barX = 74;
+      const barY = 86;
+      const barW = 120;
+      const barH = 6;
+      const pct = this.player.specialTimer / (this.hero.specialDuration || 6.0);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.fillStyle = powerColor;
+      ctx.fillRect(barX, barY, barW * pct, barH);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(barX, barY, barW, barH);
     } else if (this.player.specialCooldown <= 0) {
       ctx.fillStyle = heroColor;
       ctx.fillText(`POWER: READY [Q]`, 74, 78);
+      // Mały kropka gotowości
+      ctx.fillStyle = powerColor;
+      ctx.beginPath();
+      ctx.arc(70, 72, 4, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       ctx.fillStyle = '#64748b';
       ctx.fillText(`POWER: ${this.player.specialCooldown.toFixed(0)}s`, 74, 78);
+      // Kropka odnawiania
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(70, 72, 3, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Lives display: three evenly spaced icons and the exact remaining count.
