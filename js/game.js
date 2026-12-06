@@ -1306,6 +1306,23 @@ class Game {
           }
         }
 
+        if (!hit && this.boss2 && this.boss2.active && this.boss2.isAlive) {
+          if (
+            b.x > this.boss2.x - this.boss2.width / 2 &&
+            b.x < this.boss2.x + this.boss2.width / 2 &&
+            b.y > this.boss2.y - this.boss2.height / 2 &&
+            b.y < this.boss2.y + this.boss2.height / 2
+          ) {
+            if (b instanceof Grenade) b.explode(this.particles, snd, this);
+            else {
+              b.isAlive = false; const killed = this.boss2.takeDamage(b.damage, this.particles, snd);
+              if (killed) { this.player.score += 10000; this.particles.push(new FloatingText(this.boss2.x, this.boss2.y - 60, '+10000 BOSS DEFEATED!', '#ffcc00')); }
+              this.screenShake = 5;
+            }
+            hit = true;
+          }
+        }
+
         if (hit && !b.isAlive) {
           this.bullets.splice(i, 1);
         }
@@ -2129,6 +2146,33 @@ class Game {
       ctx.fillRect(barX, barY, barWidth, barHeight);
 
       const hpPct = Math.max(0, activeBoss.hp / activeBoss.maxHp);
+      ctx.fillStyle = hpPct > 0.4 ? '#ef4444' : '#eab308';
+      ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(barX, barY, barWidth, barHeight);
+    }
+
+    // Second Boss Health Bar — below the first boss bar
+    const secondBoss = this.boss2;
+    if (secondBoss && secondBoss.active && secondBoss.isAlive) {
+      const barWidth = 420;
+      const barHeight = 16;
+      const barX = (this.width - barWidth) / 2;
+      const barY = 65; // below the first boss bar (35 + 16 + 14)
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.fillRect(barX - 4, barY - 18, barWidth + 8, barHeight + 26);
+
+      ctx.font = '10px "Press Start 2P", monospace';
+      ctx.fillStyle = '#ef4444';
+      ctx.fillText('HAVOC 2', barX, barY - 4);
+
+      ctx.fillStyle = '#450a0a';
+      ctx.fillRect(barX, barY, barWidth, barHeight);
+
+      const hpPct = Math.max(0, secondBoss.hp / secondBoss.maxHp);
       ctx.fillStyle = hpPct > 0.4 ? '#ef4444' : '#eab308';
       ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
 
