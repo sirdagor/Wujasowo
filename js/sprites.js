@@ -187,6 +187,11 @@ const SpriteSheet = {
       grenade_throw_2: 'assets/sprites/grenade_throw_2.png',
       grenade_explode_1: 'assets/sprites/grenade_explode_1.png',
       grenade_explode_ground: 'assets/sprites/grenade_explode_ground.png',
+      // Item pickups — reuse grenade_idle_1 as placeholder for missing assets
+      item_medal: 'assets/sprites/grenade_idle_1.png',
+      item_bomb: 'assets/sprites/grenade_idle_1.png',
+      item_heart: 'assets/sprites/grenade_idle_1.png',
+      item_medkit: 'assets/sprites/grenade_idle_1.png',
       enemy_shield_idle_1: 'assets/sprites/enemy_shield_idle_1.png',
       enemy_shield_idle_2: 'assets/sprites/enemy_shield_idle_2.png',
       enemy_shield_idle_3: 'assets/sprites/enemy_shield_idle_3.png',
