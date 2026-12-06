@@ -735,33 +735,34 @@ const Sprites = {
       const alpha = p.speechBubble.timer > 0.5 ? 1.0 : p.speechBubble.timer * 2;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = 'bold 14px "Press Start 2P", monospace';
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.font = 'bold 16px "Press Start 2P", monospace';
       const textW = ctx.measureText(text).width;
-      const bubbleW = textW + 16;
-      const bubbleH = 22;
+      const bubbleW = textW + 20;
+      const bubbleH = 26;
       const bubbleX = -bubbleW / 2;
-      const bubbleY = -62; // just above head
+      const bubbleY = -110; // well above the character head
 
-      // Bubble background (simple rect for compatibility)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.95 * alpha)';
+      // Bubble background (bright and visible)
+      ctx.fillStyle = 'rgba(255, 255, 220, 0.95 * alpha)';
       ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
       ctx.fillRect(bubbleX, bubbleY, bubbleW, bubbleH);
       ctx.strokeRect(bubbleX, bubbleY, bubbleW, bubbleH);
 
       // Tail pointing down to character
       ctx.beginPath();
-      ctx.moveTo(-5, bubbleY + bubbleH);
-      ctx.lineTo(5, bubbleY + bubbleH);
-      ctx.lineTo(0, bubbleY + bubbleH + 7);
+      ctx.moveTo(-6, bubbleY + bubbleH);
+      ctx.lineTo(6, bubbleY + bubbleH);
+      ctx.lineTo(0, bubbleY + bubbleH + 9);
       ctx.fill();
       ctx.stroke();
 
       // Text
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.95 * alpha)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 1)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 0, bubbleY + bubbleH / 2 - 1);
+      ctx.fillText(text, 0, bubbleY + bubbleH / 2);
       ctx.restore();
     }
 
