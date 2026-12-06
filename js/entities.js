@@ -71,6 +71,7 @@ class Player {
     // Accuracy tracking
     this.totalShotsFired = 0;
     this.totalHits = 0;
+    this.totalDamageTaken = 0;
     
     // Vehicle status
     this.inTank = false;
@@ -605,6 +606,7 @@ class SlugTank {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
     if (this.invulnerableTimer > 0) return;
     this.hp -= amount;
+    this.totalDamageTaken += amount;
     this.hitAnimTimer = 0.42;
     this.invulnerableTimer = 1.5;
     audio.playExplosion(0.8);
