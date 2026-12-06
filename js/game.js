@@ -25,6 +25,7 @@ class Game {
     // Intro / title screen image
     this.introImage = null;
     this.introReady = false;
+    this.introMusicStarted = false;
 
     // Active Selected Hero (Default: Badziejek)
     this.selectedHero = (typeof HEROES !== 'undefined' && HEROES.BADZIEJEK) ? HEROES.BADZIEJEK : {
@@ -1512,6 +1513,15 @@ class Game {
 
     // INTRO / Title screen — show intro image before hero selection
     if (this.state === 'INTRO') {
+      // Try to start menu music during intro (may be blocked by browser until user interaction)
+      if (!this.introMusicStarted) {
+        const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+        if (snd) {
+          try { snd.startMenuBgm(); } catch (e) {}
+        }
+        this.introMusicStarted = true;
+      }
+
       // Hide hero selection overlay during intro
       if (this.overlay) {
         this.overlay.style.display = 'none';
