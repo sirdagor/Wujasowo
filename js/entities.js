@@ -76,6 +76,9 @@ class Player {
     // Who/what dealt the final damage (shown on Game Over)
     this.lastKiller = null;
 
+    // Speech bubble for power-up quotes
+    this.speechBubble = { text: '', timer: 0 };
+
     // Godmode for testing
     this.godMode = false;
     // When true, enemies can still damage the player even while godMode is active
@@ -93,6 +96,7 @@ class Player {
     if (this.muzzleFlashTimer > 0) this.muzzleFlashTimer -= dt;
     if (this.specialTimer > 0) this.specialTimer -= dt;
     if (this.specialCooldown > 0) this.specialCooldown -= dt;
+    if (this.speechBubble.timer > 0) this.speechBubble.timer -= dt;
 
     if (this.meleeTimer > 0) {
       this.meleeTimer -= dt;
@@ -216,6 +220,10 @@ class Player {
     this.specialCooldown = 15.0; // 15s cooldown
     audio.playSpecialActivate();
     audio.speak(this.hero.specialName || "Power Up!");
+
+    // Speech bubble with hero quote
+    this.speechBubble.text = this.hero.specialQuote || 'POWER UP!';
+    this.speechBubble.timer = 2.0; // display for 2 seconds
 
     // Burst aura particles
     const color = this.hero.themeColor || '#38bdf8';

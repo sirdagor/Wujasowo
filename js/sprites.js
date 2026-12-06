@@ -728,6 +728,44 @@ const Sprites = {
       }
     }
 
+    // Speech bubble with power-up quote
+    if (p.speechBubble && p.speechBubble.timer > 0 && p.speechBubble.text) {
+      const alpha = Math.min(1, p.speechBubble.timer); // fade out near end
+      const text = p.speechBubble.text;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = 'bold 14px "Press Start 2P", monospace';
+      const textW = ctx.measureText(text).width;
+      const bubbleW = textW + 16;
+      const bubbleH = 22;
+      const bubbleX = -bubbleW / 2;
+      const bubbleY = -70; // above head
+
+      // Bubble background
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95 * alpha)';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bubbleX, bubbleY, bubbleW, bubbleH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tail pointing down to character
+      ctx.beginPath();
+      ctx.moveTo(-4, bubbleY + bubbleH);
+      ctx.lineTo(4, bubbleY + bubbleH);
+      ctx.lineTo(0, bubbleY + bubbleH + 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Text
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.95 * alpha)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 0, bubbleY + bubbleH / 2 - 1);
+      ctx.restore();
+    }
+
     ctx.restore();
   },
 
