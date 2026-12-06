@@ -10,8 +10,8 @@ class Game {
     this.width = this.canvas.width;
     this.height = this.canvas.height;
 
-    // Game state: 'TITLE', 'PLAYING', 'PAUSED', 'GAMEOVER', 'VICTORY'
-    this.state = 'TITLE';
+    // Game state: 'INTRO', 'TITLE', 'PLAYING', 'PAUSED', 'GAMEOVER', 'VICTORY'
+    this.state = 'INTRO';
     this.lastTime = 0;
     this.cameraX = 0;
     this.screenShake = 0;
@@ -21,6 +21,10 @@ class Game {
     this.sunDragging = false;
     this.sunDragMouseX = 0;
     this.sunDragMouseY = 0;
+
+    // Intro / title screen image
+    this.introImage = null;
+    this.introReady = false;
 
     // Active Selected Hero (Default: Badziejek)
     this.selectedHero = (typeof HEROES !== 'undefined' && HEROES.BADZIEJEK) ? HEROES.BADZIEJEK : {
@@ -93,6 +97,14 @@ class Game {
     }
 
     this.bindEvents();
+
+    // Load intro / title screen image
+    this.introImage = new Image();
+    this.introImage.onload = () => {
+      this.introReady = true;
+    };
+    this.introImage.src = 'assets/intro/title-screen.jpg';
+
     this.setupLevel();
   }
 
@@ -495,6 +507,15 @@ class Game {
 
     // Keyboard inputs
     window.addEventListener('keydown', (e) => {
+      if (this.state === 'INTRO') {
+        if (e.code === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          this.state = 'TITLE';
+          this.openHeroSelect();
+          return;
+        }
+      }
+
       if (this.state === 'TITLE') {
         if (e.code === 'Enter' || e.code === 'Space') {
           e.preventDefault();
@@ -726,6 +747,14 @@ class Game {
     // Canvas Mouse Controls
     if (this.canvas) {
       this.canvas.addEventListener('mousedown', (e) => {
+        // Intro screen — click to proceed to hero selection
+        if (this.state === 'INTRO' && e.button === 0) {
+          e.preventDefault();
+          this.state = 'TITLE';
+          this.openHeroSelect();
+          return;
+        }
+
         // Sun debug dragging — tylko gdy SUN_CONFIG.debug włączone i godmode aktywne
         if (SUN_CONFIG.debug && this.godMode && this.state === 'PLAYING' && e.button === 0) {
           const rect = this.canvas.getBoundingClientRect();
@@ -1476,6 +1505,37 @@ class Game {
   render() {
     const ctx = this.ctx;
     ctx.save();
+
+    // INTRO / Title screen — show intro image before hero selection
+    if (this.state === 'INTRO') {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, this.width, this.height);
+      if (this.introImage && this.introReady && this.introImage.complete && this.introImage.naturalWidth > 0) {
+        // Scale image to cover canvas while keeping aspect ratio
+        const scale = Math.max(this.width / this.introImage.width, this.height / this.introImage.height);
+        const drawW = this.introImage.width * scale;
+        const drawH = this.introImage.height * scale;
+        const drawX = (this.width - drawW) / 2;
+        const drawY = (this.height - drawH) / 2;
+        ctx.drawImage(this.introImage, drawX, drawY, drawW, drawH);
+      }
+
+      // "NACIŚNIJ START" text below
+      const now = Date.now();
+      const pulse = Math.sin(now * 0.003) * 0.3 + 0.7;
+      ctx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
+      ctx.font = 'bold 24px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('NACIŚNIJ START', this.width / 2, this.height - 80);
+      ctx.font = 'bold 14px "Press Start 2P", monospace';
+      ctx.fillStyle = 'rgba(200, 200, 200, 0.8)';
+      ctx.fillText('[ENTER] lub [SPACJA]', this.width / 2, this.height - 45);
+
+      ctx.restore();
+      return;
+    }
+
     // Ostre, pikselowe krawędzie — brak rozmycia na pierwszym planie
     ctx.imageSmoothingEnabled = false;
 
