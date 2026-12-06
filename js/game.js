@@ -82,10 +82,13 @@ class Game {
     this.groundPatterns = new Map();
     // Godmode for testing — enabled via ?godmode=true
     this.godMode = false;
+    // When true, enemies can still damage the player even while godMode is active — enabled via ?godmodeDamage=true
+    this.godmodeDamage = false;
     if (typeof window !== 'undefined') {
       try {
         const params = new URLSearchParams(window.location.search);
         if (params.get('godmode') === 'true') this.godMode = true;
+        if (params.get('godmodeDamage') === 'true') this.godmodeDamage = true;
       } catch (e) {}
     }
 
@@ -130,6 +133,7 @@ class Game {
   setupLevel() {
     this.player = new Player(100, 400, this.selectedHero);
     this.player.godMode = this.godMode;
+    this.player.godmodeDamage = this.godmodeDamage;
     // Three SV-001 Metal Slug tanks positioned across the level
     this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
     // Havoc — the only boss, at the end of the level
@@ -764,6 +768,15 @@ class Game {
               cy >= this.godBtnTeleport.y && cy <= this.godBtnTeleport.y + this.godBtnTeleport.h) {
             e.preventDefault();
             this.teleportToHavoc();
+            return;
+          }
+
+          if (this.godBtnDamage &&
+              cx >= this.godBtnDamage.x && cx <= this.godBtnDamage.x + this.godBtnDamage.w &&
+              cy >= this.godBtnDamage.y && cy <= this.godBtnDamage.y + this.godBtnDamage.h) {
+            e.preventDefault();
+            this.godmodeDamage = !this.godmodeDamage;
+            if (this.player) this.player.godmodeDamage = this.godmodeDamage;
             return;
           }
         }
@@ -2084,8 +2097,22 @@ class Game {
       ctx.fillText('TELEPORT DO HAVOKA', btnX + 6, btnY + 13);
 
       this.godBtnTeleport = { x: btnX, y: btnY, w: btnW, h: btnH };
+
+      // Button: Toggle godmode damage (wrogowie zadają obrażenia nawet w godmode)
+      const dmgBtnY = btnY + btnH + 4;
+      ctx.fillStyle = this.godmodeDamage ? 'rgba(239, 68, 68, 0.3)' : 'rgba(56, 189, 248, 0.15)';
+      ctx.strokeStyle = this.godmodeDamage ? '#ef4444' : '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(btnX, dmgBtnY, btnW, btnH);
+      ctx.strokeRect(btnX, dmgBtnY, btnW, btnH);
+      ctx.fillStyle = this.godmodeDamage ? '#ef4444' : '#38bdf8';
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.fillText('GODMODE DAMAGE: ' + (this.godmodeDamage ? 'ON' : 'OFF'), btnX + 6, dmgBtnY + 13);
+
+      this.godBtnDamage = { x: btnX, y: dmgBtnY, w: btnW, h: btnH };
     } else {
       this.godBtnTeleport = null;
+      this.godBtnDamage = null;
     }
 
     ctx.restore();

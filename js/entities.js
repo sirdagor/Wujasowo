@@ -78,6 +78,8 @@ class Player {
 
     // Godmode for testing
     this.godMode = false;
+    // When true, enemies can still damage the player even while godMode is active
+    this.godmodeDamage = false;
   }
 
   update(dt, input, platforms, enemies, bullets, particles, audio) {
@@ -368,7 +370,7 @@ class Player {
 
   takeDamage(amount, particles, audio) {
     audio = audio || (typeof window !== 'undefined' && window.audio) || fallbackAudio;
-    if (this.godMode) return;
+    if (this.godMode && !this.godmodeDamage) return;
     if (this.invulnerableTimer > 0) return;
 
     if (this.inTank && this.tankRef) {
