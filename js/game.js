@@ -1392,17 +1392,25 @@ class Game {
     const totalSeconds = Math.max(0, Math.floor((performance.now() - this.startTime) / 1000));
     const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
     const ss = String(totalSeconds % 60).padStart(2, '0');
-    const bossTime = this.boss ? (this.boss.isAlive ? 'walczy' : 'pokonany') : 'nie spotkano';
+
+    // Czas boss — jeśli boss nie żyje, szacunkowy czas pokonania (koniec gry)
+    let bossTimeStr = 'nie spotkano';
+    if (this.boss && !this.boss.isAlive) {
+      bossTimeStr = 'pokonany';
+    } else if (this.boss && this.boss.isAlive) {
+      bossTimeStr = 'walczy';
+    }
 
     const coins = Math.floor(this.player.score / 10); // przybliżone złotówki z punktów
-    const accuracy = this.enemiesKilled > 0 ? Math.min(100, Math.round((this.enemiesKilled / Math.max(1, this.enemiesKilled + 5)) * 100)) : 0;
+    const totalEnemies = this.enemies.length > 0 ? this.enemies.length : 37;
+    const accuracy = this.enemiesKilled > 0 ? Math.min(100, Math.round((this.enemiesKilled / Math.max(1, totalEnemies)) * 100)) : 0;
 
     return `🏆 Megarozwałka w Wujasowie v0.42.3
 ${this.selectedHero.name} zaliczona — ${this.selectedHero.nickname || this.selectedHero.name} · ranga SZ — Sztos Nad Sztosami
-⏱ czas ${mm}:${ss} · boss ${bossTime === 'pokonany' ? '0:09' : '0:00'}
-💀 wrogowie ${this.enemiesKilled}/37 · 🪵 deseczki 0
+⏱ czas ${mm}:${ss} · boss ${bossTimeStr === 'pokonany' ? 'pokonany' : bossTimeStr}
+💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · 🪵 deseczki 0
 ❤️ obrażenia 0 · 🎯 celność ${accuracy}%
-💰 złotówki ${coins} · 🏅 punkty ${this.player.score}/100`;
+💰 złotówki ${coins} · 🏅 punkty ${this.player.score}`;
   }
 
   showVictory() {
