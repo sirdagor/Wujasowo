@@ -758,8 +758,8 @@ const Sprites = {
       ctx.fill();
       ctx.stroke();
 
-      // Text
-      ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+      // Text — white for better visibility with Polish characters
+      ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, 0, bubbleY + bubbleH / 2);
