@@ -1410,8 +1410,8 @@ class Game {
       : 0;
 
     return `🏆 Zchakowana Megarozwałka w Wujasowie v0.42.3
-${this.selectedHero.name} zaliczona — ${this.selectedHero.nickname || this.selectedHero.name} · ranga SZ — Sztos Nad Sztosami
-⏱ czas ${mm}:${ss} · boss ${bossTimeStr === 'pokonany' ? 'pokonany' : bossTimeStr}
+${this.selectedHero.name} zaliczona
+⏱ czas ${mm}:${ss}
 💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · 🪵 deseczki 0
 ❤️ obrażenia 0 · 🎯 celność ${accuracy}%
 💰 złotówki ${coins} · 🏅 punkty ${this.player.score}`;
