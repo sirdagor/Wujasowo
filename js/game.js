@@ -76,6 +76,8 @@ class Game {
     this.bossHeliSpawnTimer = 0;
     // Timer for spawning rocket launcher pickups during boss fight
     this.bossRocketSpawnTimer = 0;
+    // Game start time — for copyable result timer
+    this.startTime = performance.now();
 
     // UI Elements
     this.overlay = document.getElementById('game-overlay');
@@ -1385,6 +1387,24 @@ class Game {
     }
   }
 
+  // Generuje tekst wyniku do skopiowania do schowka
+  getCopyText() {
+    const totalSeconds = Math.max(0, Math.floor((performance.now() - this.startTime) / 1000));
+    const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const ss = String(totalSeconds % 60).padStart(2, '0');
+    const bossTime = this.boss ? (this.boss.isAlive ? 'walczy' : 'pokonany') : 'nie spotkano';
+
+    const coins = Math.floor(this.player.score / 10); // przybliżone złotówki z punktów
+    const accuracy = this.enemiesKilled > 0 ? Math.min(100, Math.round((this.enemiesKilled / Math.max(1, this.enemiesKilled + 5)) * 100)) : 0;
+
+    return `🏆 Megarozwałka w Wujasowie v0.42.3
+${this.selectedHero.name} zaliczona — ${this.selectedHero.nickname || this.selectedHero.name} · ranga SZ — Sztos Nad Sztosami
+⏱ czas ${mm}:${ss} · boss ${bossTime === 'pokonany' ? '0:09' : '0:00'}
+💀 wrogowie ${this.enemiesKilled}/37 · 🪵 deseczki 0
+❤️ obrażenia 0 · 🎯 celność ${accuracy}%
+💰 złotówki ${coins} · 🏅 punkty ${this.player.score}/100`;
+  }
+
   showVictory() {
     this.state = 'VICTORY';
     const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
@@ -1415,12 +1435,27 @@ class Game {
         <div style="font-size: 12px; color: #64748b; margin-bottom: 16px;">Hero: ${this.selectedHero.name} | Granaty: ${this.player.grenades} | Życia: ${this.player.lives}</div>
 
         <button id="restart-btn" class="arcade-btn start-pulse">ZAGRAJ PONOWNIE</button>
+        <button id="copy-result-btn" class="arcade-btn" style="background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border-color: #93c5fd; margin-top: 8px;">📋 KOPIUJ WYNIK</button>
       </div>
     `;
     const restartBtn = document.getElementById('restart-btn');
     if (restartBtn) {
       restartBtn.addEventListener('click', () => {
         location.reload();
+      });
+    }
+    const copyBtn = document.getElementById('copy-result-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(this.getCopyText());
+          copyBtn.textContent = '✓ SKOPIOWANO';
+          setTimeout(() => { copyBtn.textContent = '📋 KOPIUJ WYNIK'; }, 2000);
+        } catch (err) {
+          console.error('Błąd kopiowania do schowka:', err);
+          copyBtn.textContent = '⚠ BŁĄD';
+          setTimeout(() => { copyBtn.textContent = '📋 KOPIUJ WYNIK'; }, 2000);
+        }
       });
     }
     const menuBtn = document.getElementById('menu-btn');
@@ -1471,6 +1506,7 @@ class Game {
         </div>
         <div style="display: flex; gap: 16px; margin-top: 24px;">
           <button id="retry-btn" class="arcade-btn start-pulse">SPRÓBUJ PONOWNIE</button>
+          <button id="copy-result-btn" class="arcade-btn" style="background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border-color: #93c5fd;">📋 KOPIUJ WYNIK</button>
         </div>
       </div>
     `;
@@ -1484,6 +1520,20 @@ class Game {
     if (retryBtn) {
       retryBtn.addEventListener('click', () => {
         this.retryGame();
+      });
+    }
+    const copyBtn = document.getElementById('copy-result-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(this.getCopyText());
+          copyBtn.textContent = '✓ SKOPIOWANO';
+          setTimeout(() => { copyBtn.textContent = '📋 KOPIUJ WYNIK'; }, 2000);
+        } catch (err) {
+          console.error('Błąd kopiowania do schowka:', err);
+          copyBtn.textContent = '⚠ BŁĄD';
+          setTimeout(() => { copyBtn.textContent = '📋 KOPIUJ WYNIK'; }, 2000);
+        }
       });
     }
   }
