@@ -1416,7 +1416,7 @@ ${this.selectedHero.name} zaliczona
 ⏱ czas ${mm}:${ss}
 💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · ❤️ życia ${this.player.lives}
 ☠️ zgony ${deaths} · 🩸 obrażenia ${this.player.totalDamageTaken} · 🎯 celność ${accuracy}%
-💰 złotówki ${coins} · 🏅 punkty ${this.player.score}`;
+🏅 medale ${this.medalsCollected} · 🏅 punkty ${this.player.score}`;
   }
 
   showVictory() {
