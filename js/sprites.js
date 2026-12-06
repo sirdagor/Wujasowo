@@ -738,10 +738,10 @@ const Sprites = {
       ctx.globalCompositeOperation = 'source-over';
       ctx.font = 'bold 16px "Press Start 2P", monospace';
       const textW = ctx.measureText(text).width;
-      const bubbleW = textW + 20;
-      const bubbleH = 26;
+      const bubbleW = textW + 30; // larger margin
+      const bubbleH = 32; // taller bubble for margin
       const bubbleX = -bubbleW / 2;
-      const bubbleY = -110; // well above the character head
+      const bubbleY = -140; // higher above character
 
       // Bubble background (bright and visible)
       ctx.fillStyle = 'rgba(255, 255, 220, 0.95 * alpha)';
@@ -752,13 +752,13 @@ const Sprites = {
 
       // Tail pointing down to character
       ctx.beginPath();
-      ctx.moveTo(-6, bubbleY + bubbleH);
-      ctx.lineTo(6, bubbleY + bubbleH);
-      ctx.lineTo(0, bubbleY + bubbleH + 9);
+      ctx.moveTo(-8, bubbleY + bubbleH);
+      ctx.lineTo(8, bubbleY + bubbleH);
+      ctx.lineTo(0, bubbleY + bubbleH + 12);
       ctx.fill();
       ctx.stroke();
 
-      // Text — white for better visibility with Polish characters
+      // Text
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

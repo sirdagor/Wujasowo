@@ -33,7 +33,7 @@ const HEROES = {
     specialName: 'SZARŻA / PLASMA OVERDRIVE',
     specialDesc: 'Hyper-speed spray + double fire rate with energy aura [Q]',
     specialDuration: 6.0,
-    specialQuote: 'CO OBRAŻASZ?',
+    specialQuote: 'Co obrażasz?',
     bonusLives: 1
   },
 
@@ -67,7 +67,7 @@ const HEROES = {
     specialName: 'SZARŻA / LASER BEAM SURGE',
     specialDesc: 'Piercing mega laser beam that obliterates enemy ranks [Q]',
     specialDuration: 5.0,
-    specialQuote: 'GIŃCIE PARÓWCZAKI',
+    specialQuote: 'Gińcie parówczaki',
   },
 
   MAREWIK: {
@@ -101,6 +101,6 @@ const HEROES = {
     specialName: 'SZARŻA / TACTICAL OVERCHARGE',
     specialDesc: 'Ghillie stealth invulnerability & armor-piercing green slugs [Q]',
     specialDuration: 6.0,
-    specialQuote: 'PORA NA HEBATKĘ',
+    specialQuote: 'Pora na hebatkę',
   }
 };
