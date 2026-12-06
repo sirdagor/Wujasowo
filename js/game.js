@@ -1412,7 +1412,7 @@ class Game {
     const deaths = Math.max(0, initialLives - this.player.lives);
 
     return `🏆 Zchakowana Megarozwałka w Wujasowie v0.1
-${this.selectedHero.name} zaliczona
+${this.selectedHero.name} ${this.state === 'GAMEOVER' ? 'poległ' : 'zaliczona'}
 ⏱ czas ${mm}:${ss}
 💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · ❤️ życia ${this.player.lives}
 ☠️ zgony ${deaths} · 🩸 obrażenia ${this.player.totalDamageTaken} · 🎯 celność ${accuracy}%
