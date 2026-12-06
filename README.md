@@ -94,19 +94,44 @@ Before enraged, a countdown timer "ENRAGE: XXs" shows beside the boss health bar
 **Second Boss:** After 1 minute, a **second Havoc** spawns 900px to the **left of the player** (no model overlap). Both bosses attack from opposite sides of the player. Both bosses must be destroyed for victory.
 
 ### Godmode Testing Buttons
-Launch the game with `?godmode=true` in the URL to enable godmode. One button appears under the life hearts in the top-right HUD:
+Launch the game with `?godmode=true` in the URL to enable godmode. One or two buttons appear under the life hearts in the top-right HUD:
 - **TELEPORT DO HAVOKA** — teleports the player directly to Havoc's position (for quick boss access in godmode)
+- **GODMODE DAMAGE: ON/OFF** — toggles whether enemies can damage the player even while godmode is active (also `?godmode=true&godmodeDamage=true`)
 
 
-- `index.html` — game canvas, hero selection, and touch controls
+### Intro Screen
+The game starts on an **intro screen** (`assets/intro/title-screen.jpg`) before showing the hero selection. Press **ENTER** or **SPACE** (or click anywhere) to proceed to hero selection. Menu music (`assets/cybernetic-dawn.mp3`) plays during intro and continues through the hero selection menu.
+
+### Power-Up Speech Bubble
+When a hero activates their special ability **[Q]**, a speech bubble appears above the character with their quote:
+- **BADZIEJEK**: "Co obrażasz?"
+- **ALSOOMESE**: "Gińcie parówczaki"
+- **MAREWIK**: "Pora na hebatkę"
+
+The bubble stays on screen for ~3.5 seconds and fades out.
+
+### Copy Result to Clipboard
+On **Victory** or **Game Over**, a **"📋 KOPIUJ WYNIK"** button appears under the restart button. Clicking it copies a shareable result message to the clipboard:
+
+```
+🏆 Zchakowana Megarozwałka w Wujasowie v0.1
+BADZIEJEK zaliczona
+⏱ czas 00:15
+💀 wrogowie 24/37 · ❤️ życia 3
+☠️ zgony 2 · 🩸 obrażenia 45 · 🎯 celność 68%
+🏅 medale 3 · 🏅 punkty 5420
+```
+
+- `index.html` — game canvas, hero selection, touch controls, and intro screen
 - `css/style.css` — cabinet, menus, HUD, and responsive styling
 - `js/heroes.js` — operative configuration and weapon stats
 - `js/audio.js` — music and sound effects
-- `js/sprites.js` — sprite loading and drawing (including Havoc boss frames)
+- `js/sprites.js` — sprite loading and drawing (including Havoc boss frames, item pickups, power-up aura, speech bubbles)
 - `js/entities.js` — player, enemies, projectiles, vehicles, and boss entities
-- `js/game.js` — input, level setup, camera, game states, and render loop
+- `js/game.js` — input, level setup, camera, game states, render loop, and copy result text
 - `js/sun-config.js` — sun lens flare positions per sector (editable config). Edit `positions[]` to match sun positions on each background. Press **F1** in godmode to enable debug overlay and drag the sun with your mouse to fine-tune coordinates.
 - `assets/` — portraits, sprite frames, and audio
+  - `assets/intro/title-screen.jpg` — intro screen image shown before hero selection
   - `assets/sprites/havoc_frames/` — extracted Havoc frame PNGs (idle, cannon, missile, damaged, destroyed)
 - `tests/unit_tests.html` — browser-based gameplay checks
 - `run_tests.ps1` — Windows static checks
@@ -116,7 +141,7 @@ Launch the game with `?godmode=true` in the URL to enable godmode. One button ap
 ### Browser gameplay suite
 
 Start the local server from the project root, then open <http://127.0.0.1:8000/tests/unit_tests.html>. The suite checks hero data and menu layout, hero selection and deployment, keyboard start, audio fallback, player movement and rendering, grenade impact, **Havoc boss spawn & HP (Test 19)**, **Havoc attack types (Test 20)**, **godmode boss spawn/kill/enrage buttons (Tests 21–23, 41)**, **absence of procedural backgrounds (Test 24)**, **Havoc mirror image facing the player (Test 25)**, **Havoc rockets aiming at the player (Test 26)**, **Havoc taking damage & dying at 0 HP (Tests 27–28)**, **Havoc idle animation frames loaded (Test 29)**, **boss enraged timer after 60s (Test 30)**, **enraged faster attacks & more damage (Test 31)**, **second boss spawns when first goes enraged (Test 32)**, **victory requires all bosses dead (Test 33)**, **boss health bar renders (Test 34)**, **enrage timer countdown text (Test 35)**, **enraged text shows when enraged (Test 36)**, **second boss spawns when boss goes enraged (Test 37)**, **boss2 is rendered (Test 38)**, **boss2 does not overlap boss1 (Test 39)**, **boss2 is enraged when spawned (Test 40)**, **godmode enraged boss button (Test 41)**, **Havoc boss music asset loads (Test 42)**, **enemy tank frames loaded (Test 43)**, **enemy tank fire frame dimensions (Test 44)**, **drawRebelTank uses individual frames (Test 45)**, **enemy tank hit frame (Test 46)**, **enemy tank death frame loaded (Test 47)**, and **drawRebelTank mirror image pivot (Test 48)**.
-**New tests:** **SUN_CONFIG sector positions (Test 49)**, **player diagonal shooting vector (Test 50)**, **rocket pickup spawn during boss fight (Test 51)**, **boss clamped to camera bounds (Test 52)**, **boss2 clamped to camera bounds (Test 53)**, **godmode teleport to Havoc method (Test 54)**, **battle gate cleared only when no live enemies in arena (Test 55)**.
+**New tests:** **SUN_CONFIG sector positions (Test 49)**, **player diagonal shooting vector (Test 50)**, **rocket pickup spawn during boss fight (Test 51)**, **boss clamped to camera bounds (Test 52)**, **boss2 clamped to camera bounds (Test 53)**, **godmode teleport to Havoc method (Test 54)**, **battle gate cleared only when no live enemies in arena (Test 55)**, **intro state & overlay hidden (Tests 56–57)**, **intro image asset loaded (Test 58)**, **power-up speech bubble appears & counts down (Tests 59–60)**, **grass wind state array (Test 61)**, **godmode damage toggle property & HUD button (Tests 62–63)**, **godmode damage actually damages player (Test 64)**, **copy result text generation (Test 65)**, **item sprites loaded (Test 66)**, **drawPickup renders without clipping (Test 67)**.
 It needs the same local HTTP origin for both the test page and game iframe; opening the test page as `file://` is blocked by browser origin isolation.
 
 ### Windows static checks

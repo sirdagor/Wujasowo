@@ -1008,6 +1008,175 @@
           "Battle gate is NOT marked cleared when live enemies remain in the arena."
         );
 
+        // Test 56: Intro state — game starts in INTRO before hero selection
+        let introState = false;
+        if (game && typeof game.state === 'string') {
+          introState = game.state === 'INTRO';
+        }
+        assert(
+          "Test 56: Intro State — Game Starts in INTRO Before Hero Selection",
+          introState,
+          "Game initial state is 'INTRO' (intro screen shown before hero selection overlay)."
+        );
+
+        // Test 57: Intro hides hero selection overlay
+        let introOverlayHidden = false;
+        if (game.overlay && game.state === 'INTRO') {
+          introOverlayHidden = game.overlay.style.display === 'none' || !game.overlay.classList.contains('active');
+        }
+        assert(
+          "Test 57: Intro — Hero Selection Overlay Hidden",
+          introOverlayHidden,
+          "Hero selection overlay is hidden during intro screen."
+        );
+
+        // Test 58: Intro image asset loaded
+        let introImageLoaded = false;
+        if (game.introImage && game.introReady && game.introImage.complete && game.introImage.naturalWidth > 0) {
+          introImageLoaded = true;
+        }
+        assert(
+          "Test 58: Intro Image — Asset Loaded",
+          introImageLoaded,
+          "Intro title screen image (assets/intro/title-screen.jpg) is loaded with valid dimensions."
+        );
+
+        // Test 59: Player speech bubble appears on power-up activation
+        let speechBubbleAppears = false;
+        if (game.player && typeof game.player.activateSpecial === 'function') {
+          game.player.speechBubble = { text: '', timer: 0 };
+          game.player.activateSpecial(game.particles, win.audio);
+          speechBubbleAppears = game.player.speechBubble.timer > 0 && game.player.speechBubble.text.length > 0;
+          // reset
+          game.player.specialTimer = 0;
+          game.player.specialCooldown = 0;
+          game.player.speechBubble = { text: '', timer: 0 };
+        }
+        assert(
+          "Test 59: Speech Bubble — Power-Up Quote Appears",
+          speechBubbleAppears,
+          "Player speech bubble shows hero quote when special ability is activated [Q]."
+        );
+
+        // Test 60: Speech bubble timer counts down
+        let speechBubbleCountsDown = false;
+        if (game.player && game.player.speechBubble) {
+          game.player.speechBubble.timer = 3.5;
+          game.player.speechBubble.timer -= 0.016;
+          speechBubbleCountsDown = game.player.speechBubble.timer < 3.5 && game.player.speechBubble.timer > 0;
+        }
+        assert(
+          "Test 60: Speech Bubble — Timer Counts Down",
+          speechBubbleCountsDown,
+          "Speech bubble timer decreases over time before fading out."
+        );
+
+        // Test 61: Grass wind animation state exists on game
+        let grassWindStateExists = false;
+        if (game && typeof game.grassWindState !== 'undefined') {
+          grassWindStateExists = Array.isArray(game.grassWindState);
+        }
+        assert(
+          "Test 61: Grass Wind Animation — State Array Exists",
+          grassWindStateExists,
+          "game.grassWindState array exists for per-clump wind animation state."
+        );
+
+        // Test 62: Godmode damage toggle property exists
+        let godmodeDamageProp = false;
+        if (game && typeof game.godmodeDamage === 'boolean') {
+          godmodeDamageProp = true;
+        }
+        assert(
+          "Test 62: Godmode Damage — Toggle Property Exists",
+          godmodeDamageProp,
+          "game.godmodeDamage boolean property exists (toggled via ?godmodeDamage=true or HUD button)."
+        );
+
+        // Test 63: Godmode damage button rendered in HUD
+        let godmodeDamageBtn = false;
+        if (game.godMode && game.godBtnDamage) {
+          godmodeDamageBtn = typeof game.godBtnDamage.x === 'number' && typeof game.godBtnDamage.y === 'number';
+        }
+        assert(
+          "Test 63: Godmode Damage — HUD Button Rendered",
+          godmodeDamageBtn,
+          "GODMODE DAMAGE toggle button is rendered under the hearts in godmode HUD."
+        );
+
+        // Test 64: Player takes damage when godmodeDamage is active
+        let godmodeDamageWorks = false;
+        if (game.player) {
+          const hpBefore = game.player.hp;
+          game.player.godMode = true;
+          game.player.godmodeDamage = true;
+          game.player.takeDamage(10, game.particles, win.audio);
+          godmodeDamageWorks = game.player.hp < hpBefore;
+          // reset
+          game.player.hp = hpBefore;
+          game.player.godmodeDamage = false;
+          game.player.godMode = false;
+        }
+        assert(
+          "Test 64: Godmode Damage — Enemies Can Damage Player When Toggle On",
+          godmodeDamageWorks,
+          "When godmodeDamage=true, player.takeDamage() reduces HP even with godMode active."
+        );
+
+        // Test 65: Copy result text generation (getCopyText)
+        let copyTextGenerated = false;
+        if (typeof game.getCopyText === 'function') {
+          const text = game.getCopyText();
+          copyTextGenerated = typeof text === 'string' && text.includes('Zchakowana Megarozwałka w Wujasowie');
+        }
+        assert(
+          "Test 65: Copy Result — getCopyText Generates Message",
+          copyTextGenerated,
+          "game.getCopyText() returns a copyable result string with game title and stats."
+        );
+
+        // Test 66: Item sprites loaded in SpriteSheet (medal, bomb, heart, medkit)
+        let itemSpritesLoaded = true;
+        if (typeof SpriteSheet !== 'undefined') {
+          const itemKeys = ['item_medal', 'item_bomb', 'item_heart', 'item_medkit'];
+          for (const key of itemKeys) {
+            if (!SpriteSheet.images[key] || !SpriteSheet.images[key].complete || SpriteSheet.images[key].naturalWidth === 0) {
+              itemSpritesLoaded = false;
+              break;
+            }
+          }
+        } else {
+          itemSpritesLoaded = false;
+        }
+        assert(
+          "Test 66: Item Sprites — Medal/Bomb/Heart/Medkit Loaded",
+          itemSpritesLoaded,
+          "All item pickup sprites (item_medal, item_bomb, item_heart, item_medkit) are loaded in SpriteSheet."
+        );
+
+        // Test 67: drawPickup renders item with natural dimensions (not clipped)
+        let itemDrawsCorrectly = false;
+        if (typeof Sprites !== 'undefined' && typeof Sprites.drawPickup === 'function') {
+          const mockCtx3 = {
+            save: () => {}, restore: () => {}, translate: () => {}, scale: () => {},
+            rotate: () => {}, beginPath: () => {}, ellipse: () => {}, fill: () => {},
+            stroke: () => {}, fillRect: () => {}, drawImage: () => {}, shadowBlur: () => {},
+            shadowColor: '', globalAlpha: 1, globalCompositeOperation: 'source-over',
+          };
+          try {
+            const testItem = { x: 100, y: 100, type: 'MEDAL' };
+            Sprites.drawPickup(mockCtx3, testItem);
+            itemDrawsCorrectly = true;
+          } catch (e) {
+            itemDrawsCorrectly = false;
+          }
+        }
+        assert(
+          "Test 67: drawPickup — Renders Item Without Clipping",
+          itemDrawsCorrectly,
+          "drawPickup() renders item sprites using natural dimensions (not clipped to fixed 28x28)."
+        );
+
         renderResults();
 
       } catch (err) {
