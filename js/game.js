@@ -1409,7 +1409,7 @@ class Game {
       ? Math.round((this.player.totalHits / this.player.totalShotsFired) * 100)
       : 0;
 
-    return `🏆 Zchakowana Megarozwałka w Wujasowie v0.42.3
+    return `🏆 Zchakowana Megarozwałka w Wujasowie v0.1
 ${this.selectedHero.name} zaliczona
 ⏱ czas ${mm}:${ss}
 💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · 🪵 deseczki 0
