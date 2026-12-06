@@ -1405,7 +1405,7 @@ class Game {
     const totalEnemies = this.enemies.length > 0 ? this.enemies.length : 37;
     const accuracy = this.enemiesKilled > 0 ? Math.min(100, Math.round((this.enemiesKilled / Math.max(1, totalEnemies)) * 100)) : 0;
 
-    return `🏆 Megarozwałka w Wujasowie v0.42.3
+    return `🏆 Zchakowana Megarozwałka w Wujasowie v0.42.3
 ${this.selectedHero.name} zaliczona — ${this.selectedHero.nickname || this.selectedHero.name} · ranga SZ — Sztos Nad Sztosami
 ⏱ czas ${mm}:${ss} · boss ${bossTimeStr === 'pokonany' ? 'pokonany' : bossTimeStr}
 💀 wrogowie ${this.enemiesKilled}/${totalEnemies} · 🪵 deseczki 0
