@@ -75,73 +75,136 @@
 
 <!-- Workspace -->
 <div class="flex flex-1 overflow-hidden">
-  <!-- Canvas -->
-  <div class="flex-1 relative bg-gray-900 overflow-auto grid-bg" id="canvasWrap">
-    <canvas id="mainCanvas" class="canvas-cursor block max-w-full max-h-full"></canvas>
-    <div id="overlay" class="absolute inset-0 pointer-events-none"></div>
-  </div>
-
-  <!-- Sidebar -->
-  <aside class="w-80 bg-gray-800 border-l border-gray-700 overflow-y-auto p-5 shrink-0">
-    <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Prostokąty</h3>
-    <div class="flex flex-col gap-2 mb-6 max-h-[40vh] overflow-y-auto pr-2" id="boxList"></div>
-
-    <div class="flex gap-2 mb-6">
-      <button id="deleteSelected" class="flex-1 bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Usuń zaznaczony</button>
-      <button id="mergeSelected" class="flex-1 bg-yellow-600/20 hover:bg-yellow-600 text-yellow-300 px-3 py-1.5 rounded text-sm font-medium border border-yellow-500/30 transition">Scal zaznaczone</button>
-      <button id="clearSelection" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Wyczyść</button>
+  <!-- Zakładki -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <div class="flex border-b border-gray-700 bg-gray-800/50 z-10">
+      <button id="tabEditor" class="flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition">Edytor sprite'ów</button>
+      <button id="tabManifest" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Przegląd manifeście</button>
+      <button id="tabPreview" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Podgląd sprite'ów</button>
     </div>
 
-    <div class="border-t border-gray-700 pt-6">
-      <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Edycja zaznaczonego</h3>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Nazwa</label>
-          <input type="text" id="editName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+    <!-- Panel edytora (obecny canvas + sidebar) -->
+    <div id="viewEditor" class="hidden flex-1 flex overflow-hidden">
+      <!-- Canvas -->
+      <div class="flex-1 relative bg-gray-900 overflow-auto grid-bg" id="canvasWrap">
+        <canvas id="mainCanvas" class="canvas-cursor block max-w-full max-h-full"></canvas>
+        <div id="overlay" class="absolute inset-0 pointer-events-none"></div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="w-80 bg-gray-800 border-l border-gray-700 overflow-y-auto p-5 shrink-0">
+        <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Prostokąty</h3>
+        <div class="flex flex-col gap-2 mb-6 max-h-[40vh] overflow-y-auto pr-2" id="boxList"></div>
+
+        <div class="flex gap-2 mb-6">
+          <button id="deleteSelected" class="flex-1 bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Usuń zaznaczony</button>
+          <button id="mergeSelected" class="flex-1 bg-yellow-600/20 hover:bg-yellow-600 text-yellow-300 px-3 py-1.5 rounded text-sm font-medium border border-yellow-500/30 transition">Scal zaznaczone</button>
+          <button id="clearSelection" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Wyczyść</button>
         </div>
-        <div class="grid grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">X</label>
-            <input type="number" id="editX" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+
+        <div class="border-t border-gray-700 pt-6">
+          <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Edycja zaznaczonego</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Nazwa</label>
+              <input type="text" id="editName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div class="grid grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">X</label>
+                <input type="number" id="editX" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Y</label>
+                <input type="number" id="editY" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">W</label>
+                <input type="number" id="editW" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">H</label>
+                <input type="number" id="editH" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Kolor</label>
+              <input type="color" id="editColor" class="w-full h-10 rounded border-0 cursor-pointer">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Tag (animacja)</label>
+              <select id="editTag" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                <option value="idle">idle</option>
+                <option value="run">run</option>
+                <option value="shoot">shoot</option>
+                <option value="jump">jump</option>
+                <option value="crouch">crouch</option>
+                <option value="hit">hit</option>
+                <option value="death">death</option>
+                <option value="attack">attack</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Postać / wróg</label>
+              <input type="text" id="editCharacter" value="hero" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. badziejek, havoc, enemy_tank">
+            </div>
+            <button id="applyEdit" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zastosuj</button>
           </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Y</label>
-            <input type="number" id="editY" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+        </div>
+      </aside>
+    </div>
+
+    <!-- Panel przeglądu manifeście gry -->
+    <div id="viewManifest" class="hidden flex-1 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
+        <button id="refreshManifest" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Odśwież</button>
+        <span class="ml-auto text-xs text-gray-400">Plik: assets/sprites/manifest.json</span>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        <div class="mb-4">
+          <p class="text-xs text-gray-400 mb-2">Wszystkie sprite'y z manifeście gry. Kliknij wpis, aby edytować tag / postać / nazwę.</p>
+          <div class="flex gap-2">
+            <input type="text" id="manifestFilter" placeholder="Filtruj po nazwie, tagu, postaci..." class="w-64 text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+            <button id="exportManifestBtn" class="bg-green-600 hover:bg-green-500 text-white px-3 py-2 rounded text-sm font-medium">Zapisz zmiany</button>
           </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">W</label>
-            <input type="number" id="editW" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">H</label>
-            <input type="number" id="editH" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-          </div>
         </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Kolor</label>
-          <input type="color" id="editColor" class="w-full h-10 rounded border-0 cursor-pointer">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-xs text-gray-400 border-b border-gray-700">
+                <th class="px-3 py-2 font-medium">Klucz (nazwa)</th>
+                <th class="px-3 py-2 font-medium">Postać</th>
+                <th class="px-3 py-2 font-medium">Tag</th>
+                <th class="px-3 py-2 font-medium">Ścieżka</th>
+                <th class="px-3 py-2 font-medium">Akcje</th>
+              </tr>
+            </thead>
+            <tbody id="manifestTableBody" class="text-sm divide-y divide-gray-700"></tbody>
+          </table>
         </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Tag (animacja)</label>
-          <select id="editTag" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-            <option value="idle">idle</option>
-            <option value="run">run</option>
-            <option value="shoot">shoot</option>
-            <option value="jump">jump</option>
-            <option value="crouch">crouch</option>
-            <option value="hit">hit</option>
-            <option value="death">death</option>
-            <option value="attack">attack</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Postać / wróg</label>
-          <input type="text" id="editCharacter" value="hero" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. badziejek, havoc, enemy_tank">
-        </div>
-        <button id="applyEdit" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zastosuj</button>
+        <div id="manifestStatus" class="mt-2 text-xs text-gray-400"></div>
       </div>
     </div>
-  </aside>
+
+    <!-- Panel podglądu sprite'ów (miniaturki obrazków) -->
+    <div id="viewPreview" class="hidden flex-1 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
+        <button id="refreshPreview" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Odśwież</button>
+        <span class="ml-auto text-xs text-gray-400">Obrazy z assets/ + tagi z manifeście</span>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        <div class="mb-4">
+          <p class="text-xs text-gray-400 mb-2">Miniaturki wszystkich sprite'ów z manifeście gry. Kliknij kartę, aby edytować tag / postać.</p>
+          <div class="flex gap-2">
+            <input type="text" id="previewFilter" placeholder="Filtruj po nazwie, tagu, postaci..." class="w-64 text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+            <button id="savePreviewBtn" class="bg-green-600 hover:bg-green-500 text-white px-3 py-2 rounded text-sm font-medium">Zapisz zmiany</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3" id="previewGrid"></div>
+        <div id="previewStatus" class="mt-2 text-xs text-gray-400"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Eksport result -->

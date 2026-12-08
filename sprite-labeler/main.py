@@ -31,6 +31,7 @@ STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app = FastAPI(title="Sprite Labeler", version="1.0.0")
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.mount("/assets", StaticFiles(directory=Path(r"C:/AI/FPS/assets")), name="assets")
 
 app.add_middleware(
     CORSMiddleware,
@@ -171,20 +172,10 @@ async def load_sheet(file: UploadFile = File(...)):
     current_sheet_path = file.filename or f"upload_{uuid.uuid4().hex}.png"
     current_sheet_b64 = image_to_b64(img)
 
-    # detekcja startowa
-    detected = detect_boxes(img)
+    # Bez automatycznej detekcji — prostokąty pojawiają się tylko po kliknięciu „Wykryj automatycznie”
     session = {"sheet": current_sheet_path, "boxes": []}
-    for i, (x, y, wd, hgt) in enumerate(detected):
-        session["boxes"].append({
-            "id": str(uuid.uuid4()),
-            "x": x, "y": y, "w": wd, "h": hgt,
-            "name": f"sprite_{i+1:03d}",
-            "tag": "idle",
-            "character": "hero",
-            "color": None,
-        })
     save_session(session)
-    return {"boxes": session["boxes"], "width": img.width, "height": img.height}
+    return {"boxes": [], "width": img.width, "height": img.height}
 
 
 @app.get("/api/boxes")
@@ -199,6 +190,69 @@ def put_boxes(update: BoxUpdate):
     session["boxes"] = [b.model_dump() for b in update.boxes]
     save_session(session)
     return {"status": "ok", "count": len(update.boxes)}
+
+
+# ── manifest sprite'ów gry (assets/sprites/manifest.json) ──────────────────
+GAME_MANIFEST_PATH = Path(r"C:/AI/FPS/assets/sprites/manifest.json")
+
+
+def _load_game_manifest() -> dict:
+    if GAME_MANIFEST_PATH.exists():
+        try:
+            with open(GAME_MANIFEST_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"sprites": {}}
+
+
+def _save_game_manifest(data: dict):
+    GAME_MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(GAME_MANIFEST_PATH, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+@app.get("/api/manifest")
+def get_manifest():
+    return _load_game_manifest()
+
+
+class ManifestEntryUpdate(BaseModel):
+    key: str
+    path: Optional[str] = None
+    character: Optional[str] = None
+    tag: Optional[str] = None
+    frame: Optional[Any] = None
+
+
+@app.put("/api/manifest/{key}")
+def put_manifest_entry(key: str, upd: ManifestEntryUpdate):
+    data = _load_game_manifest()
+    sprites = data.setdefault("sprites", {})
+    if key not in sprites:
+        sprites[key] = {}
+    entry = sprites[key]
+    if upd.path is not None:
+        entry["path"] = upd.path
+    if upd.character is not None:
+        entry["character"] = upd.character
+    if upd.tag is not None:
+        entry["tag"] = upd.tag
+    if upd.frame is not None:
+        entry["frame"] = upd.frame
+    _save_game_manifest(data)
+    return {"status": "ok", "key": key, "entry": entry}
+
+
+@app.delete("/api/manifest/{key}")
+def delete_manifest_entry(key: str):
+    data = _load_game_manifest()
+    sprites = data.get("sprites", {})
+    if key in sprites:
+        del sprites[key]
+        _save_game_manifest(data)
+        return {"status": "ok", "deleted": key}
+    raise HTTPException(status_code=404, detail=f"Klucz {key} nie istnieje w manifeście")
 
 
 @app.post("/api/detect")

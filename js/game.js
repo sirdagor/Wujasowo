@@ -946,7 +946,17 @@ class Game {
   }
 
   // --- MAIN LOOP ---
-  start() {
+  async start() {
+    // Poczekaj na wczytanie manifeście sprite'ów (assets/sprites/manifest.json),
+    // zanim gra zacznie renderować — inaczej SpriteSheet.images jest puste
+    // i wszystkie sprite'y wracają do fallbacku proceduralnego.
+    try {
+      await SpriteSheet.load();
+      console.log('SpriteSheet loaded, starting game loop');
+    } catch (e) {
+      console.warn('SpriteSheet load failed, continuing with hardcoded fallbacks:', e);
+    }
+
     this.lastTime = performance.now();
     const loop = (timestamp) => {
       const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
@@ -2381,7 +2391,7 @@ ${this.selectedHero.name} ${this.state === 'GAMEOVER' ? 'poległ' : 'zaliczona'}
 
     
 }}// Instantiate and start the game engine
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   window.game = new Game();
-  window.game.start();
+  await window.game.start();
 });

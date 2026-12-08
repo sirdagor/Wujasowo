@@ -17,6 +17,9 @@ const HANDLE_SIZE = 8;
 const els = {
   sheetInput: document.getElementById("sheetInput"),
   detectBtn: document.getElementById("detectBtn"),
+  clearAllBtn: document.getElementById("clearAllBtn"),
+  modeManual: document.getElementById("modeManual"),
+  modeAuto: document.getElementById("modeAuto"),
   minSize: document.getElementById("minSize"),
   bgMode: document.getElementById("bgMode"),
   bgColor: document.getElementById("bgColor"),
@@ -40,7 +43,45 @@ const els = {
   mergeSelected: document.getElementById("mergeSelected"),
   clearSelection: document.getElementById("clearSelection"),
   exportResult: document.getElementById("exportResult"),
+
+  // zakładki
+  tabEditor: document.getElementById("tabEditor"),
+  tabManifest: document.getElementById("tabManifest"),
+  viewEditor: document.getElementById("viewEditor"),
+  viewManifest: document.getElementById("viewManifest"),
+  refreshManifest: document.getElementById("refreshManifest"),
+  manifestFilter: document.getElementById("manifestFilter"),
+  exportManifestBtn: document.getElementById("exportManifestBtn"),
+  manifestTableBody: document.getElementById("manifestTableBody"),
+  manifestStatus: document.getElementById("manifestStatus"),
+
+  // zakładka podglądu
+  tabPreview: document.getElementById("tabPreview"),
+  viewPreview: document.getElementById("viewPreview"),
+  refreshPreview: document.getElementById("refreshPreview"),
+  previewFilter: document.getElementById("previewFilter"),
+  savePreviewBtn: document.getElementById("savePreviewBtn"),
+  previewGrid: document.getElementById("previewGrid"),
+  previewStatus: document.getElementById("previewStatus"),
 };
+
+// ── tryb pracy ──────────────────────────────────────────────────────────────
+let mode = 'manual'; // 'manual' | 'auto'
+
+function setMode(m) {
+  mode = m;
+  if (m === 'manual') {
+    els.modeManual.className = "px-3 py-1 text-xs bg-blue-600 text-white rounded-l border border-blue-500 font-medium";
+    els.modeAuto.className = "px-3 py-1 text-xs text-gray-300 hover:text-white rounded-r";
+    canvas.style.cursor = "crosshair";
+    setStatus(`Tryb: RĘCZNY (rysuj na canvasie)`);
+  } else {
+    els.modeManual.className = "px-3 py-1 text-xs text-gray-300 hover:text-white rounded-l";
+    els.modeAuto.className = "px-3 py-1 text-xs bg-blue-600 text-white rounded-r border border-blue-500 font-medium";
+    canvas.style.cursor = "default";
+    setStatus(`Tryb: AUTOMATYCZNY (użyj „Wykryj automatycznie”)`);
+  }
+}
 
 // ── obsługa błędów ──────────────────────────────────────────────────────────
 function showError(title, msg) {
@@ -65,7 +106,212 @@ async function api(path, opts = {}) {
   return res.json();
 }
 
-// ── inicjalizacja ──────────────────────────────────────────────────────────
+
+// ── zakładki ────────────────────────────────────────────────────────────────
+function showTab(name) {
+  // Resetuj wszystkie przyciski i widoki
+  els.tabEditor.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
+  els.tabManifest.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
+  els.tabPreview.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
+  els.viewEditor.classList.add("hidden");
+  els.viewManifest.classList.add("hidden");
+  els.viewPreview.classList.add("hidden");
+
+  if (name === 'editor') {
+    els.tabEditor.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
+    els.viewEditor.classList.remove("hidden");
+  } else if (name === 'manifest') {
+    els.tabManifest.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
+    els.viewManifest.classList.remove("hidden");
+    loadManifest();
+  } else if (name === 'preview') {
+    els.tabPreview.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
+    els.viewPreview.classList.remove("hidden");
+    renderPreviewGrid();
+  }
+}
+
+els.tabEditor.addEventListener("click", () => showTab('editor'));
+els.tabManifest.addEventListener("click", () => showTab('manifest'));
+
+// ── przegląd manifeście gry ─────────────────────────────────────────────────
+let manifestData = { sprites: {} };
+
+async function loadManifest() {
+  try {
+    const data = await api("/api/manifest");
+    manifestData = data;
+    renderManifestTable();
+    els.manifestStatus.textContent = `Wczytano ${Object.keys(data.sprites || {}).length} wpisów`;
+  } catch (e) {
+    els.manifestStatus.textContent = "Błąd wczytywania manifeście: " + e.message;
+    console.error("[MANIFEST] Błąd:", e);
+  }
+}
+
+function renderManifestTable() {
+  const tb = els.manifestTableBody;
+  tb.innerHTML = "";
+  const filter = (els.manifestFilter.value || "").toLowerCase();
+  const sprites = manifestData.sprites || {};
+  let count = 0;
+
+  for (const [key, entry] of Object.entries(sprites)) {
+    const text = `${key} ${(entry.character||"")} ${(entry.tag||"")} ${(entry.path||"")}`.toLowerCase();
+    if (filter && !text.includes(filter)) continue;
+    count++;
+
+    const tr = document.createElement("tr");
+    tr.className = "hover:bg-gray-700/30 transition";
+    tr.innerHTML = `
+      <td class="px-3 py-2 font-mono text-xs text-gray-200 truncate max-w-[200px]" title="${key}">${escapeHtml(key)}</td>
+      <td class="px-3 py-2 text-xs text-gray-300"><input type="text" class="manifest-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="character" data-key="${escapeHtmlAttr(key)}" value="${escapeHtmlAttr(entry.character || "")}"></td>
+      <td class="px-3 py-2 text-xs text-gray-300"><select class="manifest-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="tag" data-key="${escapeHtmlAttr(key)}">
+        ${["idle","run","shoot","jump","crouch","hit","death","attack"].map(t => `<option value="${t}" ${entry.tag === t ? "selected" : ""}>${t}</option>`).join("")}
+      </select></td>
+      <td class="px-3 py-2 font-mono text-xs text-gray-400 truncate max-w-[260px]" title="${entry.path||""}">${escapeHtml(entry.path || "")}</td>
+      <td class="px-3 py-2 text-xs">
+        <button class="manifest-delete text-red-400 hover:text-red-300 text-xs" data-key="${escapeHtmlAttr(key)}" title="Usuń">✕</button>
+      </td>
+    `;
+
+    const charInput = tr.querySelector(`input[data-field="character"]`);
+    const tagSelect = tr.querySelector(`select[data-field="tag"]`);
+    charInput.onchange = (e) => saveManifestEntry(key, { character: e.target.value });
+    tagSelect.onchange = (e) => saveManifestEntry(key, { tag: e.target.value });
+    tr.querySelector(".manifest-delete").onclick = (e) => {
+      e.stopPropagation();
+      if (confirm(`Usunąć sprite "${key}" z manifeście?`)) {
+        deleteManifestEntry(key);
+      }
+    };
+
+    tb.appendChild(tr);
+  }
+
+  if (count === 0) {
+    tb.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-gray-500 text-xs">Brak wpisów pasujących do filtra.</td></tr>`;
+  }
+}
+
+async function saveManifestEntry(key, fields) {
+  try {
+    await api(`/api/manifest/${key}`, {
+      method: "PUT",
+      body: JSON.stringify({ key, ...fields }),
+    });
+    manifestData.sprites[key] = { ...manifestData.sprites[key], ...fields };
+    els.manifestStatus.textContent = `Zapisano: ${key}`;
+    setTimeout(() => els.manifestStatus.textContent = "", 2000);
+  } catch (e) {
+    showError("Błąd zapisu manifeście", e.message);
+  }
+}
+
+async function deleteManifestEntry(key) {
+  try {
+    await api(`/api/manifest/${key}`, { method: "DELETE" });
+    delete manifestData.sprites[key];
+    renderManifestTable();
+    els.manifestStatus.textContent = `Usunięto: ${key}`;
+    setTimeout(() => els.manifestStatus.textContent = "", 2000);
+  } catch (e) {
+    showError("Błąd usuwania z manifeście", e.message);
+  }
+}
+
+els.refreshManifest.addEventListener("click", loadManifest);
+els.manifestFilter.addEventListener("input", renderManifestTable);
+els.exportManifestBtn.addEventListener("click", () => {
+  loadManifest();
+  els.manifestStatus.textContent = "Zmiany zapisane w manifeście gry.";
+  setTimeout(() => els.manifestStatus.textContent = "", 2000);
+});
+
+// Podgląd - listenery
+els.refreshPreview.addEventListener("click", renderPreviewGrid);
+els.previewFilter.addEventListener("input", renderPreviewGrid);
+els.savePreviewBtn.addEventListener("click", () => {
+  renderPreviewGrid();
+  els.previewStatus.textContent = "Podgląd odświeżony.";
+  setTimeout(() => els.previewStatus.textContent = "", 2000);
+});
+
+// ── podgląd sprite'ów (miniaturki) ────────────────────────────────────────────
+async function renderPreviewGrid() {
+  try {
+    const data = await api("/api/manifest");
+    manifestData = data;
+    const grid = els.previewGrid;
+    grid.innerHTML = "";
+    const filter = (els.previewFilter.value || "").toLowerCase();
+    const sprites = data.sprites || {};
+    let count = 0;
+
+    for (const [key, entry] of Object.entries(sprites)) {
+      const text2 = `${key} ${(entry.character||"")} ${(entry.tag||"")} ${(entry.path||"")}`.toLowerCase();
+      if (filter && !text2.includes(filter)) continue;
+      count++;
+
+      const card = document.createElement("div");
+      card.className = "flex flex-col items-center p-2 bg-gray-800 border border-gray-600 rounded hover:border-blue-500/50 transition group cursor-pointer";
+      const imgUrl = `/assets/${(entry.path || "").replace(/^\/+/, "")}`;
+      card.innerHTML = `
+        <img src="${imgUrl}" class="w-24 h-24 object-contain mb-2 bg-gray-900 rounded" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="${escapeHtml(key)}">
+        <div class="hidden flex-col items-center justify-center w-24 h-24 bg-gray-900 rounded text-gray-500 text-xs">Brak obrazka</div>
+        <div class="w-full">
+          <div class="font-mono text-xs text-gray-200 truncate" title="${escapeHtml(key)}">${escapeHtml(key)}</div>
+          <div class="flex items-center justify-between mt-1">
+            <select class="preview-edit w-1/2 bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="tag" data-key="${escapeHtmlAttr(key)}">
+              ${["idle","run","shoot","jump","crouch","hit","death","attack"].map(t => `<option value="${t}" ${entry.tag === t ? "selected" : ""}>${t}</option>`).join("")}
+            </select>
+            <input type="text" class="preview-edit w-1/2 bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="character" data-key="${escapeHtmlAttr(key)}" value="${escapeHtmlAttr(entry.character || "")}" placeholder="postać">
+          </div>
+        </div>
+      `;
+
+      const tagSelect = card.querySelector(`select[data-field="tag"]`);
+      const charInput = card.querySelector(`input[data-field="character"]`);
+      tagSelect.onchange = (e) => savePreviewEntry(key, { tag: e.target.value });
+      charInput.onchange = (e) => savePreviewEntry(key, { character: e.target.value });
+
+      grid.appendChild(card);
+    }
+
+    if (count === 0) {
+      grid.innerHTML = `<div class="col-span-full text-center text-gray-500 text-xs py-4">Brak sprite'ów pasujących do filtra.</div>`;
+    }
+    els.previewStatus.textContent = `Wyświetlono ${count} sprite'ów`;
+  } catch (e) {
+    els.previewStatus.textContent = "Błąd podglądu: " + e.message;
+    console.error("[PREVIEW] Błąd:", e);
+  }
+}
+
+async function savePreviewEntry(key, fields) {
+  try {
+    await api(`/api/manifest/${key}`, {
+      method: "PUT",
+      body: JSON.stringify({ key, ...fields }),
+    });
+    manifestData.sprites[key] = { ...manifestData.sprites[key], ...fields };
+    els.previewStatus.textContent = `Zapisano: ${key}`;
+    setTimeout(() => els.previewStatus.textContent = "", 2000);
+  } catch (e) {
+    showError("Błąd zapisu podglądu", e.message);
+  }
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+
+// ── inicjalizacja ──────────────────────────────────────────────────────────────
+async function init() {
+// ── inicjalizacja ──────────────────────────────────────────────────────────────
 async function init() {
   // spróbuj wczytać sesję z backendu
   try {
@@ -81,6 +327,21 @@ async function init() {
   [els.sheetInput, els.detectBtn, els.exportBtn].forEach(el => {
     el.addEventListener("click", () => els.exportResult.classList.add("hidden"));
   });
+
+  // przełączniki trybu
+  els.modeManual.addEventListener("click", () => setMode('manual'));
+  els.modeAuto.addEventListener("click", () => setMode('auto'));
+
+  // wyczyść wszystko
+  els.clearAllBtn.addEventListener("click", () => {
+    boxes = [];
+    selectedId = null;
+    saveBoxes();
+    render();
+    setStatus("Wyczyszczono wszystkie prostokąty");
+  });
+
+  setMode('manual');
 }
 
 function setStatus(msg) { 
@@ -381,6 +642,28 @@ canvas.addEventListener("mousedown", (e) => {
   if (e.button !== 0) return;
   const {x, y} = canvasCoord(e.clientX, e.clientY);
 
+  // w trybie automatycznym canvas nie tworzy nowych prostokątów
+  if (mode === 'auto') {
+    // można tylko przesuwać / resize zaznaczony box
+    const b = boxes.find(bb => bb.id === selectedId);
+    if (b && selectedId) {
+      const h = getHandleAt(b, x, y);
+      if (h) {
+        drag = { mode: "resize", boxId: selectedId, handle: h, startX: x, startY: y,
+                 origX: b.x, origY: b.y, origW: b.w, origH: b.h };
+        render();
+        return;
+      }
+      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+        drag = { mode: "move", boxId: selectedId, startX: x, startY: y,
+                 origX: b.x, origY: b.y };
+        render();
+        return;
+      }
+    }
+    return;
+  }
+
   // jeśli jest zaznaczony box, sprawdź uchwyty
   const b = boxes.find(bb => bb.id === selectedId);
   if (b && selectedId) {
@@ -470,3 +753,40 @@ window.addEventListener("keydown", (e) => {
 
 // ── start ─────────────────────────────────────────────────────────────────
 init();
+
+// ── inicjalizacja ──────────────────────────────────────────────────────────────
+async function init() {
+  // spróbuj wczytać sesję z backendu
+  try {
+    const data = await api("/api/boxes");
+    boxes = data.boxes || [];
+  } catch (e) {
+    setStatus("Brak połączenia z backendem. Uruchom main.py");
+  }
+
+  render();
+
+  // wyczyść wynik eksportu po interakcji
+  [els.sheetInput, els.detectBtn, els.exportBtn].forEach(el => {
+    el.addEventListener("click", () => els.exportResult.classList.add("hidden"));
+  });
+
+  // przełączniki trybu
+  els.modeManual.addEventListener("click", () => setMode('manual'));
+  els.modeAuto.addEventListener("click", () => setMode('auto'));
+
+  // wyczyść wszystko
+  els.clearAllBtn.addEventListener("click", () => {
+    boxes = [];
+    selectedId = null;
+    saveBoxes();
+    render();
+    setStatus("Wyczyszczono wszystkie prostokąty");
+  });
+
+  setMode('manual');
+}
+
+// ── start ─────────────────────────────────────────────────────────────────
+init();
+}
