@@ -47,7 +47,7 @@
             "badziejek_jump3",
             "badziejek_jump4"
           ],
-          "fps": 10,
+          "fps": 10.1,
           "loop": false
         },
         "crouch": {
@@ -483,12 +483,42 @@
     "havoc": {
       "sheet": "havoc_sheet",
       "frames_meta": {
-        "havoc_idle1": { "x": 17,  "y": 38, "w": 173, "h": 74 },
-        "havoc_idle2": { "x": 218, "y": 38, "w": 182, "h": 74 },
-        "havoc_idle3": { "x": 431, "y": 38, "w": 184, "h": 74 },
-        "havoc_idle4": { "x": 642, "y": 38, "w": 176, "h": 74 },
-        "havoc_idle5": { "x": 838, "y": 38, "w": 187, "h": 74 },
-        "havoc_idle6": { "x": 1049, "y": 38, "w": 177, "h": 74 }
+        "havoc_idle1": {
+          "x": 17,
+          "y": 38,
+          "w": 173,
+          "h": 74
+        },
+        "havoc_idle2": {
+          "x": 218,
+          "y": 38,
+          "w": 182,
+          "h": 74
+        },
+        "havoc_idle3": {
+          "x": 431,
+          "y": 38,
+          "w": 184,
+          "h": 74
+        },
+        "havoc_idle4": {
+          "x": 642,
+          "y": 38,
+          "w": 176,
+          "h": 74
+        },
+        "havoc_idle5": {
+          "x": 838,
+          "y": 38,
+          "w": 187,
+          "h": 74
+        },
+        "havoc_idle6": {
+          "x": 1049,
+          "y": 38,
+          "w": 177,
+          "h": 74
+        }
       },
       "anims": {
         "idle": {

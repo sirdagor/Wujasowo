@@ -49,6 +49,7 @@ const els = {
   mergeSelected: document.getElementById("mergeSelected"),
   clearSelection: document.getElementById("clearSelection"),
   exportResult: document.getElementById("exportResult"),
+  exportCloseBtn: document.getElementById("exportCloseBtn"),
 
   // zakładki
   tabEditor: document.getElementById("tabEditor"),
@@ -115,6 +116,7 @@ const els = {
   animAddFps: document.getElementById("animAddFps"),
   animAddLoop: document.getElementById("animAddLoop"),
   addAnimBtn: document.getElementById("addAnimBtn"),
+  cancelAnimEditBtn: document.getElementById("cancelAnimEditBtn"),
   // podgląd animacji
   animPreviewCanvas: document.getElementById("animPreviewCanvas"),
   animPreviewPlayBtn: document.getElementById("animPreviewPlayBtn"),
@@ -1090,16 +1092,19 @@ function renderAnimationTable() {
         <td class="px-3 py-2 text-xs text-gray-300"><select class="anim-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-ent="${eid}" data-state="${state}" data-field="loop"><option value="true" ${loop ? "selected" : ""}>tak</option><option value="false" ${!loop ? "selected" : ""}>nie</option></select></td>
         <td class="px-3 py-2 text-xs ${statusClass}">${status}</td>
         <td class="px-3 py-2 text-xs"><button class="anim-preview bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-xs border border-blue-500/30 rounded px-2 py-1" data-ent="${eid}" data-state="${state}" title="Podgląd animacji">▶ Podgląd</button></td>
+        <td class="px-3 py-2 text-xs"><button class="anim-edit-btn bg-green-600/20 hover:bg-green-600 text-green-300 hover:text-white text-xs border border-green-500/30 rounded px-2 py-1" data-ent="${eid}" data-state="${state}" title="Edytuj animację">✎ Edytuj</button></td>
         <td class="px-3 py-2 text-xs"><button class="anim-delete text-red-400 hover:text-red-300 text-xs" data-ent="${eid}" data-state="${state}" title="Usuń stan">✕</button></td>
       `;
 
       tr.querySelectorAll(".anim-edit").forEach(el => {
+        el.onclick = (e) => e.stopPropagation();
         el.onchange = (e) => {
           const field = el.dataset.field;
           const value = el.type === "number" ? parseFloat(el.value) : el.value;
           updateAnimField(eid, state, field, value);
         };
       });
+      tr.onclick = () => setAnimEditMode(eid, state);
       tr.querySelector(".anim-delete").onclick = (e) => {
         e.stopPropagation();
         if (confirm(`Usunąć stan "${state}" dla bytu "${eid}"?`)) {
@@ -1109,6 +1114,10 @@ function renderAnimationTable() {
       tr.querySelector(".anim-preview").onclick = (e) => {
         e.stopPropagation();
         selectPreview(eid, state);
+      };
+      tr.querySelector(".anim-edit-btn").onclick = (e) => {
+        e.stopPropagation();
+        setAnimEditMode(eid, state);
       };
       tb.appendChild(tr);
     }
@@ -1305,6 +1314,42 @@ window.renderAnimationTable = function() {
   _origRender();
 };
 
+// ── stan edycji animacji ──────────────────────────────────────────────────────
+let editingAnimEid = null;
+let editingAnimState = null;
+
+function setAnimEditMode(eid, state) {
+  editingAnimEid = eid;
+  editingAnimState = state;
+  const def = ((animationData.entities[eid] || {}).anims || {})[state];
+  if (!def) return;
+  els.animAddEntity.value = eid;
+  els.animAddState.value = state;
+  els.animAddFrames.value = def.frames ? def.frames.join(", ") : "";
+  els.animAddFps.value = def.fps || 8;
+  els.animAddLoop.value = def.loop !== false ? "true" : "false";
+  els.addAnimBtn.textContent = "Zapisz zmiany";
+  els.addAnimBtn.classList.remove("bg-blue-600", "hover:bg-blue-500");
+  els.addAnimBtn.classList.add("bg-green-600", "hover:bg-green-500");
+  els.cancelAnimEditBtn.classList.remove("hidden");
+  document.getElementById("animationsStatus").textContent = `Edycja: ${eid}.${state}`;
+}
+
+function cancelAnimEdit() {
+  editingAnimEid = null;
+  editingAnimState = null;
+  els.animAddEntity.value = "";
+  els.animAddState.value = "";
+  els.animAddFrames.value = "";
+  els.animAddFps.value = "8";
+  els.animAddLoop.value = "true";
+  els.addAnimBtn.textContent = "Dodaj stan";
+  els.addAnimBtn.classList.remove("bg-green-600", "hover:bg-green-500");
+  els.addAnimBtn.classList.add("bg-blue-600", "hover:bg-blue-500");
+  els.cancelAnimEditBtn.classList.add("hidden");
+  document.getElementById("animationsStatus").textContent = "";
+}
+
 async function addAnimState() {
   const eid = els.animAddEntity.value;
   const state = els.animAddState.value.trim();
@@ -1336,12 +1381,14 @@ async function addAnimState() {
   try {
     await api("/api/animations", { method: "PUT", body: JSON.stringify({ data: animationData }) });
     renderAnimationTable();
-    els.animAddState.value = "";
-    els.animAddFrames.value = "";
-    els.animAddFps.value = "8";
-    document.getElementById("animationsStatus").textContent = `Dodano stan "${state}" dla bytu "${eid}"`;
+    if (editingAnimEid) {
+      document.getElementById("animationsStatus").textContent = `Zapisano: ${eid}.${state}`;
+    } else {
+      document.getElementById("animationsStatus").textContent = `Dodano stan "${state}" dla bytu "${eid}"`;
+    }
     setTimeout(() => document.getElementById("animationsStatus").textContent = "", 2000);
-  } catch (e) { showError("Błąd dodawania stanu", e.message); }
+    cancelAnimEdit();
+  } catch (e) { showError("Błąd zapisu animacji", e.message); }
 }
 
 document.getElementById("saveAnimationsBtn").addEventListener("click", async () => {
@@ -1353,22 +1400,8 @@ document.getElementById("saveAnimationsBtn").addEventListener("click", async () 
 });
 
 els.addAnimBtn.addEventListener("click", addAnimState);
+els.cancelAnimEditBtn.addEventListener("click", cancelAnimEdit);
 
-async function init() {
-  // spróbuj wczytać sesję z backendu
-  try {
-    const data = await api("/api/boxes");
-    boxes = data.boxes || [];
-  } catch (e) {
-    setStatus("Brak połączenia z backendem. Uruchom main.py");
-  }
-
-  render();
-
-  // wyczyść wynik eksportu po interakcji
-  [els.sheetInput, els.detectBtn, els.exportBtn].forEach(el => {
-    el.addEventListener("click", () => els.exportResult.classList.add("hidden"));
-  });
 
   // przełączniki trybu
   els.modeManual.addEventListener("click", () => setMode('manual'));
@@ -1384,9 +1417,8 @@ async function init() {
   });
 
   setMode('manual');
-}
 
-function setStatus(msg) { 
+function setStatus(msg) {
   els.status.textContent = msg; 
   console.log("[STATUS]", msg); 
 }
@@ -1808,6 +1840,11 @@ async function init() {
   // wyczyść wynik eksportu po interakcji
   [els.sheetInput, els.detectBtn, els.exportBtn].forEach(el => {
     el.addEventListener("click", () => els.exportResult.classList.add("hidden"));
+  });
+
+  // zamknij panel eksportu
+  els.exportCloseBtn.addEventListener("click", () => {
+    els.exportResult.classList.add("hidden");
   });
 
   // przełączniki trybu

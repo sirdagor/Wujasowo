@@ -1681,7 +1681,943 @@
       "frame": null
     },
     "sprite_001": {
-      "path": "C:/Users/sirda/AppData/Local/Temp/tmpieb_r1an/hero/idle/hero_sprite_001_13a8d1a0.png",
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_001_f3d4b5dd.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_002": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_002_c966d52b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_003": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_003_5f098172.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_004": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_004_7f5c1c1c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_005": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_005_a9b50ae7.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_006": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_006_fd2c7586.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_007": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_007_a89e0fe4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_008": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_008_73400481.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_009": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_009_f5e1fb1e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_010": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_010_2a44e503.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_011": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_011_70f405bc.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_012": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_012_2e0246e1.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_013": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_013_9846dde3.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_014": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_014_473f4cbb.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_015": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_015_39d50f94.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_016": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_016_f0ef7708.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_017": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_017_ede43549.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_018": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_018_cf954284.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_019": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_019_6317a27c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_020": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_020_f781ae17.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_021": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_021_1be4d4da.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_022": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_022_90d66068.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_023": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_023_ae28fcb9.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_024": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_024_7a854f5e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_025": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_025_3e0b73a7.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_026": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_026_bc795d27.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_027": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_027_d8c79859.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_028": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_028_fe7f2368.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_029": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_029_e9a5379d.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_030": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_030_f8c283e2.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_031": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_031_ee16c61c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_032": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_032_8c97bb17.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_033": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_033_9465f051.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_034": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_034_7069334b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_035": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_035_9fde2474.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_036": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_036_ce05e225.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_037": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_037_812b35e2.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_038": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_038_8d412cfd.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_039": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_039_863c7412.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_040": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_040_637c03e3.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_041": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_041_bae47a82.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_042": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_042_87c89232.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_043": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_043_4a46df47.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_044": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_044_bf8bd427.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_045": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_045_8523e705.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_046": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_046_878d8b77.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_047": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_047_40c7e7bf.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_048": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_048_0bcb2ff7.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_049": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_049_152d5310.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_050": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_050_1557c8fe.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_051": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_051_cb73a4b1.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_052": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_052_3166b833.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_053": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_053_60862cc4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_054": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_054_43500ff3.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_055": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_055_25eb3bc8.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_056": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_056_394d5586.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_057": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_057_bcfe80b2.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_058": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_058_9e8e03fb.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_059": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_059_70303911.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_060": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_060_7f62fd47.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_061": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_061_1b7deff4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_062": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_062_b62c3d04.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_063": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_063_7153ca42.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_064": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_064_95597504.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_065": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_065_8e5316bc.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_066": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_066_9f931fa4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_067": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_067_cdae44ed.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_068": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_068_a993c89f.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_069": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_069_66e05b4e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_070": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_070_be9a6f46.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_071": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_071_816bffe1.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_072": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_072_8b671e51.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_073": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_073_2fb89c35.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_074": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_074_18ec2f2e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_075": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_075_e03da4b4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_076": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_076_ca7a6f8a.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_077": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_077_f56ed94d.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_078": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_078_a477f464.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_079": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_079_acb728c0.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_080": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_080_42995dfc.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_081": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_081_ae119685.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_082": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_082_87988a5e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_083": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_083_b3500dfa.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_084": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_084_a4a06152.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_085": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_085_5ab5c05d.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_086": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_086_d8b34d6b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_087": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_087_0e758b4c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_088": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_088_e007fbb4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_089": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_089_0c940142.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_090": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_090_16ee1c72.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_091": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_091_5e4d3ec0.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_092": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_092_96bcd97f.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_093": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_093_caddfc72.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_094": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_094_ac4700a1.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_095": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_095_88c88747.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_096": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_096_6e7dadfe.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_097": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_097_b475e250.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_098": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_098_285ebbd5.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_099": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_099_aa1da645.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_100": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_100_8a8159af.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_101": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_101_47586348.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_102": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_102_9e3f7be4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_103": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_103_3cf0b18b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_104": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_104_c3a8c0cc.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_105": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_105_69bf1fc2.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_106": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_106_5c849f0c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_107": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_107_63dfc336.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_108": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_108_c3285a92.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_109": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_109_47fd1b1a.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_110": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_110_a3963cae.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_111": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_111_943ea09e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_112": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_112_8a31b310.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_113": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_113_fb044e6c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_114": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_114_389656c4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_115": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_115_b53fd665.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_116": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_116_e9b829df.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_117": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_117_6aeb21cd.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_118": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_118_fede1fe1.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_119": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_119_6862f96a.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_120": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_120_ebef7b24.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_121": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_121_c60398dc.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_122": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_122_8882ece2.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_123": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_123_1733f2f7.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_124": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_124_9d499ae0.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_125": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_125_5bd9bdb3.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_126": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_126_6f5e63da.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_127": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_127_0a7ceca5.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_128": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_128_ea925bae.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_129": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_129_ad125d50.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_130": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_130_64fe94a1.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_131": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_131_dd6b2bbf.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_132": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_132_4c6a6ec0.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_133": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_133_d8450eca.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_134": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_134_357c0bc5.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_135": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_135_192bab72.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_136": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_136_598d561a.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_137": {
+      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_137_808ff37c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_138": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_138_fc23ce11.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_139": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_139_3cd1ee77.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_140": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_140_16f9c0a6.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_141": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_141_93db869d.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_142": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_142_2f1be4a0.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_143": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_143_e185b16d.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_144": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_144_5ba0ef4e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_145": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_145_c6a5b7eb.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_146": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_146_5e760b7c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_147": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_147_89386d78.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_148": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_148_067f4776.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_149": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_149_41afd84a.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_150": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_150_187f3808.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "sprite_151": {
+      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_151_98c02799.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_5c43d8bb": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpi38zhtcl/test_hero_idle_sprite_001_5c43d8bb.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_0adc403a": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpoyzyv44q/hero_hero_idle_sprite_001_0adc403a.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_612fa9df": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp49wnr9gc/test_hero_idle_sprite_001_612fa9df.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_8bf226b5": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpnvm2ffya/hero_hero_idle_sprite_001_8bf226b5.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_3707a827": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp_adtw5xp/test_hero_idle_sprite_001_3707a827.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_7c42dc36": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpq7312hp_/hero_hero_idle_sprite_001_7c42dc36.png",
       "character": "hero",
       "tag": "idle",
       "frame": null

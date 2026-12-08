@@ -70,7 +70,7 @@ def write_js_data(var_name: str, data: dict, path: Path):
 # ── ścieżki aplikacji ────────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).resolve().parent
 WORK_DIR = BASE_DIR / "work"
-EXPORT_DIR = BASE_DIR / "exports"
+EXPORT_DIR = BASE_DIR.parent / "assets" / "sprites"
 STATIC_DIR = BASE_DIR / "static"
 SESSION_FILE = WORK_DIR / "session.json"
 
@@ -360,20 +360,18 @@ def export(req: ExportRequest):
             padded.paste(box, (req.padding, req.padding))
             box = padded
 
-        # struktura: <base_dir>/<character>/<tag>/
+        # płaska struktura: <base_dir>/<prefix>_<character>_<tag>_<name>.png
         character = "".join(c for c in (b.character or "hero") if c.isalnum() or c in ("_", "-")) or "hero"
         tag = "".join(c for c in (b.tag or "idle") if c.isalnum() or c in ("_", "-")) or "idle"
-        tag_dir = base_dir / character / tag
-        tag_dir.mkdir(parents=True, exist_ok=True)
 
         safe_name = "".join(c for c in b.name if c.isalnum() or c in ("_", "-")) or "sprite"
-        fname = f"{req.prefix}_{safe_name}_{b.id[:8]}.png"
-        fpath = tag_dir / fname
+        fname = f"{req.prefix}_{character}_{tag}_{safe_name}_{b.id[:8]}.png"
+        fpath = base_dir / fname
         box.save(fpath, format="PNG")
 
         manifest.append({
             "file": fname,
-            "path": str(fpath.relative_to(base_dir)),  # np. hero/idle/sprite_xxx.png
+            "path": fname,  # płaska struktura, np. sprite_badziejek_idle_idle1_xxx.png
             "character": character,
             "tag": tag,
             "id": b.id,
@@ -403,8 +401,8 @@ def export(req: ExportRequest):
         character = "".join(c for c in (b.character or "hero") if c.isalnum() or c in ("_", "-")) or "hero"
         tag = "".join(c for c in (b.tag or "idle") if c.isalnum() or c in ("_", "-")) or "idle"
         safe_name = "".join(c for c in b.name if c.isalnum() or c in ("_", "-")) or "sprite"
-        fname = f"{req.prefix}_{safe_name}_{b.id[:8]}.png"
-        fpath = base_dir / character / tag / fname
+        fname = f"{req.prefix}_{character}_{tag}_{safe_name}_{b.id[:8]}.png"
+        fpath = base_dir / fname
 
         try:
             rel_path = fpath.relative_to(game_assets_dir)
@@ -412,7 +410,7 @@ def export(req: ExportRequest):
             rel_path = fpath
         rel_path_str = str(rel_path).replace("\\", "/")
 
-        game_manifest['sprites'][safe_name] = {
+        game_manifest['sprites'][fname.replace(".png", "")] = {
             "path": rel_path_str,
             "character": character,
             "tag": tag,

@@ -87,7 +87,7 @@
               Prefiks: <input type="text" id="prefixInput" value="sprite" class="w-24 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
             </label>
             <label class="flex items-center gap-1 text-sm text-gray-400">
-              Folder docelowy: <input type="text" id="targetDirInput" value="" placeholder="np. C:/AI/FPS/assets/sprites" class="w-40 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
+              Folder docelowy: <input type="text" id="targetDirInput" value="assets/sprites" placeholder="np. C:/AI/FPS/assets/sprites" class="w-40 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
             </label>
             <button id="exportBtn" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykonaj (eksportuj PNG)</button>
           </div>
@@ -463,8 +463,9 @@
                 <option value="false">nie</option>
               </select>
             </div>
-            <div class="flex items-end">
+            <div class="flex items-end gap-2">
               <button id="addAnimBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium transition">Dodaj stan</button>
+              <button id="cancelAnimEditBtn" class="hidden w-full bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded text-sm font-medium transition">Anuluj</button>
             </div>
           </div>
         </div>
@@ -488,6 +489,7 @@
                   <th class="px-2 py-2 font-medium">Pętla</th>
                   <th class="px-2 py-2 font-medium">Status</th>
                   <th class="px-2 py-2 font-medium">Podgląd</th>
+                  <th class="px-2 py-2 font-medium">Edytuj</th>
                   <th class="px-2 py-2 font-medium">Akcje</th>
                 </tr>
               </thead>
@@ -536,7 +538,10 @@
 
 <!-- Eksport result -->
 <div id="exportResult" class="hidden absolute bottom-4 left-4 right-4 p-4 bg-green-900/50 border border-green-500/30 rounded-lg z-30 backdrop-blur-sm">
-  <h4 class="text-sm font-semibold text-green-200 mb-2">Eksport zakończony</h4>
+  <div class="flex items-start justify-between mb-2">
+    <h4 class="text-sm font-semibold text-green-200">Eksport zakończony</h4>
+    <button id="exportCloseBtn" class="text-green-400 hover:text-green-200">✕</button>
+  </div>
   <ul id="exportList" class="text-xs text-green-100 space-y-1"></ul>
 </div>
 

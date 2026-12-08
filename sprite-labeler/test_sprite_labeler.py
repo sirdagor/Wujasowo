@@ -185,12 +185,11 @@ def test_export_with_target_dir_and_trim():
         })
         assert resp.status_code == 200
         data = resp.json()
-        # struktura <target>/<character>/<tag>/
-        subdirs = [d for d in Path(td).rglob("*") if d.is_dir()]
-        assert len(subdirs) >= 1, "Oczekiwano struktury podkatalogów <character>/<tag>/"
-
+        # płaska struktura: pliki bezpośrednio w target_dir
         png_files = list(Path(td).rglob("*.png"))
         assert len(png_files) >= 1
+        # nazwa pliku zawiera character i tag
+        assert any("hero" in p.name and "idle" in p.name for p in png_files), "Plik powinien zawierać character i tag w nazwie"
 
 
 # ── testy manifeście gry ──────────────────────────────────────────────────────
