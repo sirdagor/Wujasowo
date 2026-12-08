@@ -216,20 +216,17 @@
             "marewik_jump1",
             "marewik_jump2",
             "marewik_jump3",
-            "marewik_jump4",
-            "marewik_jump5"
+            "marewik_jump4"
           ],
           "fps": 10,
           "loop": false
         },
         "crouch": {
           "frames": [
-            "marewik_crouch",
             "marewik_crouch1",
             "marewik_crouch2",
             "marewik_crouch3",
-            "marewik_crouch4",
-            "marewik_crouch5"
+            "marewik_crouch4"
           ],
           "fps": 6,
           "loop": true
@@ -481,57 +478,63 @@
       }
     },
     "havoc": {
-      "sheet": "havoc_sheet",
-      "frames_meta": {
-        "havoc_idle1": {
-          "x": 17,
-          "y": 38,
-          "w": 173,
-          "h": 74
-        },
-        "havoc_idle2": {
-          "x": 218,
-          "y": 38,
-          "w": 182,
-          "h": 74
-        },
-        "havoc_idle3": {
-          "x": 431,
-          "y": 38,
-          "w": 184,
-          "h": 74
-        },
-        "havoc_idle4": {
-          "x": 642,
-          "y": 38,
-          "w": 176,
-          "h": 74
-        },
-        "havoc_idle5": {
-          "x": 838,
-          "y": 38,
-          "w": 187,
-          "h": 74
-        },
-        "havoc_idle6": {
-          "x": 1049,
-          "y": 38,
-          "w": 177,
-          "h": 74
-        }
-      },
+      "sheet": "manifest",
       "anims": {
         "idle": {
           "frames": [
-            "havoc_idle1",
-            "havoc_idle2",
-            "havoc_idle3",
-            "havoc_idle4",
-            "havoc_idle5",
-            "havoc_idle6"
+            "havoc_r3_c1",
+            "havoc_r3_c2",
+            "havoc_r3_c3",
+            "havoc_r3_c4",
+            "havoc_r3_c5",
+            "havoc_r3_c6"
           ],
           "fps": 10,
           "loop": true
+        },
+        "move": {
+          "frames": [
+            "havoc_r7_c1"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "cannon": {
+          "frames": [
+            "havoc_r5_c1",
+            "havoc_r5_c2",
+            "havoc_r5_c3",
+            "havoc_r5_c4"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "missile": {
+          "frames": [
+            "havoc_r2_c1",
+            "havoc_r2_c2"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "havoc_r8_c1",
+            "havoc_r8_c2",
+            "havoc_r8_c3",
+            "havoc_r8_c4",
+            "havoc_r8_c5"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "destroyed": {
+          "frames": [
+            "havoc_r1_c1",
+            "havoc_r1_c2"
+          ],
+          "fps": 8,
+          "loop": false
         }
       }
     },

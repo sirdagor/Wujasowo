@@ -629,6 +629,12 @@ class Game {
         case 'KeyF':
           this.toggleFullscreen();
           break;
+        case 'KeyT':
+          if (this.godMode) {
+            e.preventDefault();
+            this.teleportToHavoc();
+          }
+          break;
         case 'BracketLeft':
           audio.changeVolume(-0.05);
           this.showVolumeNotice();
@@ -942,14 +948,15 @@ class Game {
 
   // Godmode: teleport player to Havoc boss position
   teleportToHavoc() {
-    if (this.boss && this.player) {
-      // Teleport gracza na pozycję bossa Havoc (x=29000, y=140) — działa nawet gdy boss nie jest jeszcze aktywny
-      this.player.x = 28800;
-      this.player.y = 180;
-      const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
-      if (snd) {
-        snd.speak("Teleport to Havoc!");
-      }
+    if (!this.player) return;
+    // Havoc position: z levelData lub domyślnie (x=29000, y=140)
+    const havocX = (this.levelData && this.levelData.boss && this.levelData.boss.x) ? this.levelData.boss.x : 29000;
+    const havocY = (this.levelData && this.levelData.boss && this.levelData.boss.y) ? this.levelData.boss.y : 140;
+    this.player.x = havocX - 200;
+    this.player.y = havocY;
+    const snd = (typeof audio !== 'undefined' && audio) ? audio : (typeof window !== 'undefined' ? window.audio : null);
+    if (snd) {
+      snd.speak("Teleport to Havoc!");
     }
   }
 

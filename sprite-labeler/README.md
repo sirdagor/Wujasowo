@@ -53,8 +53,8 @@ C:/AI/FPS/assets/sprites
 
 Kliknij **„Wykonaj (eksportuj PNG)”**. Narzędzie:
 1. Wycina każdy prostokąt do osobnego pliku PNG (z opcjonalnym trimem przezroczystych krawędzi i paddingiem).
-2. Zapisuje w strukturze: `<folder_docelowy>/<postać>/<tag>/<nazwa>_<id>.png`  
-   Przykład: `C:/AI/FPS/assets/sprites/wrog_szpieg/idle/test_sprite_001_a1b2c3d4.png`
+2. Zapisuje płasko w folderze docelowym z nazwą `<prefix>_<postać>_<tag>_<nazwa>_<id>.png`
+   Przykład: `C:/AI/FPS/assets/sprites/sprite_wrog_szpieg_idle_idle1_a1b2c3d4.png`
 3. Aktualizuje `C:/AI/FPS/assets/sprites/manifest.json` — klucz = nazwa sprite'a, wartość = ścieżka, postać, tag.
 4. Pokazuje listę utworzonych plików.
 
@@ -102,16 +102,16 @@ Oto pełna ścieżka dla nowego wroga „Szpieg”:
 
 Pliki trafią do:
 ```
-C:/AI/FPS/assets/sprites/szpieg/idle/test_sprite_001_xxxx.png
-C:/AI/FPS/assets/sprites/szpieg/walk/test_sprite_002_xxxx.png
-C:/AI/FPS/assets/sprites/szpieg/death/test_sprite_003_xxxx.png
+C:/AI/FPS/assets/sprites/sprite_szpieg_idle_idle1_xxxx.png
+C:/AI/FPS/assets/sprites/sprite_szpieg_walk_walk2_xxxx.png
+C:/AI/FPS/assets/sprites/sprite_szpieg_death_death3_xxxx.png
 ```
 
 I `manifest.json` otrzyma wpisy:
 ```json
 {
-  "szpieg_idle1": {"path": "sprites/szpieg/idle/test_sprite_001_xxxx.png", "character": "szpieg", "tag": "idle"},
-  "szpieg_walk1": {"path": "sprites/szpieg/walk/test_sprite_002_xxxx.png", "character": "szpieg", "tag": "walk"}
+  "sprite_szpieg_idle_idle1_xxxx": {"path": "sprites/sprite_szpieg_idle_idle1_xxxx.png", "character": "szpieg", "tag": "idle"},
+  "sprite_szpieg_walk_walk2_xxxx": {"path": "sprites/sprite_szpieg_walk_walk2_xxxx.png", "character": "szpieg", "tag": "walk"}
 }
 ```
 
@@ -149,11 +149,8 @@ C:/AI/FPS/
 │   │   └── level1.json        # pozycje wrogów i bossa na poziomie
 │   ├── sprites/
 │   │   ├── manifest.json      # klucz -> ścieżka, postać, tag (używane przez grę)
-│   │   ├── <postać>/
-│   │   │   └── <tag>/
-│   │   │       └── <nazwa>_<id>.png   # wycięte sprite'y
-│   │   └── havoc_frames/      # stare klatki bossa (zachowane)
-│   └── ...
+│   │   ├── <prefix>_<postać>_<tag>_<nazwa>_<id>.png   # wycięte sprite'y (płaska struktura)
+│   │   └── ...
 ├── js/
 │   ├── game.js                # pętla gry, setupLevel (wczytuje level1.json)
 │   ├── entities.js            # klasa Enemy, Boss (wczytuje enemies.json)
@@ -161,10 +158,10 @@ C:/AI/FPS/
 └── sprite-labeler/
     ├── main.py                # backend FastAPI
     ├── static/
-    │   ├── index.html         # 4 zakładki: Edytor, Przegląd manifeście, Podgląd sprite'ów, Wrogowie i plansza
+    │   ├── index.html         # 7 zakładek: Wgraj arkuszu, Edytor sprite'ów, Przegląd manifeście, Podgląd sprite'ów, Wrogowie i plansza, Muzyka, Animacje
     │   ├── style.css
     │   └── app.js
-    ├── test_sprite_labeler.py # 13 testów jednostkowych (pytest)
+    ├── test_sprite_labeler.py # 16 testów jednostkowych (pytest)
     ├── test_sheet2.png        # przykładowy arkusz testowy
     └── README.md              # niniejsza dokumentacja
 ```
@@ -178,10 +175,10 @@ cd C:/AI/FPS/sprite-labeler
 python -m pytest test_sprite_labeler.py -v
 ```
 
-Obecnie 13 testów, wszystkie przechodzą. Testują:
+Obecnie 16 testów, wszystkie przechodzą. Testują:
 - wykrywanie prostokątów (alpha, kolor tła, filtr minimalnego rozmiaru)
 - wczytywanie arkusza, detekcję, zarządzanie prostokątami (boxes)
-- eksport PNG i manifest.json (ze strukturą podkatalogów)
+- eksport PNG i manifest.json (płaska struktura)
 - manifeście gry (GET/PUT/DELETE)
 - typy wrogów i poziomy (GET/PUT)
 - wczytanie przykładowego arkusza z repozytorium

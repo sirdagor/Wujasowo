@@ -1,2623 +1,1399 @@
 {
   "sprites": {
-    "alsoomese_crouch1": {
-      "path": "sprites\\alsoomese_crouch1.png",
-      "character": "alsoomese",
-      "tag": "crouch",
-      "frame": null
-    },
-    "alsoomese_crouch2": {
-      "path": "sprites\\alsoomese_crouch2.png",
-      "character": "alsoomese",
-      "tag": "crouch",
-      "frame": null
-    },
-    "alsoomese_crouch3": {
-      "path": "sprites\\alsoomese_crouch3.png",
-      "character": "alsoomese",
-      "tag": "crouch",
-      "frame": null
-    },
-    "alsoomese_crouch4": {
-      "path": "sprites\\alsoomese_crouch4.png",
-      "character": "alsoomese",
-      "tag": "crouch",
-      "frame": null
-    },
     "alsoomese_idle1": {
-      "path": "sprites\\alsoomese_idle1.png",
+      "path": "assets/sprites/alsoomese_idle1.png",
       "character": "alsoomese",
       "tag": "idle",
       "frame": null
     },
     "alsoomese_idle2": {
-      "path": "sprites\\alsoomese_idle2.png",
+      "path": "assets/sprites/alsoomese_idle2.png",
       "character": "alsoomese",
       "tag": "idle",
       "frame": null
     },
     "alsoomese_idle3": {
-      "path": "sprites\\alsoomese_idle3.png",
+      "path": "assets/sprites/alsoomese_idle3.png",
       "character": "alsoomese",
       "tag": "idle",
       "frame": null
     },
     "alsoomese_idle4": {
-      "path": "sprites\\alsoomese_idle4.png",
+      "path": "assets/sprites/alsoomese_idle4.png",
       "character": "alsoomese",
       "tag": "idle",
       "frame": null
     },
     "alsoomese_idle5": {
-      "path": "sprites\\alsoomese_idle5.png",
+      "path": "assets/sprites/alsoomese_idle5.png",
       "character": "alsoomese",
       "tag": "idle",
       "frame": null
     },
-    "alsoomese_jump1": {
-      "path": "sprites\\alsoomese_jump1.png",
-      "character": "alsoomese",
-      "tag": "jump",
-      "frame": null
-    },
-    "alsoomese_jump2": {
-      "path": "sprites\\alsoomese_jump2.png",
-      "character": "alsoomese",
-      "tag": "jump",
-      "frame": null
-    },
-    "alsoomese_jump3": {
-      "path": "sprites\\alsoomese_jump3.png",
-      "character": "alsoomese",
-      "tag": "jump",
-      "frame": null
-    },
     "alsoomese_run1": {
-      "path": "sprites\\alsoomese_run1.png",
+      "path": "assets/sprites/alsoomese_run1.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_run2": {
-      "path": "sprites\\alsoomese_run2.png",
+      "path": "assets/sprites/alsoomese_run2.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_run3": {
-      "path": "sprites\\alsoomese_run3.png",
+      "path": "assets/sprites/alsoomese_run3.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_run4": {
-      "path": "sprites\\alsoomese_run4.png",
+      "path": "assets/sprites/alsoomese_run4.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_run5": {
-      "path": "sprites\\alsoomese_run5.png",
+      "path": "assets/sprites/alsoomese_run5.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_run6": {
-      "path": "sprites\\alsoomese_run6.png",
+      "path": "assets/sprites/alsoomese_run6.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_run7": {
-      "path": "sprites\\alsoomese_run7.png",
+      "path": "assets/sprites/alsoomese_run7.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_run8": {
-      "path": "sprites\\alsoomese_run8.png",
-      "character": "alsoomese",
-      "tag": "run",
-      "frame": null
-    },
-    "alsoomese_run9": {
-      "path": "sprites\\alsoomese_run9.png",
+      "path": "assets/sprites/alsoomese_run8.png",
       "character": "alsoomese",
       "tag": "run",
       "frame": null
     },
     "alsoomese_shoot1": {
-      "path": "sprites\\alsoomese_shoot1.png",
+      "path": "assets/sprites/alsoomese_shoot1.png",
       "character": "alsoomese",
       "tag": "shoot",
       "frame": null
     },
     "alsoomese_shoot2": {
-      "path": "sprites\\alsoomese_shoot2.png",
+      "path": "assets/sprites/alsoomese_shoot2.png",
       "character": "alsoomese",
       "tag": "shoot",
       "frame": null
     },
     "alsoomese_shoot3": {
-      "path": "sprites\\alsoomese_shoot3.png",
-      "character": "alsoomese",
-      "tag": "shoot",
-      "frame": null
-    },
-    "alsoomese_shoot4": {
-      "path": "sprites\\alsoomese_shoot4.png",
-      "character": "alsoomese",
-      "tag": "shoot",
-      "frame": null
-    },
-    "alsoomese_shoot5": {
-      "path": "sprites\\alsoomese_shoot5.png",
-      "character": "alsoomese",
-      "tag": "shoot",
-      "frame": null
-    },
-    "alsoomese_shoot6": {
-      "path": "sprites\\alsoomese_shoot6.png",
-      "character": "alsoomese",
-      "tag": "shoot",
-      "frame": null
-    },
-    "alsoomese_shoot7": {
-      "path": "sprites\\alsoomese_shoot7.png",
-      "character": "alsoomese",
-      "tag": "shoot",
-      "frame": null
-    },
-    "alsoomese_shoot8": {
-      "path": "sprites\\alsoomese_shoot8.png",
-      "character": "alsoomese",
-      "tag": "shoot",
-      "frame": null
-    },
-    "alsoomese_shoot9": {
-      "path": "sprites\\alsoomese_shoot9.png",
+      "path": "assets/sprites/alsoomese_shoot3.png",
       "character": "alsoomese",
       "tag": "shoot",
       "frame": null
     },
     "badziejek_crouch": {
-      "path": "sprites\\badziejek_crouch.png",
+      "path": "assets/sprites/badziejek_crouch.png",
       "character": "badziejek",
       "tag": "crouch",
       "frame": null
     },
     "badziejek_crouch1": {
-      "path": "sprites\\badziejek_crouch1.png",
+      "path": "assets/sprites/badziejek_crouch1.png",
       "character": "badziejek",
       "tag": "crouch",
       "frame": null
     },
     "badziejek_crouch2": {
-      "path": "sprites\\badziejek_crouch2.png",
+      "path": "assets/sprites/badziejek_crouch2.png",
       "character": "badziejek",
       "tag": "crouch",
       "frame": null
     },
     "badziejek_crouch3": {
-      "path": "sprites\\badziejek_crouch3.png",
+      "path": "assets/sprites/badziejek_crouch3.png",
       "character": "badziejek",
       "tag": "crouch",
       "frame": null
     },
     "badziejek_crouch_shoot1": {
-      "path": "sprites\\badziejek_crouch_shoot1.png",
+      "path": "assets/sprites/badziejek_crouch_shoot1.png",
       "character": "badziejek",
       "tag": "crouch_shoot",
       "frame": null
     },
-    "badziejek_idle": {
-      "path": "sprites\\badziejek_idle.png",
-      "character": "badziejek",
-      "tag": "idle",
-      "frame": null
-    },
     "badziejek_idle1": {
-      "path": "sprites\\badziejek_idle1.png",
+      "path": "assets/sprites/badziejek_idle1.png",
       "character": "badziejek",
       "tag": "idle",
       "frame": null
     },
     "badziejek_idle2": {
-      "path": "sprites\\badziejek_idle2.png",
+      "path": "assets/sprites/badziejek_idle2.png",
       "character": "badziejek",
       "tag": "idle",
       "frame": null
     },
     "badziejek_idle3": {
-      "path": "sprites\\badziejek_idle3.png",
+      "path": "assets/sprites/badziejek_idle3.png",
       "character": "badziejek",
       "tag": "idle",
       "frame": null
     },
     "badziejek_idle4": {
-      "path": "sprites\\badziejek_idle4.png",
+      "path": "assets/sprites/badziejek_idle4.png",
       "character": "badziejek",
       "tag": "idle",
       "frame": null
     },
     "badziejek_idle5": {
-      "path": "sprites\\badziejek_idle5.png",
+      "path": "assets/sprites/badziejek_idle5.png",
       "character": "badziejek",
       "tag": "idle",
       "frame": null
     },
     "badziejek_idle6": {
-      "path": "sprites\\badziejek_idle6.png",
+      "path": "assets/sprites/badziejek_idle6.png",
       "character": "badziejek",
       "tag": "idle",
       "frame": null
     },
-    "badziejek_jump": {
-      "path": "sprites\\badziejek_jump.png",
-      "character": "badziejek",
-      "tag": "jump",
-      "frame": null
-    },
     "badziejek_jump1": {
-      "path": "sprites\\badziejek_jump1.png",
+      "path": "assets/sprites/badziejek_jump1.png",
       "character": "badziejek",
       "tag": "jump",
       "frame": null
     },
     "badziejek_jump2": {
-      "path": "sprites\\badziejek_jump2.png",
+      "path": "assets/sprites/badziejek_jump2.png",
       "character": "badziejek",
       "tag": "jump",
       "frame": null
     },
     "badziejek_jump3": {
-      "path": "sprites\\badziejek_jump3.png",
+      "path": "assets/sprites/badziejek_jump3.png",
       "character": "badziejek",
       "tag": "jump",
       "frame": null
     },
     "badziejek_jump4": {
-      "path": "sprites\\badziejek_jump4.png",
+      "path": "assets/sprites/badziejek_jump4.png",
       "character": "badziejek",
       "tag": "jump",
       "frame": null
     },
     "badziejek_jump_shoot1": {
-      "path": "sprites\\badziejek_jump_shoot1.png",
+      "path": "assets/sprites/badziejek_jump_shoot1.png",
       "character": "badziejek",
       "tag": "jump_shoot",
       "frame": null
     },
     "badziejek_jump_shoot2": {
-      "path": "sprites\\badziejek_jump_shoot2.png",
+      "path": "assets/sprites/badziejek_jump_shoot2.png",
       "character": "badziejek",
       "tag": "jump_shoot",
       "frame": null
     },
     "badziejek_jump_shoot3": {
-      "path": "sprites\\badziejek_jump_shoot3.png",
+      "path": "assets/sprites/badziejek_jump_shoot3.png",
       "character": "badziejek",
       "tag": "jump_shoot",
       "frame": null
     },
     "badziejek_muzzle": {
-      "path": "sprites\\badziejek_muzzle.png",
+      "path": "assets/sprites/badziejek_muzzle.png",
       "character": "badziejek",
       "tag": "muzzle",
       "frame": null
     },
     "badziejek_reload1": {
-      "path": "sprites\\badziejek_reload1.png",
+      "path": "assets/sprites/badziejek_reload1.png",
       "character": "badziejek",
       "tag": "reload",
       "frame": null
     },
     "badziejek_reload2": {
-      "path": "sprites\\badziejek_reload2.png",
+      "path": "assets/sprites/badziejek_reload2.png",
       "character": "badziejek",
       "tag": "reload",
       "frame": null
     },
     "badziejek_reload3": {
-      "path": "sprites\\badziejek_reload3.png",
+      "path": "assets/sprites/badziejek_reload3.png",
       "character": "badziejek",
       "tag": "reload",
       "frame": null
     },
     "badziejek_reload4": {
-      "path": "sprites\\badziejek_reload4.png",
+      "path": "assets/sprites/badziejek_reload4.png",
       "character": "badziejek",
       "tag": "reload",
       "frame": null
     },
     "badziejek_run1": {
-      "path": "sprites\\badziejek_run1.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run10": {
-      "path": "sprites\\badziejek_run10.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run11": {
-      "path": "sprites\\badziejek_run11.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run12": {
-      "path": "sprites\\badziejek_run12.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run13": {
-      "path": "sprites\\badziejek_run13.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run14": {
-      "path": "sprites\\badziejek_run14.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run15": {
-      "path": "sprites\\badziejek_run15.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run16": {
-      "path": "sprites\\badziejek_run16.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run17": {
-      "path": "sprites\\badziejek_run17.png",
-      "character": "badziejek",
-      "tag": "run",
-      "frame": null
-    },
-    "badziejek_run18": {
-      "path": "sprites\\badziejek_run18.png",
+      "path": "assets/sprites/badziejek_run1.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run2": {
-      "path": "sprites\\badziejek_run2.png",
+      "path": "assets/sprites/badziejek_run2.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run3": {
-      "path": "sprites\\badziejek_run3.png",
+      "path": "assets/sprites/badziejek_run3.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run4": {
-      "path": "sprites\\badziejek_run4.png",
+      "path": "assets/sprites/badziejek_run4.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run5": {
-      "path": "sprites\\badziejek_run5.png",
+      "path": "assets/sprites/badziejek_run5.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run6": {
-      "path": "sprites\\badziejek_run6.png",
+      "path": "assets/sprites/badziejek_run6.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run7": {
-      "path": "sprites\\badziejek_run7.png",
+      "path": "assets/sprites/badziejek_run7.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run8": {
-      "path": "sprites\\badziejek_run8.png",
+      "path": "assets/sprites/badziejek_run8.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
     "badziejek_run9": {
-      "path": "sprites\\badziejek_run9.png",
+      "path": "assets/sprites/badziejek_run9.png",
       "character": "badziejek",
       "tag": "run",
       "frame": null
     },
-    "badziejek_shoot": {
-      "path": "sprites\\badziejek_shoot.png",
-      "character": "badziejek",
-      "tag": "shoot",
-      "frame": null
-    },
     "badziejek_shoot1": {
-      "path": "sprites\\badziejek_shoot1.png",
+      "path": "assets/sprites/badziejek_shoot1.png",
       "character": "badziejek",
       "tag": "shoot",
       "frame": null
     },
     "badziejek_shoot2": {
-      "path": "sprites\\badziejek_shoot2.png",
+      "path": "assets/sprites/badziejek_shoot2.png",
       "character": "badziejek",
       "tag": "shoot",
       "frame": null
     },
     "badziejek_shoot3": {
-      "path": "sprites\\badziejek_shoot3.png",
-      "character": "badziejek",
-      "tag": "shoot",
-      "frame": null
-    },
-    "badziejek_shoot4": {
-      "path": "sprites\\badziejek_shoot4.png",
-      "character": "badziejek",
-      "tag": "shoot",
-      "frame": null
-    },
-    "badziejek_shoot5": {
-      "path": "sprites\\badziejek_shoot5.png",
-      "character": "badziejek",
-      "tag": "shoot",
-      "frame": null
-    },
-    "badziejek_shoot6": {
-      "path": "sprites\\badziejek_shoot6.png",
+      "path": "assets/sprites/badziejek_shoot3.png",
       "character": "badziejek",
       "tag": "shoot",
       "frame": null
     },
     "badziejek_smoke1": {
-      "path": "sprites\\badziejek_smoke1.png",
+      "path": "assets/sprites/badziejek_smoke1.png",
       "character": "badziejek",
       "tag": "smoke",
       "frame": null
     },
     "badziejek_smoke2": {
-      "path": "sprites\\badziejek_smoke2.png",
+      "path": "assets/sprites/badziejek_smoke2.png",
       "character": "badziejek",
       "tag": "smoke",
       "frame": null
     },
     "badziejek_spark": {
-      "path": "sprites\\badziejek_spark.png",
+      "path": "assets/sprites/badziejek_spark.png",
       "character": "badziejek",
       "tag": "spark",
       "frame": null
     },
     "bullet_badziejek": {
-      "path": "sprites\\bullet_badziejek.png",
+      "path": "assets/sprites/bullet_badziejek.png",
       "character": "bullet",
       "tag": "badziejek",
       "frame": null
     },
-    "bullet_badziejek_slug": {
-      "path": "sprites\\bullet_badziejek_slug.png",
-      "character": "bullet",
-      "tag": "badziejek_slug",
-      "frame": null
-    },
     "bullet_marewik": {
-      "path": "sprites\\bullet_marewik.png",
+      "path": "assets/sprites/bullet_marewik.png",
       "character": "bullet",
       "tag": "marewik",
       "frame": null
     },
-    "bullet_marewik_heavy": {
-      "path": "sprites\\bullet_marewik_heavy.png",
-      "character": "bullet",
-      "tag": "marewik_heavy",
-      "frame": null
-    },
     "enemy_shield_bash_1": {
-      "path": "sprites\\enemy_shield_bash_1.png",
+      "path": "assets/sprites/enemy_shield_bash_1.png",
       "character": "enemy_shield",
       "tag": "bash",
       "frame": null
     },
     "enemy_shield_bash_2": {
-      "path": "sprites\\enemy_shield_bash_2.png",
+      "path": "assets/sprites/enemy_shield_bash_2.png",
       "character": "enemy_shield",
       "tag": "bash",
       "frame": null
     },
     "enemy_shield_bash_3": {
-      "path": "sprites\\enemy_shield_bash_3.png",
+      "path": "assets/sprites/enemy_shield_bash_3.png",
       "character": "enemy_shield",
       "tag": "bash",
       "frame": null
     },
     "enemy_shield_bash_4": {
-      "path": "sprites\\enemy_shield_bash_4.png",
+      "path": "assets/sprites/enemy_shield_bash_4.png",
       "character": "enemy_shield",
       "tag": "bash",
       "frame": null
     },
-    "enemy_shield_baton_1": {
-      "path": "sprites\\enemy_shield_baton_1.png",
-      "character": "enemy_shield",
-      "tag": "baton",
-      "frame": null
-    },
-    "enemy_shield_baton_2": {
-      "path": "sprites\\enemy_shield_baton_2.png",
-      "character": "enemy_shield",
-      "tag": "baton",
-      "frame": null
-    },
-    "enemy_shield_baton_3": {
-      "path": "sprites\\enemy_shield_baton_3.png",
-      "character": "enemy_shield",
-      "tag": "baton",
-      "frame": null
-    },
-    "enemy_shield_baton_4": {
-      "path": "sprites\\enemy_shield_baton_4.png",
-      "character": "enemy_shield",
-      "tag": "baton",
-      "frame": null
-    },
-    "enemy_shield_baton_5": {
-      "path": "sprites\\enemy_shield_baton_5.png",
-      "character": "enemy_shield",
-      "tag": "baton",
-      "frame": null
-    },
     "enemy_shield_death_1": {
-      "path": "sprites\\enemy_shield_death_1.png",
+      "path": "assets/sprites/enemy_shield_death_1.png",
       "character": "enemy_shield",
       "tag": "death",
       "frame": null
     },
     "enemy_shield_death_2": {
-      "path": "sprites\\enemy_shield_death_2.png",
+      "path": "assets/sprites/enemy_shield_death_2.png",
       "character": "enemy_shield",
       "tag": "death",
       "frame": null
     },
     "enemy_shield_death_3": {
-      "path": "sprites\\enemy_shield_death_3.png",
+      "path": "assets/sprites/enemy_shield_death_3.png",
       "character": "enemy_shield",
       "tag": "death",
       "frame": null
     },
     "enemy_shield_death_4": {
-      "path": "sprites\\enemy_shield_death_4.png",
+      "path": "assets/sprites/enemy_shield_death_4.png",
       "character": "enemy_shield",
       "tag": "death",
       "frame": null
     },
     "enemy_shield_death_5": {
-      "path": "sprites\\enemy_shield_death_5.png",
+      "path": "assets/sprites/enemy_shield_death_5.png",
       "character": "enemy_shield",
       "tag": "death",
       "frame": null
     },
     "enemy_shield_hit_1": {
-      "path": "sprites\\enemy_shield_hit_1.png",
+      "path": "assets/sprites/enemy_shield_hit_1.png",
       "character": "enemy_shield",
       "tag": "hit",
       "frame": null
     },
     "enemy_shield_hit_2": {
-      "path": "sprites\\enemy_shield_hit_2.png",
+      "path": "assets/sprites/enemy_shield_hit_2.png",
       "character": "enemy_shield",
       "tag": "hit",
       "frame": null
     },
     "enemy_shield_idle_1": {
-      "path": "sprites\\enemy_shield_idle_1.png",
+      "path": "assets/sprites/enemy_shield_idle_1.png",
       "character": "enemy_shield",
       "tag": "idle",
       "frame": null
     },
     "enemy_shield_idle_2": {
-      "path": "sprites\\enemy_shield_idle_2.png",
+      "path": "assets/sprites/enemy_shield_idle_2.png",
       "character": "enemy_shield",
       "tag": "idle",
       "frame": null
     },
     "enemy_shield_idle_3": {
-      "path": "sprites\\enemy_shield_idle_3.png",
+      "path": "assets/sprites/enemy_shield_idle_3.png",
       "character": "enemy_shield",
       "tag": "idle",
       "frame": null
     },
     "enemy_shield_idle_4": {
-      "path": "sprites\\enemy_shield_idle_4.png",
+      "path": "assets/sprites/enemy_shield_idle_4.png",
       "character": "enemy_shield",
       "tag": "idle",
       "frame": null
     },
     "enemy_shield_idle_5": {
-      "path": "sprites\\enemy_shield_idle_5.png",
+      "path": "assets/sprites/enemy_shield_idle_5.png",
       "character": "enemy_shield",
       "tag": "idle",
       "frame": null
     },
     "enemy_shield_idle_6": {
-      "path": "sprites\\enemy_shield_idle_6.png",
+      "path": "assets/sprites/enemy_shield_idle_6.png",
       "character": "enemy_shield",
       "tag": "idle",
       "frame": null
     },
     "enemy_shield_idle_7": {
-      "path": "sprites\\enemy_shield_idle_7.png",
+      "path": "assets/sprites/enemy_shield_idle_7.png",
       "character": "enemy_shield",
       "tag": "idle",
       "frame": null
     },
     "enemy_shield_walk_1": {
-      "path": "sprites\\enemy_shield_walk_1.png",
+      "path": "assets/sprites/enemy_shield_walk_1.png",
       "character": "enemy_shield",
       "tag": "walk",
       "frame": null
     },
     "enemy_shield_walk_2": {
-      "path": "sprites\\enemy_shield_walk_2.png",
+      "path": "assets/sprites/enemy_shield_walk_2.png",
       "character": "enemy_shield",
       "tag": "walk",
       "frame": null
     },
     "enemy_shield_walk_3": {
-      "path": "sprites\\enemy_shield_walk_3.png",
+      "path": "assets/sprites/enemy_shield_walk_3.png",
       "character": "enemy_shield",
       "tag": "walk",
       "frame": null
     },
     "enemy_shield_walk_4": {
-      "path": "sprites\\enemy_shield_walk_4.png",
+      "path": "assets/sprites/enemy_shield_walk_4.png",
       "character": "enemy_shield",
       "tag": "walk",
       "frame": null
     },
     "enemy_shield_walk_5": {
-      "path": "sprites\\enemy_shield_walk_5.png",
+      "path": "assets/sprites/enemy_shield_walk_5.png",
       "character": "enemy_shield",
       "tag": "walk",
       "frame": null
     },
     "enemy_soldier_death_1": {
-      "path": "sprites\\enemy_soldier_death_1.png",
+      "path": "assets/sprites/enemy_soldier_death_1.png",
       "character": "enemy_soldier",
       "tag": "death",
       "frame": null
     },
     "enemy_soldier_death_2": {
-      "path": "sprites\\enemy_soldier_death_2.png",
+      "path": "assets/sprites/enemy_soldier_death_2.png",
       "character": "enemy_soldier",
       "tag": "death",
       "frame": null
     },
     "enemy_soldier_death_3": {
-      "path": "sprites\\enemy_soldier_death_3.png",
+      "path": "assets/sprites/enemy_soldier_death_3.png",
       "character": "enemy_soldier",
       "tag": "death",
       "frame": null
     },
     "enemy_soldier_grenade_1": {
-      "path": "sprites\\enemy_soldier_grenade_1.png",
+      "path": "assets/sprites/enemy_soldier_grenade_1.png",
       "character": "enemy_soldier",
       "tag": "grenade",
       "frame": null
     },
     "enemy_soldier_grenade_2": {
-      "path": "sprites\\enemy_soldier_grenade_2.png",
+      "path": "assets/sprites/enemy_soldier_grenade_2.png",
       "character": "enemy_soldier",
       "tag": "grenade",
       "frame": null
     },
     "enemy_soldier_grenade_3": {
-      "path": "sprites\\enemy_soldier_grenade_3.png",
+      "path": "assets/sprites/enemy_soldier_grenade_3.png",
       "character": "enemy_soldier",
       "tag": "grenade",
       "frame": null
     },
     "enemy_soldier_grenade_4": {
-      "path": "sprites\\enemy_soldier_grenade_4.png",
+      "path": "assets/sprites/enemy_soldier_grenade_4.png",
       "character": "enemy_soldier",
       "tag": "grenade",
       "frame": null
     },
     "enemy_soldier_grenade_5": {
-      "path": "sprites\\enemy_soldier_grenade_5.png",
+      "path": "assets/sprites/enemy_soldier_grenade_5.png",
       "character": "enemy_soldier",
       "tag": "grenade",
       "frame": null
     },
     "enemy_soldier_hit_1": {
-      "path": "sprites\\enemy_soldier_hit_1.png",
+      "path": "assets/sprites/enemy_soldier_hit_1.png",
       "character": "enemy_soldier",
       "tag": "hit",
       "frame": null
     },
     "enemy_soldier_hit_2": {
-      "path": "sprites\\enemy_soldier_hit_2.png",
+      "path": "assets/sprites/enemy_soldier_hit_2.png",
       "character": "enemy_soldier",
       "tag": "hit",
       "frame": null
     },
     "enemy_soldier_hit_3": {
-      "path": "sprites\\enemy_soldier_hit_3.png",
+      "path": "assets/sprites/enemy_soldier_hit_3.png",
       "character": "enemy_soldier",
       "tag": "hit",
       "frame": null
     },
     "enemy_soldier_idle_1": {
-      "path": "sprites\\enemy_soldier_idle_1.png",
+      "path": "assets/sprites/enemy_soldier_idle_1.png",
       "character": "enemy_soldier",
       "tag": "idle",
       "frame": null
     },
     "enemy_soldier_idle_2": {
-      "path": "sprites\\enemy_soldier_idle_2.png",
+      "path": "assets/sprites/enemy_soldier_idle_2.png",
       "character": "enemy_soldier",
       "tag": "idle",
       "frame": null
     },
     "enemy_soldier_idle_3": {
-      "path": "sprites\\enemy_soldier_idle_3.png",
+      "path": "assets/sprites/enemy_soldier_idle_3.png",
       "character": "enemy_soldier",
       "tag": "idle",
       "frame": null
     },
     "enemy_soldier_idle_4": {
-      "path": "sprites\\enemy_soldier_idle_4.png",
+      "path": "assets/sprites/enemy_soldier_idle_4.png",
       "character": "enemy_soldier",
       "tag": "idle",
       "frame": null
     },
     "enemy_soldier_idle_5": {
-      "path": "sprites\\enemy_soldier_idle_5.png",
+      "path": "assets/sprites/enemy_soldier_idle_5.png",
       "character": "enemy_soldier",
       "tag": "idle",
       "frame": null
     },
     "enemy_soldier_idle_6": {
-      "path": "sprites\\enemy_soldier_idle_6.png",
+      "path": "assets/sprites/enemy_soldier_idle_6.png",
       "character": "enemy_soldier",
       "tag": "idle",
       "frame": null
     },
     "enemy_soldier_idle_7": {
-      "path": "sprites\\enemy_soldier_idle_7.png",
+      "path": "assets/sprites/enemy_soldier_idle_7.png",
       "character": "enemy_soldier",
       "tag": "idle",
       "frame": null
     },
     "enemy_soldier_shoot_1": {
-      "path": "sprites\\enemy_soldier_shoot_1.png",
+      "path": "assets/sprites/enemy_soldier_shoot_1.png",
       "character": "enemy_soldier",
       "tag": "shoot",
       "frame": null
     },
     "enemy_soldier_shoot_2": {
-      "path": "sprites\\enemy_soldier_shoot_2.png",
+      "path": "assets/sprites/enemy_soldier_shoot_2.png",
       "character": "enemy_soldier",
       "tag": "shoot",
       "frame": null
     },
     "enemy_soldier_shoot_3": {
-      "path": "sprites\\enemy_soldier_shoot_3.png",
+      "path": "assets/sprites/enemy_soldier_shoot_3.png",
       "character": "enemy_soldier",
       "tag": "shoot",
       "frame": null
     },
     "enemy_soldier_walk_1": {
-      "path": "sprites\\enemy_soldier_walk_1.png",
+      "path": "assets/sprites/enemy_soldier_walk_1.png",
       "character": "enemy_soldier",
       "tag": "walk",
       "frame": null
     },
     "enemy_soldier_walk_2": {
-      "path": "sprites\\enemy_soldier_walk_2.png",
+      "path": "assets/sprites/enemy_soldier_walk_2.png",
       "character": "enemy_soldier",
       "tag": "walk",
       "frame": null
     },
     "enemy_soldier_walk_3": {
-      "path": "sprites\\enemy_soldier_walk_3.png",
+      "path": "assets/sprites/enemy_soldier_walk_3.png",
       "character": "enemy_soldier",
       "tag": "walk",
       "frame": null
     },
     "enemy_soldier_walk_4": {
-      "path": "sprites\\enemy_soldier_walk_4.png",
+      "path": "assets/sprites/enemy_soldier_walk_4.png",
       "character": "enemy_soldier",
       "tag": "walk",
       "frame": null
     },
     "enemy_soldier_walk_5": {
-      "path": "sprites\\enemy_soldier_walk_5.png",
+      "path": "assets/sprites/enemy_soldier_walk_5.png",
       "character": "enemy_soldier",
       "tag": "walk",
       "frame": null
     },
     "enemy_tank_attack1_1": {
-      "path": "sprites\\enemy_tank_attack1_1.png",
+      "path": "assets/sprites/enemy_tank_attack1_1.png",
       "character": "enemy_tank",
       "tag": "attack",
       "frame": null
     },
     "enemy_tank_attack1_2": {
-      "path": "sprites\\enemy_tank_attack1_2.png",
+      "path": "assets/sprites/enemy_tank_attack1_2.png",
       "character": "enemy_tank",
       "tag": "attack",
       "frame": null
     },
     "enemy_tank_attack1_3": {
-      "path": "sprites\\enemy_tank_attack1_3.png",
+      "path": "assets/sprites/enemy_tank_attack1_3.png",
       "character": "enemy_tank",
       "tag": "attack",
       "frame": null
     },
     "enemy_tank_attack2_1": {
-      "path": "sprites\\enemy_tank_attack2_1.png",
+      "path": "assets/sprites/enemy_tank_attack2_1.png",
       "character": "enemy_tank",
       "tag": "attack",
       "frame": null
     },
     "enemy_tank_attack2_2": {
-      "path": "sprites\\enemy_tank_attack2_2.png",
+      "path": "assets/sprites/enemy_tank_attack2_2.png",
       "character": "enemy_tank",
       "tag": "attack",
       "frame": null
     },
     "enemy_tank_attack2_3": {
-      "path": "sprites\\enemy_tank_attack2_3.png",
+      "path": "assets/sprites/enemy_tank_attack2_3.png",
       "character": "enemy_tank",
       "tag": "attack",
       "frame": null
     },
     "enemy_tank_death_1": {
-      "path": "sprites\\enemy_tank_death_1.png",
+      "path": "assets/sprites/enemy_tank_death_1.png",
       "character": "enemy_tank",
       "tag": "death",
       "frame": null
     },
     "enemy_tank_death_2": {
-      "path": "sprites\\enemy_tank_death_2.png",
+      "path": "assets/sprites/enemy_tank_death_2.png",
       "character": "enemy_tank",
       "tag": "death",
       "frame": null
     },
     "enemy_tank_death_3": {
-      "path": "sprites\\enemy_tank_death_3.png",
+      "path": "assets/sprites/enemy_tank_death_3.png",
       "character": "enemy_tank",
       "tag": "death",
       "frame": null
     },
     "enemy_tank_death_4": {
-      "path": "sprites\\enemy_tank_death_4.png",
+      "path": "assets/sprites/enemy_tank_death_4.png",
       "character": "enemy_tank",
       "tag": "death",
       "frame": null
     },
     "enemy_tank_hit_1": {
-      "path": "sprites\\enemy_tank_hit_1.png",
+      "path": "assets/sprites/enemy_tank_hit_1.png",
       "character": "enemy_tank",
       "tag": "hit",
       "frame": null
     },
     "enemy_tank_hit_2": {
-      "path": "sprites\\enemy_tank_hit_2.png",
+      "path": "assets/sprites/enemy_tank_hit_2.png",
       "character": "enemy_tank",
       "tag": "hit",
       "frame": null
     },
     "enemy_tank_hit_3": {
-      "path": "sprites\\enemy_tank_hit_3.png",
+      "path": "assets/sprites/enemy_tank_hit_3.png",
       "character": "enemy_tank",
       "tag": "hit",
       "frame": null
     },
     "enemy_tank_hit_4": {
-      "path": "sprites\\enemy_tank_hit_4.png",
+      "path": "assets/sprites/enemy_tank_hit_4.png",
       "character": "enemy_tank",
       "tag": "hit",
       "frame": null
     },
     "enemy_tank_idle_1": {
-      "path": "sprites\\enemy_tank_idle_1.png",
+      "path": "assets/sprites/enemy_tank_idle_1.png",
       "character": "enemy_tank",
       "tag": "idle",
       "frame": null
     },
     "enemy_tank_idle_2": {
-      "path": "sprites\\enemy_tank_idle_2.png",
+      "path": "assets/sprites/enemy_tank_idle_2.png",
       "character": "enemy_tank",
       "tag": "idle",
       "frame": null
     },
     "enemy_tank_idle_3": {
-      "path": "sprites\\enemy_tank_idle_3.png",
+      "path": "assets/sprites/enemy_tank_idle_3.png",
       "character": "enemy_tank",
       "tag": "idle",
       "frame": null
     },
     "enemy_tank_idle_4": {
-      "path": "sprites\\enemy_tank_idle_4.png",
+      "path": "assets/sprites/enemy_tank_idle_4.png",
       "character": "enemy_tank",
       "tag": "idle",
       "frame": null
     },
-    "grenade_explode_1": {
-      "path": "sprites\\grenade_explode_1.png",
-      "character": "grenade",
-      "tag": "explode",
-      "frame": null
-    },
-    "grenade_explode_ground": {
-      "path": "sprites\\grenade_explode_ground.png",
-      "character": "grenade",
-      "tag": "explode_ground",
-      "frame": null
-    },
-    "grenade_idle_1": {
-      "path": "sprites\\grenade_idle_1.png",
-      "character": "grenade",
-      "tag": "idle",
-      "frame": null
-    },
-    "grenade_throw_1": {
-      "path": "sprites\\grenade_throw_1.png",
-      "character": "grenade",
-      "tag": "throw",
-      "frame": null
-    },
-    "grenade_throw_2": {
-      "path": "sprites\\grenade_throw_2.png",
-      "character": "grenade",
-      "tag": "throw",
-      "frame": null
-    },
-    "havoc_sheet": {
-      "path": "sprites\\havoc_sheet.png",
-      "character": "havoc",
-      "tag": "sheet",
-      "frame": null
-    },
-    "helicopter_ascending1": {
-      "path": "sprites\\helicopter_ascending1.png",
-      "character": "helicopter",
-      "tag": "ascending",
-      "frame": null
-    },
-    "helicopter_ascending2": {
-      "path": "sprites\\helicopter_ascending2.png",
-      "character": "helicopter",
-      "tag": "ascending",
-      "frame": null
-    },
-    "helicopter_ascending3": {
-      "path": "sprites\\helicopter_ascending3.png",
-      "character": "helicopter",
-      "tag": "ascending",
-      "frame": null
-    },
-    "helicopter_ascending4": {
-      "path": "sprites\\helicopter_ascending4.png",
-      "character": "helicopter",
-      "tag": "ascending",
-      "frame": null
-    },
-    "helicopter_ascending5": {
-      "path": "sprites\\helicopter_ascending5.png",
-      "character": "helicopter",
-      "tag": "ascending",
-      "frame": null
-    },
-    "helicopter_damage1": {
-      "path": "sprites\\helicopter_damage1.png",
-      "character": "helicopter",
-      "tag": "damage",
-      "frame": null
-    },
-    "helicopter_damage2": {
-      "path": "sprites\\helicopter_damage2.png",
-      "character": "helicopter",
-      "tag": "damage",
-      "frame": null
-    },
-    "helicopter_damage3": {
-      "path": "sprites\\helicopter_damage3.png",
-      "character": "helicopter",
-      "tag": "damage",
-      "frame": null
-    },
-    "helicopter_damage4": {
-      "path": "sprites\\helicopter_damage4.png",
-      "character": "helicopter",
-      "tag": "damage",
-      "frame": null
-    },
-    "helicopter_damage5": {
-      "path": "sprites\\helicopter_damage5.png",
-      "character": "helicopter",
-      "tag": "damage",
-      "frame": null
-    },
-    "helicopter_damage6": {
-      "path": "sprites\\helicopter_damage6.png",
-      "character": "helicopter",
-      "tag": "damage",
-      "frame": null
-    },
-    "helicopter_descending1": {
-      "path": "sprites\\helicopter_descending1.png",
-      "character": "helicopter",
-      "tag": "descending",
-      "frame": null
-    },
-    "helicopter_descending2": {
-      "path": "sprites\\helicopter_descending2.png",
-      "character": "helicopter",
-      "tag": "descending",
-      "frame": null
-    },
-    "helicopter_descending3": {
-      "path": "sprites\\helicopter_descending3.png",
-      "character": "helicopter",
-      "tag": "descending",
-      "frame": null
-    },
-    "helicopter_descending4": {
-      "path": "sprites\\helicopter_descending4.png",
-      "character": "helicopter",
-      "tag": "descending",
-      "frame": null
-    },
-    "helicopter_descending5": {
-      "path": "sprites\\helicopter_descending5.png",
-      "character": "helicopter",
-      "tag": "descending",
-      "frame": null
-    },
     "helicopter_hover1": {
-      "path": "sprites\\helicopter_hover1.png",
+      "path": "assets/sprites/helicopter_hover1.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
     "helicopter_hover2": {
-      "path": "sprites\\helicopter_hover2.png",
+      "path": "assets/sprites/helicopter_hover2.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
     "helicopter_hover3": {
-      "path": "sprites\\helicopter_hover3.png",
+      "path": "assets/sprites/helicopter_hover3.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
     "helicopter_hover4": {
-      "path": "sprites\\helicopter_hover4.png",
+      "path": "assets/sprites/helicopter_hover4.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
     "helicopter_hover5": {
-      "path": "sprites\\helicopter_hover5.png",
+      "path": "assets/sprites/helicopter_hover5.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
     "helicopter_hover6": {
-      "path": "sprites\\helicopter_hover6.png",
+      "path": "assets/sprites/helicopter_hover6.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
     "helicopter_hover7": {
-      "path": "sprites\\helicopter_hover7.png",
+      "path": "assets/sprites/helicopter_hover7.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
     "helicopter_hover8": {
-      "path": "sprites\\helicopter_hover8.png",
+      "path": "assets/sprites/helicopter_hover8.png",
       "character": "helicopter",
       "tag": "hover",
       "frame": null
     },
-    "helicopter_minigun_fire1": {
-      "path": "sprites\\helicopter_minigun_fire1.png",
-      "character": "helicopter",
-      "tag": "minigun_fire",
-      "frame": null
-    },
-    "helicopter_minigun_fire2": {
-      "path": "sprites\\helicopter_minigun_fire2.png",
-      "character": "helicopter",
-      "tag": "minigun_fire",
-      "frame": null
-    },
-    "helicopter_minigun_fire3": {
-      "path": "sprites\\helicopter_minigun_fire3.png",
-      "character": "helicopter",
-      "tag": "minigun_fire",
-      "frame": null
-    },
-    "helicopter_rocket_fire1": {
-      "path": "sprites\\helicopter_rocket_fire1.png",
-      "character": "helicopter",
-      "tag": "rocket_fire",
-      "frame": null
-    },
-    "helicopter_rocket_fire2": {
-      "path": "sprites\\helicopter_rocket_fire2.png",
-      "character": "helicopter",
-      "tag": "rocket_fire",
-      "frame": null
-    },
-    "helicopter_rocket_fire3": {
-      "path": "sprites\\helicopter_rocket_fire3.png",
-      "character": "helicopter",
-      "tag": "rocket_fire",
-      "frame": null
-    },
-    "helicopter_strafing_left1": {
-      "path": "sprites\\helicopter_strafing_left1.png",
-      "character": "helicopter",
-      "tag": "strafing_left",
-      "frame": null
-    },
-    "helicopter_strafing_left2": {
-      "path": "sprites\\helicopter_strafing_left2.png",
-      "character": "helicopter",
-      "tag": "strafing_left",
-      "frame": null
-    },
-    "helicopter_strafing_left3": {
-      "path": "sprites\\helicopter_strafing_left3.png",
-      "character": "helicopter",
-      "tag": "strafing_left",
-      "frame": null
-    },
-    "helicopter_strafing_left4": {
-      "path": "sprites\\helicopter_strafing_left4.png",
-      "character": "helicopter",
-      "tag": "strafing_left",
-      "frame": null
-    },
-    "helicopter_strafing_left5": {
-      "path": "sprites\\helicopter_strafing_left5.png",
-      "character": "helicopter",
-      "tag": "strafing_left",
-      "frame": null
-    },
-    "helicopter_strafing_left6": {
-      "path": "sprites\\helicopter_strafing_left6.png",
-      "character": "helicopter",
-      "tag": "strafing_left",
-      "frame": null
-    },
-    "helicopter_strafing_right1": {
-      "path": "sprites\\helicopter_strafing_right1.png",
-      "character": "helicopter",
-      "tag": "strafing_right",
-      "frame": null
-    },
-    "helicopter_strafing_right2": {
-      "path": "sprites\\helicopter_strafing_right2.png",
-      "character": "helicopter",
-      "tag": "strafing_right",
-      "frame": null
-    },
-    "helicopter_strafing_right3": {
-      "path": "sprites\\helicopter_strafing_right3.png",
-      "character": "helicopter",
-      "tag": "strafing_right",
-      "frame": null
-    },
-    "helicopter_strafing_right4": {
-      "path": "sprites\\helicopter_strafing_right4.png",
-      "character": "helicopter",
-      "tag": "strafing_right",
-      "frame": null
-    },
     "marewik_crouch": {
-      "path": "sprites\\marewik_crouch.png",
+      "path": "assets/sprites/marewik_crouch.png",
       "character": "marewik",
       "tag": "crouch",
       "frame": null
     },
     "marewik_crouch1": {
-      "path": "sprites\\marewik_crouch1.png",
+      "path": "assets/sprites/marewik_crouch1.png",
       "character": "marewik",
       "tag": "crouch",
       "frame": null
     },
     "marewik_crouch2": {
-      "path": "sprites\\marewik_crouch2.png",
+      "path": "assets/sprites/marewik_crouch2.png",
       "character": "marewik",
       "tag": "crouch",
       "frame": null
     },
     "marewik_crouch3": {
-      "path": "sprites\\marewik_crouch3.png",
+      "path": "assets/sprites/marewik_crouch3.png",
       "character": "marewik",
       "tag": "crouch",
       "frame": null
     },
     "marewik_crouch4": {
-      "path": "sprites\\marewik_crouch4.png",
+      "path": "assets/sprites/marewik_crouch4.png",
       "character": "marewik",
       "tag": "crouch",
       "frame": null
     },
     "marewik_crouch_shoot1": {
-      "path": "sprites\\marewik_crouch_shoot1.png",
+      "path": "assets/sprites/marewik_crouch_shoot1.png",
       "character": "marewik",
       "tag": "crouch_shoot",
       "frame": null
     },
     "marewik_crouch_shoot2": {
-      "path": "sprites\\marewik_crouch_shoot2.png",
+      "path": "assets/sprites/marewik_crouch_shoot2.png",
       "character": "marewik",
       "tag": "crouch_shoot",
       "frame": null
     },
     "marewik_crouch_shoot3": {
-      "path": "sprites\\marewik_crouch_shoot3.png",
+      "path": "assets/sprites/marewik_crouch_shoot3.png",
       "character": "marewik",
       "tag": "crouch_shoot",
       "frame": null
     },
     "marewik_explosion1": {
-      "path": "sprites\\marewik_explosion1.png",
+      "path": "assets/sprites/marewik_explosion1.png",
       "character": "marewik",
       "tag": "explosion",
       "frame": null
     },
     "marewik_explosion2": {
-      "path": "sprites\\marewik_explosion2.png",
+      "path": "assets/sprites/marewik_explosion2.png",
       "character": "marewik",
       "tag": "explosion",
       "frame": null
     },
     "marewik_explosion3": {
-      "path": "sprites\\marewik_explosion3.png",
+      "path": "assets/sprites/marewik_explosion3.png",
       "character": "marewik",
       "tag": "explosion",
       "frame": null
     },
-    "marewik_idle": {
-      "path": "sprites\\marewik_idle.png",
-      "character": "marewik",
-      "tag": "idle",
-      "frame": null
-    },
     "marewik_idle1": {
-      "path": "sprites\\marewik_idle1.png",
+      "path": "assets/sprites/marewik_idle1.png",
       "character": "marewik",
       "tag": "idle",
       "frame": null
     },
     "marewik_idle2": {
-      "path": "sprites\\marewik_idle2.png",
+      "path": "assets/sprites/marewik_idle2.png",
       "character": "marewik",
       "tag": "idle",
       "frame": null
     },
     "marewik_idle3": {
-      "path": "sprites\\marewik_idle3.png",
+      "path": "assets/sprites/marewik_idle3.png",
       "character": "marewik",
       "tag": "idle",
       "frame": null
     },
     "marewik_idle4": {
-      "path": "sprites\\marewik_idle4.png",
+      "path": "assets/sprites/marewik_idle4.png",
       "character": "marewik",
       "tag": "idle",
       "frame": null
     },
     "marewik_idle5": {
-      "path": "sprites\\marewik_idle5.png",
+      "path": "assets/sprites/marewik_idle5.png",
       "character": "marewik",
       "tag": "idle",
       "frame": null
     },
-    "marewik_jump": {
-      "path": "sprites\\marewik_jump.png",
-      "character": "marewik",
-      "tag": "jump",
-      "frame": null
-    },
     "marewik_jump1": {
-      "path": "sprites\\marewik_jump1.png",
+      "path": "assets/sprites/marewik_jump1.png",
       "character": "marewik",
       "tag": "jump",
       "frame": null
     },
     "marewik_jump2": {
-      "path": "sprites\\marewik_jump2.png",
+      "path": "assets/sprites/marewik_jump2.png",
       "character": "marewik",
       "tag": "jump",
       "frame": null
     },
     "marewik_jump3": {
-      "path": "sprites\\marewik_jump3.png",
+      "path": "assets/sprites/marewik_jump3.png",
       "character": "marewik",
       "tag": "jump",
       "frame": null
     },
     "marewik_jump4": {
-      "path": "sprites\\marewik_jump4.png",
+      "path": "assets/sprites/marewik_jump4.png",
       "character": "marewik",
       "tag": "jump",
       "frame": null
     },
     "marewik_muzzle1": {
-      "path": "sprites\\marewik_muzzle1.png",
+      "path": "assets/sprites/marewik_muzzle1.png",
       "character": "marewik",
       "tag": "muzzle",
       "frame": null
     },
     "marewik_muzzle2": {
-      "path": "sprites\\marewik_muzzle2.png",
+      "path": "assets/sprites/marewik_muzzle2.png",
       "character": "marewik",
       "tag": "muzzle",
       "frame": null
     },
     "marewik_ring": {
-      "path": "sprites\\marewik_ring.png",
+      "path": "assets/sprites/marewik_ring.png",
       "character": "marewik",
       "tag": "ring",
       "frame": null
     },
     "marewik_run1": {
-      "path": "sprites\\marewik_run1.png",
+      "path": "assets/sprites/marewik_run1.png",
       "character": "marewik",
       "tag": "run",
       "frame": null
     },
     "marewik_run2": {
-      "path": "sprites\\marewik_run2.png",
+      "path": "assets/sprites/marewik_run2.png",
       "character": "marewik",
       "tag": "run",
       "frame": null
     },
     "marewik_run3": {
-      "path": "sprites\\marewik_run3.png",
+      "path": "assets/sprites/marewik_run3.png",
       "character": "marewik",
       "tag": "run",
       "frame": null
     },
     "marewik_run4": {
-      "path": "sprites\\marewik_run4.png",
+      "path": "assets/sprites/marewik_run4.png",
       "character": "marewik",
       "tag": "run",
       "frame": null
     },
     "marewik_run5": {
-      "path": "sprites\\marewik_run5.png",
+      "path": "assets/sprites/marewik_run5.png",
       "character": "marewik",
       "tag": "run",
       "frame": null
     },
-    "marewik_shoot": {
-      "path": "sprites\\marewik_shoot.png",
-      "character": "marewik",
-      "tag": "shoot",
-      "frame": null
-    },
     "marewik_shoot1": {
-      "path": "sprites\\marewik_shoot1.png",
+      "path": "assets/sprites/marewik_shoot1.png",
       "character": "marewik",
       "tag": "shoot",
       "frame": null
     },
     "marewik_shoot2": {
-      "path": "sprites\\marewik_shoot2.png",
+      "path": "assets/sprites/marewik_shoot2.png",
       "character": "marewik",
       "tag": "shoot",
       "frame": null
     },
     "marewik_shoot3": {
-      "path": "sprites\\marewik_shoot3.png",
-      "character": "marewik",
-      "tag": "shoot",
-      "frame": null
-    },
-    "marewik_shoot4": {
-      "path": "sprites\\marewik_shoot4.png",
-      "character": "marewik",
-      "tag": "shoot",
-      "frame": null
-    },
-    "marewik_shoot5": {
-      "path": "sprites\\marewik_shoot5.png",
+      "path": "assets/sprites/marewik_shoot3.png",
       "character": "marewik",
       "tag": "shoot",
       "frame": null
     },
     "player_tank_destroyed": {
-      "path": "sprites\\player_tank_destroyed.png",
+      "path": "assets/sprites/player_tank_destroyed.png",
       "character": "player_tank",
       "tag": "destroyed",
       "frame": null
     },
     "player_tank_fire_1": {
-      "path": "sprites\\player_tank_fire_1.png",
+      "path": "assets/sprites/player_tank_fire_1.png",
       "character": "player_tank",
       "tag": "fire",
       "frame": null
     },
     "player_tank_fire_2": {
-      "path": "sprites\\player_tank_fire_2.png",
+      "path": "assets/sprites/player_tank_fire_2.png",
       "character": "player_tank",
       "tag": "fire",
       "frame": null
     },
     "player_tank_fire_3": {
-      "path": "sprites\\player_tank_fire_3.png",
+      "path": "assets/sprites/player_tank_fire_3.png",
       "character": "player_tank",
       "tag": "fire",
       "frame": null
     },
     "player_tank_hit_1": {
-      "path": "sprites\\player_tank_hit_1.png",
+      "path": "assets/sprites/player_tank_hit_1.png",
       "character": "player_tank",
       "tag": "hit",
       "frame": null
     },
     "player_tank_hit_2": {
-      "path": "sprites\\player_tank_hit_2.png",
+      "path": "assets/sprites/player_tank_hit_2.png",
       "character": "player_tank",
       "tag": "hit",
       "frame": null
     },
     "player_tank_hit_3": {
-      "path": "sprites\\player_tank_hit_3.png",
+      "path": "assets/sprites/player_tank_hit_3.png",
       "character": "player_tank",
       "tag": "hit",
       "frame": null
     },
     "player_tank_hit_4": {
-      "path": "sprites\\player_tank_hit_4.png",
+      "path": "assets/sprites/player_tank_hit_4.png",
       "character": "player_tank",
       "tag": "hit",
       "frame": null
     },
     "player_tank_idle_1": {
-      "path": "sprites\\player_tank_idle_1.png",
+      "path": "assets/sprites/player_tank_idle_1.png",
       "character": "player_tank",
       "tag": "idle",
       "frame": null
     },
     "player_tank_idle_2": {
-      "path": "sprites\\player_tank_idle_2.png",
+      "path": "assets/sprites/player_tank_idle_2.png",
       "character": "player_tank",
       "tag": "idle",
       "frame": null
     },
     "player_tank_idle_3": {
-      "path": "sprites\\player_tank_idle_3.png",
+      "path": "assets/sprites/player_tank_idle_3.png",
       "character": "player_tank",
       "tag": "idle",
       "frame": null
     },
-    "player_tank_mg_1": {
-      "path": "sprites\\player_tank_mg_1.png",
-      "character": "player_tank",
-      "tag": "mg",
-      "frame": null
-    },
-    "player_tank_mg_2": {
-      "path": "sprites\\player_tank_mg_2.png",
-      "character": "player_tank",
-      "tag": "mg",
-      "frame": null
-    },
-    "player_tank_mg_3": {
-      "path": "sprites\\player_tank_mg_3.png",
-      "character": "player_tank",
-      "tag": "mg",
-      "frame": null
-    },
-    "player_tank_mg_4": {
-      "path": "sprites\\player_tank_mg_4.png",
-      "character": "player_tank",
-      "tag": "mg",
-      "frame": null
-    },
-    "player_tank_mg_5": {
-      "path": "sprites\\player_tank_mg_5.png",
-      "character": "player_tank",
-      "tag": "mg",
-      "frame": null
-    },
     "player_tank_move_1": {
-      "path": "sprites\\player_tank_move_1.png",
+      "path": "assets/sprites/player_tank_move_1.png",
       "character": "player_tank",
       "tag": "move",
       "frame": null
     },
     "player_tank_move_2": {
-      "path": "sprites\\player_tank_move_2.png",
+      "path": "assets/sprites/player_tank_move_2.png",
       "character": "player_tank",
       "tag": "move",
       "frame": null
     },
     "player_tank_move_3": {
-      "path": "sprites\\player_tank_move_3.png",
+      "path": "assets/sprites/player_tank_move_3.png",
       "character": "player_tank",
       "tag": "move",
       "frame": null
     },
-    "pocikski_processed": {
-      "path": "sprites\\pocikski_processed.png",
-      "character": "pocikski",
-      "tag": "processed",
-      "frame": null
-    },
     "prisoner_idle_1": {
-      "path": "sprites\\prisoner_idle_1.png",
+      "path": "assets/sprites/prisoner_idle_1.png",
       "character": "prisoner",
       "tag": "idle",
       "frame": null
     },
     "prisoner_idle_2": {
-      "path": "sprites\\prisoner_idle_2.png",
+      "path": "assets/sprites/prisoner_idle_2.png",
       "character": "prisoner",
       "tag": "idle",
       "frame": null
     },
     "prisoner_idle_3": {
-      "path": "sprites\\prisoner_idle_3.png",
+      "path": "assets/sprites/prisoner_idle_3.png",
       "character": "prisoner",
       "tag": "idle",
       "frame": null
     },
     "prisoner_idle_4": {
-      "path": "sprites\\prisoner_idle_4.png",
+      "path": "assets/sprites/prisoner_idle_4.png",
       "character": "prisoner",
       "tag": "idle",
       "frame": null
     },
     "prisoner_idle_5": {
-      "path": "sprites\\prisoner_idle_5.png",
+      "path": "assets/sprites/prisoner_idle_5.png",
       "character": "prisoner",
       "tag": "idle",
       "frame": null
     },
     "prisoner_release_1": {
-      "path": "sprites\\prisoner_release_1.png",
+      "path": "assets/sprites/prisoner_release_1.png",
       "character": "prisoner",
       "tag": "release",
       "frame": null
     },
     "prisoner_release_2": {
-      "path": "sprites\\prisoner_release_2.png",
+      "path": "assets/sprites/prisoner_release_2.png",
       "character": "prisoner",
       "tag": "release",
       "frame": null
     },
     "prisoner_release_3": {
-      "path": "sprites\\prisoner_release_3.png",
+      "path": "assets/sprites/prisoner_release_3.png",
       "character": "prisoner",
       "tag": "release",
       "frame": null
     },
     "prisoner_release_4": {
-      "path": "sprites\\prisoner_release_4.png",
+      "path": "assets/sprites/prisoner_release_4.png",
       "character": "prisoner",
       "tag": "release",
       "frame": null
     },
     "prisoner_release_5": {
-      "path": "sprites\\prisoner_release_5.png",
+      "path": "assets/sprites/prisoner_release_5.png",
       "character": "prisoner",
       "tag": "release",
       "frame": null
     },
     "prisoner_walk_1": {
-      "path": "sprites\\prisoner_walk_1.png",
+      "path": "assets/sprites/prisoner_walk_1.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "prisoner_walk_2": {
-      "path": "sprites\\prisoner_walk_2.png",
+      "path": "assets/sprites/prisoner_walk_2.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "prisoner_walk_3": {
-      "path": "sprites\\prisoner_walk_3.png",
+      "path": "assets/sprites/prisoner_walk_3.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "prisoner_walk_4": {
-      "path": "sprites\\prisoner_walk_4.png",
+      "path": "assets/sprites/prisoner_walk_4.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "prisoner_walk_5": {
-      "path": "sprites\\prisoner_walk_5.png",
+      "path": "assets/sprites/prisoner_walk_5.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "prisoner_walk_6": {
-      "path": "sprites\\prisoner_walk_6.png",
+      "path": "assets/sprites/prisoner_walk_6.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "prisoner_walk_7": {
-      "path": "sprites\\prisoner_walk_7.png",
+      "path": "assets/sprites/prisoner_walk_7.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "prisoner_walk_8": {
-      "path": "sprites\\prisoner_walk_8.png",
+      "path": "assets/sprites/prisoner_walk_8.png",
       "character": "prisoner",
       "tag": "walk",
       "frame": null
     },
     "projectile_rocket": {
-      "path": "sprites\\projectile_rocket.png",
+      "path": "assets/sprites/projectile_rocket.png",
       "character": "projectile",
       "tag": "rocket",
       "frame": null
     },
-    "sprite_001": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_001_f3d4b5dd.png",
+    "test_hero_idle_sprite_001_8091ea21": {
+      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmp34orbcmj/test_hero_idle_sprite_001_8091ea21.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_002": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_002_c966d52b.png",
+    "hero_hero_idle_sprite_001_f22765b5": {
+      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmpsep9m40f/hero_hero_idle_sprite_001_f22765b5.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_003": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_003_5f098172.png",
+    "test_hero_idle_sprite_001_f009c7ce": {
+      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmp7cc3ahau/test_hero_idle_sprite_001_f009c7ce.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_004": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_004_7f5c1c1c.png",
+    "hero_hero_idle_sprite_001_fa087db9": {
+      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmpfqoshlzt/hero_hero_idle_sprite_001_fa087db9.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_005": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_005_a9b50ae7.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_006": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_006_fd2c7586.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_007": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_007_a89e0fe4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_008": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_008_73400481.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_009": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_009_f5e1fb1e.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_010": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_010_2a44e503.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_011": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_011_70f405bc.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_012": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_012_2e0246e1.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_013": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_013_9846dde3.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_014": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_014_473f4cbb.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_015": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_015_39d50f94.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_016": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_016_f0ef7708.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_017": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_017_ede43549.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_018": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_018_cf954284.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_019": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_019_6317a27c.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_020": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_020_f781ae17.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_021": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_021_1be4d4da.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_022": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_022_90d66068.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_023": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_023_ae28fcb9.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_024": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_024_7a854f5e.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_025": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_025_3e0b73a7.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_026": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_026_bc795d27.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_027": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_027_d8c79859.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_028": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_028_fe7f2368.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_029": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_029_e9a5379d.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_030": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_030_f8c283e2.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_031": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_031_ee16c61c.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_032": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_032_8c97bb17.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_033": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_033_9465f051.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_034": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_034_7069334b.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_035": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_035_9fde2474.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_036": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_036_ce05e225.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_037": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_037_812b35e2.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_038": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_038_8d412cfd.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_039": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_039_863c7412.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_040": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_040_637c03e3.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_041": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_041_bae47a82.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_042": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_042_87c89232.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_043": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_043_4a46df47.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_044": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_044_bf8bd427.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_045": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_045_8523e705.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_046": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_046_878d8b77.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_047": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_047_40c7e7bf.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_048": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_048_0bcb2ff7.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_049": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_049_152d5310.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_050": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_050_1557c8fe.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_051": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_051_cb73a4b1.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_052": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_052_3166b833.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_053": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_053_60862cc4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_054": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_054_43500ff3.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_055": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_055_25eb3bc8.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_056": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_056_394d5586.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_057": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_057_bcfe80b2.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_058": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_058_9e8e03fb.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_059": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_059_70303911.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_060": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_060_7f62fd47.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_061": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_061_1b7deff4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_062": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_062_b62c3d04.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_063": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_063_7153ca42.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_064": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_064_95597504.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_065": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_065_8e5316bc.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_066": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_066_9f931fa4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_067": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_067_cdae44ed.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_068": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_068_a993c89f.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_069": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_069_66e05b4e.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_070": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_070_be9a6f46.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_071": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_071_816bffe1.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_072": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_072_8b671e51.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_073": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_073_2fb89c35.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_074": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_074_18ec2f2e.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_075": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_075_e03da4b4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_076": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_076_ca7a6f8a.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_077": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_077_f56ed94d.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_078": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_078_a477f464.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_079": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_079_acb728c0.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_080": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_080_42995dfc.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_081": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_081_ae119685.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_082": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_082_87988a5e.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_083": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_083_b3500dfa.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_084": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_084_a4a06152.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_085": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_085_5ab5c05d.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_086": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_086_d8b34d6b.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_087": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_087_0e758b4c.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_088": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_088_e007fbb4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_089": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_089_0c940142.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_090": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_090_16ee1c72.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_091": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_091_5e4d3ec0.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_092": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_092_96bcd97f.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_093": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_093_caddfc72.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_094": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_094_ac4700a1.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_095": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_095_88c88747.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_096": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_096_6e7dadfe.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_097": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_097_b475e250.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_098": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_098_285ebbd5.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_099": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_099_aa1da645.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_100": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_100_8a8159af.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_101": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_101_47586348.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_102": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_102_9e3f7be4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_103": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_103_3cf0b18b.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_104": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_104_c3a8c0cc.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_105": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_105_69bf1fc2.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_106": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_106_5c849f0c.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_107": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_107_63dfc336.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_108": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_108_c3285a92.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_109": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_109_47fd1b1a.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_110": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_110_a3963cae.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_111": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_111_943ea09e.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_112": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_112_8a31b310.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_113": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_113_fb044e6c.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_114": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_114_389656c4.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_115": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_115_b53fd665.png",
-      "character": "hero",
+    "havoc_idle1": {
+      "path": "assets/sprites/havoc_frames/havoc_idle_1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_116": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_116_e9b829df.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_117": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_117_6aeb21cd.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_118": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_118_fede1fe1.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_119": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_119_6862f96a.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_120": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_120_ebef7b24.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_121": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_121_c60398dc.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_122": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_122_8882ece2.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_123": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_123_1733f2f7.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_124": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_124_9d499ae0.png",
-      "character": "hero",
-      "tag": "idle",
-      "frame": null
-    },
-    "sprite_125": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_125_5bd9bdb3.png",
-      "character": "hero",
+    "havoc_idle2": {
+      "path": "assets/sprites/havoc_frames/havoc_idle_2.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_126": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_126_6f5e63da.png",
-      "character": "hero",
+    "havoc_idle3": {
+      "path": "assets/sprites/havoc_frames/havoc_idle_3.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_127": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_127_0a7ceca5.png",
-      "character": "hero",
+    "havoc_idle4": {
+      "path": "assets/sprites/havoc_frames/havoc_idle_4.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_128": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_128_ea925bae.png",
-      "character": "hero",
+    "havoc_idle5": {
+      "path": "assets/sprites/havoc_frames/havoc_idle_5.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_129": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_129_ad125d50.png",
-      "character": "hero",
+    "havoc_idle6": {
+      "path": "assets/sprites/havoc_frames/havoc_idle_6.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_130": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_130_64fe94a1.png",
+    "test_hero_idle_sprite_001_780f91f6": {
+      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmp_6nik1n3/test_hero_idle_sprite_001_780f91f6.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_131": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_131_dd6b2bbf.png",
+    "hero_hero_idle_sprite_001_4f7fce75": {
+      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmph6cezun3/hero_hero_idle_sprite_001_4f7fce75.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_132": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_132_4c6a6ec0.png",
+    "test_hero_idle_sprite_001_6dd3d162": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpv11qem28/test_hero_idle_sprite_001_6dd3d162.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_133": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_133_d8450eca.png",
+    "hero_hero_idle_sprite_001_08019c15": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpsu2j2cbu/hero_hero_idle_sprite_001_08019c15.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "sprite_134": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_134_357c0bc5.png",
-      "character": "hero",
+    "havoc_r1_c1": {
+      "path": "assets/sprites/havoc_r1_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_135": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_135_192bab72.png",
-      "character": "hero",
+    "havoc_r1_c2": {
+      "path": "assets/sprites/havoc_r1_c2.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_136": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_136_598d561a.png",
-      "character": "hero",
+    "havoc_r2_c1": {
+      "path": "assets/sprites/havoc_r2_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_137": {
-      "path": "assets/sprites/blazejek/hero/idle/sprite_sprite_137_808ff37c.png",
-      "character": "hero",
+    "havoc_r2_c2": {
+      "path": "assets/sprites/havoc_r2_c2.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_138": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_138_fc23ce11.png",
-      "character": "hero",
+    "havoc_r3_c1": {
+      "path": "assets/sprites/havoc_r3_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_139": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_139_3cd1ee77.png",
-      "character": "hero",
+    "havoc_r3_c2": {
+      "path": "assets/sprites/havoc_r3_c2.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_140": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_140_16f9c0a6.png",
-      "character": "hero",
+    "havoc_r3_c3": {
+      "path": "assets/sprites/havoc_r3_c3.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_141": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_141_93db869d.png",
-      "character": "hero",
+    "havoc_r3_c4": {
+      "path": "assets/sprites/havoc_r3_c4.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_142": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_142_2f1be4a0.png",
-      "character": "hero",
+    "havoc_r3_c5": {
+      "path": "assets/sprites/havoc_r3_c5.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_143": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_143_e185b16d.png",
-      "character": "hero",
+    "havoc_r3_c6": {
+      "path": "assets/sprites/havoc_r3_c6.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_144": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_144_5ba0ef4e.png",
-      "character": "hero",
+    "havoc_r4_c1": {
+      "path": "assets/sprites/havoc_r4_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_145": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_145_c6a5b7eb.png",
-      "character": "hero",
+    "havoc_r5_c1": {
+      "path": "assets/sprites/havoc_r5_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_146": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_146_5e760b7c.png",
-      "character": "hero",
+    "havoc_r5_c2": {
+      "path": "assets/sprites/havoc_r5_c2.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_147": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_147_89386d78.png",
-      "character": "hero",
+    "havoc_r5_c3": {
+      "path": "assets/sprites/havoc_r5_c3.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_148": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_148_067f4776.png",
-      "character": "hero",
+    "havoc_r5_c4": {
+      "path": "assets/sprites/havoc_r5_c4.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_149": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_149_41afd84a.png",
-      "character": "hero",
+    "havoc_r6_c1": {
+      "path": "assets/sprites/havoc_r6_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_150": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_150_187f3808.png",
-      "character": "hero",
+    "havoc_r7_c1": {
+      "path": "assets/sprites/havoc_r7_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "sprite_151": {
-      "path": "C:/AI/FPS/sprite-labeler/exports/hero/idle/sprite_sprite_151_98c02799.png",
-      "character": "hero",
+    "havoc_r8_c1": {
+      "path": "assets/sprites/havoc_r8_c1.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "test_hero_idle_sprite_001_5c43d8bb": {
-      "path": "C:/Users/sirda/AppData/Local/Temp/tmpi38zhtcl/test_hero_idle_sprite_001_5c43d8bb.png",
-      "character": "hero",
+    "havoc_r8_c2": {
+      "path": "assets/sprites/havoc_r8_c2.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "hero_hero_idle_sprite_001_0adc403a": {
-      "path": "C:/Users/sirda/AppData/Local/Temp/tmpoyzyv44q/hero_hero_idle_sprite_001_0adc403a.png",
-      "character": "hero",
+    "havoc_r8_c3": {
+      "path": "assets/sprites/havoc_r8_c3.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "test_hero_idle_sprite_001_612fa9df": {
-      "path": "C:/Users/sirda/AppData/Local/Temp/tmp49wnr9gc/test_hero_idle_sprite_001_612fa9df.png",
-      "character": "hero",
+    "havoc_r8_c4": {
+      "path": "assets/sprites/havoc_r8_c4.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "hero_hero_idle_sprite_001_8bf226b5": {
-      "path": "C:/Users/sirda/AppData/Local/Temp/tmpnvm2ffya/hero_hero_idle_sprite_001_8bf226b5.png",
-      "character": "hero",
+    "havoc_r8_c5": {
+      "path": "assets/sprites/havoc_r8_c5.png",
+      "character": "havoc",
       "tag": "idle",
       "frame": null
     },
-    "test_hero_idle_sprite_001_3707a827": {
-      "path": "C:/Users/sirda/AppData/Local/Temp/tmp_adtw5xp/test_hero_idle_sprite_001_3707a827.png",
+    "test_hero_idle_sprite_001_1a9a740a": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp1l3ad1p7/test_hero_idle_sprite_001_1a9a740a.png",
       "character": "hero",
       "tag": "idle",
       "frame": null
     },
-    "hero_hero_idle_sprite_001_7c42dc36": {
-      "path": "C:/Users/sirda/AppData/Local/Temp/tmpq7312hp_/hero_hero_idle_sprite_001_7c42dc36.png",
+    "hero_hero_idle_sprite_001_919bdacd": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp_212oghw/hero_hero_idle_sprite_001_919bdacd.png",
       "character": "hero",
       "tag": "idle",
       "frame": null

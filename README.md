@@ -132,7 +132,7 @@ BADZIEJEK zaliczona
 - `js/sun-config.js` — sun lens flare positions per sector (editable config). Edit `positions[]` to match sun positions on each background. Press **F1** in godmode to enable debug overlay and drag the sun with your mouse to fine-tune coordinates.
 - `assets/` — portraits, sprite frames, and audio
   - `assets/intro/title-screen.jpg` — intro screen image shown before hero selection
-  - `assets/sprites/havoc_frames/` — extracted Havoc frame PNGs (idle, cannon, missile, damaged, destroyed)
+  - `assets/sprites/havoc_sheet.png` — Havoc boss sprite sheet (6 idle frames with frame metadata in `assets/sprites/animations.json`)
 - `tests/unit_tests.html` — browser-based gameplay checks
 - `run_tests.ps1` — Windows static checks
 
