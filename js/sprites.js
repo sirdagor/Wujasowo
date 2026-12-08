@@ -27,8 +27,26 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 const SpriteSheet = {
   images: {},
 
-  load() {
-    const assets = {
+  async load() {
+    // Try to load unified sprite manifest; fall back to hardcoded asset map below
+    let manifestAssets = null;
+    try {
+      const resp = await fetch('assets/sprites/manifest.json');
+      if (resp.ok) {
+        const m = await resp.json();
+        manifestAssets = {};
+        for (const [key, info] of Object.entries(m.sprites || {})) {
+          manifestAssets[key] = info.path;
+        }
+        console.log('SpriteSheet: loaded manifest with', Object.keys(manifestAssets).length, 'entries');
+      } else {
+        throw new Error('manifest not ok');
+      }
+    } catch (e) {
+      console.warn('SpriteSheet: manifest load failed, using hardcoded paths:', e);
+    }
+
+    const assets = manifestAssets || {
       // Full-scene parallax plates (HUD in the source art is covered by the live HUD panel)
       background_savanna: 'assets/backgrounds/background_savanna.jpg',
       background_tropical_beach: 'assets/backgrounds/background_tropical_beach.jpg',
@@ -371,7 +389,7 @@ const SpriteSheet = {
   }
 };
 
-SpriteSheet.load();
+SpriteSheet.load().catch(e => console.warn('SpriteSheet load failed:', e));
 
 // Built-in pivot & scale metadata for Marewik (works immediately & on file://)
 const MAREWIK_SPRITE_META = {

@@ -179,6 +179,8 @@ async def load_sheet(file: UploadFile = File(...)):
             "id": str(uuid.uuid4()),
             "x": x, "y": y, "w": wd, "h": hgt,
             "name": f"sprite_{i+1:03d}",
+            "tag": "idle",
+            "character": "hero",
             "color": None,
         })
     save_session(session)
@@ -211,6 +213,8 @@ def detect(req: DetectRequest):
             "id": str(uuid.uuid4()),
             "x": x, "y": y, "w": wd, "h": hgt,
             "name": f"sprite_{i+1:03d}",
+            "tag": "idle",
+            "character": "hero",
             "color": None,
         })
     save_session(session)
@@ -273,6 +277,41 @@ def export(req: ExportRequest):
     manifest_path = base_dir / "manifest.json"
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump({"sprites": manifest, "base_dir": str(base_dir)}, f, ensure_ascii=False, indent=2)
+
+    # ── Aktualizuj manifest gry (assets/sprites/manifest.json) ──
+    # Klucz = nazwa boxa (np. badziejek_idle1), ktora gra uzywa w SpriteSheet.images[key]
+    game_manifest_path = Path(r'C:/AI/FPS/assets/sprites/manifest.json')
+    game_assets_dir = Path(r'C:/AI/FPS/assets')
+    game_manifest = {'sprites': {}}
+    if game_manifest_path.exists():
+        try:
+            with open(game_manifest_path, 'r', encoding='utf-8') as f:
+                game_manifest = json.load(f)
+        except Exception:
+            game_manifest = {'sprites': {}}
+
+    for b in req.boxes:
+        character = "".join(c for c in (b.character or "hero") if c.isalnum() or c in ("_", "-")) or "hero"
+        tag = "".join(c for c in (b.tag or "idle") if c.isalnum() or c in ("_", "-")) or "idle"
+        safe_name = "".join(c for c in b.name if c.isalnum() or c in ("_", "-")) or "sprite"
+        fname = f"{req.prefix}_{safe_name}_{b.id[:8]}.png"
+        fpath = base_dir / character / tag / fname
+
+        try:
+            rel_path = fpath.relative_to(game_assets_dir)
+        except ValueError:
+            rel_path = fpath
+        rel_path_str = str(rel_path).replace("\\", "/")
+
+        game_manifest['sprites'][safe_name] = {
+            "path": rel_path_str,
+            "character": character,
+            "tag": tag,
+            "frame": None,
+        }
+
+    with open(game_manifest_path, 'w', encoding='utf-8') as f:
+        json.dump(game_manifest, f, ensure_ascii=False, indent=2)
 
     return {"status": "ok", "out_dir": str(base_dir), "count": len(manifest), "manifest": manifest}
 

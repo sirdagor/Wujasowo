@@ -29,7 +29,18 @@
   <div class="flex gap-3 items-center flex-wrap">
     <label class="text-sm text-gray-400">Arkusz:</label>
     <input type="file" id="sheetInput" accept="image/*" class="ml-2 text-sm text-gray-300 bg-gray-700 border border-gray-600 rounded px-2 py-1">
+    
+    <!-- Tryb pracy -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Tryb:</span>
+      <div class="flex bg-gray-700 rounded border border-gray-600">
+        <button id="modeManual" class="px-3 py-1 text-xs bg-blue-600 text-white rounded-l border border-blue-500 font-medium">Ręczny</button>
+        <button id="modeAuto" class="px-3 py-1 text-xs text-gray-300 hover:text-white rounded-r">Automatyczny</button>
+      </div>
+    </div>
+
     <button id="detectBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykryj automatycznie</button>
+    <button id="clearAllBtn" class="bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Wyczyść wszystko</button>
     <label class="flex items-center gap-2 text-sm text-gray-400">
       Min. rozmiar: <input type="number" id="minSize" value="50" class="w-16 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center">
     </label>
@@ -52,6 +63,9 @@
     </label>
     <label class="flex items-center gap-1 text-sm text-gray-400">
       Prefiks: <input type="text" id="prefixInput" value="sprite" class="w-24 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
+    </label>
+    <label class="flex items-center gap-1 text-sm text-gray-400">
+      Folder docelowy: <input type="text" id="targetDirInput" value="" placeholder="np. C:/AI/FPS/assets/sprites" class="w-40 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
     </label>
     <button id="exportBtn" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykonaj (eksportuj PNG)</button>
   </div>
@@ -106,6 +120,23 @@
         <div>
           <label class="block text-xs text-gray-400 mb-1">Kolor</label>
           <input type="color" id="editColor" class="w-full h-10 rounded border-0 cursor-pointer">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Tag (animacja)</label>
+          <select id="editTag" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+            <option value="idle">idle</option>
+            <option value="run">run</option>
+            <option value="shoot">shoot</option>
+            <option value="jump">jump</option>
+            <option value="crouch">crouch</option>
+            <option value="hit">hit</option>
+            <option value="death">death</option>
+            <option value="attack">attack</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Postać / wróg</label>
+          <input type="text" id="editCharacter" value="hero" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. badziejek, havoc, enemy_tank">
         </div>
         <button id="applyEdit" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zastosuj</button>
       </div>

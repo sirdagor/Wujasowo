@@ -23,6 +23,7 @@ const els = {
   trimCb: document.getElementById("trimCb"),
   padInput: document.getElementById("padInput"),
   prefixInput: document.getElementById("prefixInput"),
+  targetDirInput: document.getElementById("targetDirInput"),
   exportBtn: document.getElementById("exportBtn"),
   status: document.getElementById("status"),
   boxList: document.getElementById("boxList"),
@@ -32,6 +33,8 @@ const els = {
   editW: document.getElementById("editW"),
   editH: document.getElementById("editH"),
   editColor: document.getElementById("editColor"),
+  editTag: document.getElementById("editTag"),
+  editCharacter: document.getElementById("editCharacter"),
   applyEdit: document.getElementById("applyEdit"),
   deleteSelected: document.getElementById("deleteSelected"),
   mergeSelected: document.getElementById("mergeSelected"),
@@ -149,6 +152,7 @@ els.exportBtn.addEventListener("click", async () => {
   const req = {
     boxes: boxes.map(b => ({...b})),
     out_dir: null,
+    target_dir: els.targetDirInput.value.trim() || null,
     trim: els.trimCb.checked,
     padding: parseInt(els.padInput.value) || 0,
     prefix: els.prefixInput.value || "sprite",
@@ -254,6 +258,7 @@ function drawHandles(b) {
 function renderBoxList() {
   const list = els.boxList;
   list.innerHTML = "";
+  const tags = ["idle", "run", "shoot", "jump", "crouch", "hit", "death", "attack"];
   boxes.forEach(b => {
     const div = document.createElement("div");
     div.className = `box-item ${b.id === selectedId ? "selected" : ""}`;
@@ -261,8 +266,23 @@ function renderBoxList() {
       <span class="id">#${b.id.slice(0,4)}</span>
       <span class="name">${b.name}</span>
       <span class="dims">${b.x},${b.y} ${b.w}×${b.h}</span>
+      <select class="tag-select text-xs bg-gray-700 border border-gray-600 rounded px-1 py-0.5" data-id="${b.id}">
+        ${tags.map(t => `<option value="${t}" ${b.tag === t ? "selected" : ""}>${t}</option>`).join("")}
+      </select>
+      <input type="text" class="char-input text-xs bg-gray-700 border border-gray-600 rounded px-1 py-0.5 w-16" value="${b.character || "hero"}" data-id="${b.id}" placeholder="postać">
     `;
     div.onclick = () => { selectedId = b.id; render(); };
+    // podpięcie zdarzeń dla select i input wewnątrz elementu
+    const tagSel = div.querySelector(".tag-select");
+    const charInp = div.querySelector(".char-input");
+    tagSel.onchange = (e) => {
+      const box = boxes.find(x => x.id === e.target.dataset.id);
+      if (box) { box.tag = e.target.value; saveBoxes(); }
+    };
+    charInp.onchange = (e) => {
+      const box = boxes.find(x => x.id === e.target.dataset.id);
+      if (box) { box.character = e.target.value; saveBoxes(); }
+    };
     list.appendChild(div);
   });
   renderEditPanel();
@@ -271,12 +291,14 @@ function renderBoxList() {
 function renderEditPanel() {
   const b = boxes.find(x => x.id === selectedId);
   const has = !!b;
-  [els.editName, els.editX, els.editY, els.editW, els.editH, els.editColor, els.applyEdit].forEach(el => el.disabled = !has);
+  [els.editName, els.editX, els.editY, els.editW, els.editH, els.editColor, els.applyEdit, els.editTag, els.editCharacter].forEach(el => el.disabled = !has);
   if (!b) return;
   els.editName.value = b.name;
   els.editX.value = b.x; els.editY.value = b.y;
   els.editW.value = b.w; els.editH.value = b.h;
   els.editColor.value = b.color || "#4a90e2";
+  els.editTag.value = b.tag || "idle";
+  els.editCharacter.value = b.character || "hero";
 }
 
 els.applyEdit.addEventListener("click", () => {
@@ -288,6 +310,8 @@ els.applyEdit.addEventListener("click", () => {
   b.w = Math.max(1, parseInt(els.editW.value) || 1);
   b.h = Math.max(1, parseInt(els.editH.value) || 1);
   b.color = els.editColor.value;
+  b.tag = els.editTag.value || "idle";
+  b.character = els.editCharacter.value || "hero";
   saveBoxes();
   render();
 });
@@ -310,6 +334,8 @@ els.mergeSelected.addEventListener("click", () => {
     w: Math.max(...ws) - Math.min(...xs),
     h: Math.max(...hs) - Math.min(...ys),
     name: "merged",
+    tag: sel[0].tag || "idle",
+    character: sel[0].character || "hero",
     color: sel[0].color || "#4a90e2",
   };
   boxes = boxes.filter(x => !sel.includes(x));
