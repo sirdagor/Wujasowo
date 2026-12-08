@@ -149,20 +149,29 @@ class Game {
   }
 
   setupLevel() {
-    this.player = new Player(100, 400, this.selectedHero);
+    const GC = window.GAME_CONFIG || {};
+    const gameCfg = GC.game || {};
+    this.player = new Player(
+      gameCfg.playerStartX !== undefined ? gameCfg.playerStartX : 100,
+      gameCfg.playerStartY !== undefined ? gameCfg.playerStartY : 400,
+      this.selectedHero
+    );
     this.player.godMode = this.godMode;
     this.player.godmodeDamage = this.godmodeDamage;
-    // Three SV-001 Metal Slug tanks positioned across the level
+    // Wrogowie i czołgi z konfiguracji lub fallback hardcoded
     if (this.slugTankData && this.slugTankData.slugTanks) {
       this.slugTanks = this.slugTankData.slugTanks.map(t => new SlugTank(t.x, t.y));
+    } else if (GC.slugTanks) {
+      this.slugTanks = GC.slugTanks.map(t => new SlugTank(t.x, t.y));
     } else {
       this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
     }
-    // Havoc — boss z level1.json (edytowane w narzędziu sprite-labeler)
+    // Havoc — boss z level1.json lub z configu
     const bossDef = (this.levelData && this.levelData.boss) ? this.levelData.boss : null;
+    const bossDefault = GC.bossDefault || { x: 29000, y: 140 };
     this.boss = new Boss(
-      bossDef ? bossDef.x : 29000,
-      bossDef ? bossDef.y : 140,
+      bossDef ? bossDef.x : bossDefault.x,
+      bossDef ? bossDef.y : bossDefault.y,
       bossDef ? (typeof ENEMY_TYPES !== 'undefined' && ENEMY_TYPES.bosses ? ENEMY_TYPES.bosses[bossDef.type] : null) : null
     );
     this.boss.havocBoss = true;
@@ -190,19 +199,23 @@ class Game {
     this.powsFreed = 0;
     this.medalsCollected = 0;
 
-    // Lockdown encounter gates — nazwy zgodne z sektorami poziomu
-    this.battleGates = [
-      new BattleGate(2800, 750, "SAWANNA AFRYKAŃSKA", 8),
-      new BattleGate(6400, 800, "PLAŻA TROPICZNA", 10),
-      new BattleGate(10000, 850, "ZATOKA PIRATÓW", 12),
-      new BattleGate(13200, 800, "WIOŚKA W DŻUNGLI", 10),
-      new BattleGate(16800, 850, "RUINY W DŻUNGLI", 12),
-      new BattleGate(20400, 800, "ŚWIĄTYNIA W DŻUNGLI", 10),
-      new BattleGate(24000, 900, "FORTECA ZBRANU", 14),
-      new BattleGate(26500, 850, "HAVOC", 12)
-    ];
+    // Lockdown encounter gates — z konfiguracji lub hardcoded
+    if (GC.battleGates && GC.battleGates.length > 0) {
+      this.battleGates = GC.battleGates.map(g => new BattleGate(g.x, g.y, g.name, g.enemyThreshold));
+    } else {
+      this.battleGates = [
+        new BattleGate(2800, 750, "SAWANNA AFRYKAŃSKA", 8),
+        new BattleGate(6400, 800, "PLAŻA TROPICZNA", 10),
+        new BattleGate(10000, 850, "ZATOKA PIRATÓW", 12),
+        new BattleGate(13200, 800, "WIOŚKA W DŻUNGLI", 10),
+        new BattleGate(16800, 850, "RUINY W DŻUNGLI", 12),
+        new BattleGate(20400, 800, "ŚWIĄTYNIA W DŻUNGLI", 10),
+        new BattleGate(24000, 900, "FORTECA ZBRANU", 14),
+        new BattleGate(26500, 850, "HAVOC", 12)
+      ];
+    }
 
-    // Ground & Elevated Platforms across 31,600px level
+    // Ground & Elevated Platforms across level
     this.platforms = [
       // Base continuous ground at y = 450
 
@@ -1044,7 +1057,21 @@ class Game {
         this.slugTankData = slugTanksData;
       }
       if (musicData) {
-        audio.loadMusic(musicData);
+        window.MUSIC = musicData;
+        if (typeof audio !== 'undefined' && audio) {
+          audio.loadMusic(musicData);
+        }
+      }
+
+      // Wczytaj centralną konfigurację gry z config/game-config.json
+      try {
+        const gameConfigData = await loadJSON('config/game-config.json', null);
+        if (gameConfigData) {
+          window.GAME_CONFIG = gameConfigData;
+          console.log('[GAME_CONFIG] Wczytano:', Object.keys(gameConfigData).length, 'sekcji');
+        }
+      } catch (e) {
+        console.warn('[GAME_CONFIG] Nie udało się wczytać config/game-config.json:', e);
       }
     } catch (e) {
       console.warn('Nie udało się wczytać definicji gry — używam fallbacków hardcoded:', e);
@@ -2311,7 +2338,7 @@ ${this.selectedHero.name} ${this.state === 'GAMEOVER' ? 'poległ' : 'zaliczona'}
       const barY = 86;
       const barW = 120;
       const barH = 6;
-      const pct = this.player.specialTimer / (this.hero.specialDuration || 6.0);
+      const pct = this.player.specialTimer / ((this.selectedHero || this.player.hero || {}).specialDuration || 6.0);
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
       ctx.fillRect(barX, barY, barW, barH);
       ctx.fillStyle = powerColor;

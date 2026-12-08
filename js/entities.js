@@ -51,7 +51,7 @@ class Player {
     });
 
     // Weapons & Ammo
-    this.currentWeapon = 'DEFAULT'; // DEFAULT, HEAVY_MACHINE_GUN, SHOTGUN, ROCKET
+    this.currentWeapon = this.hero.bulletType || 'DEFAULT'; // Hero's unique weapon, not hardcoded DEFAULT
     this.ammo = Infinity;
     this.grenades = 10;
     this.lives = 5 + (this.hero.bonusLives || 0); // Base 5 lives + hero bonus life perk
@@ -120,10 +120,12 @@ class Player {
     }
 
     // Speed factoring hero perks and power-up
-    const baseSpeed = 210 * (this.hero.speedMultiplier || 1.0);
+    const GC = window.GAME_CONFIG || {};
+    const gameCfg = GC.game || {};
+    const baseSpeed = (gameCfg.baseSpeed !== undefined ? gameCfg.baseSpeed : 210) * (this.hero.speedMultiplier || 1.0);
     const speed = this.specialTimer > 0 ? baseSpeed * 1.3 : baseSpeed;
-    const jumpForce = -470;
-    const gravity = 1200;
+    const jumpForce = gameCfg.jumpForce !== undefined ? gameCfg.jumpForce : -470;
+    const gravity = gameCfg.gravity !== undefined ? gameCfg.gravity : 1200;
 
     // Aiming Direction — supports diagonal aiming (up/down + left/right)
     let aimVx = this.facing;
@@ -489,10 +491,12 @@ class SlugTank {
     if (this.reloadTimer > 0) this.reloadTimer = Math.max(0, this.reloadTimer - dt);
     this.animTimer += dt;
 
-    const gravity = 1200;
+    const GC = window.GAME_CONFIG || {};
+    const gameCfg = GC.game || {};
+    const gravity = gameCfg.gravity !== undefined ? gameCfg.gravity : 1200;
 
     if (this.isOccupied) {
-      const speed = 220;
+      const speed = gameCfg.tankSpeed !== undefined ? gameCfg.tankSpeed : 220;
 
       // Tank Movement
       if (input.left) {

@@ -37,6 +37,20 @@ const Anim = {
     return e.anims?.[state] || null;
   },
 
+  // Zwraca pierwszą dostępną klatkę dla danego bytu z jakiegokolwiek stanu
+  // Używane jako fallback gdy brakuje konkretnego stanu (np. nowy wrog z panelu)
+  getAnyFrame(entityId, time) {
+    const e = this.getEntityDef(entityId);
+    if (!e || !e.anims) return null;
+    for (const [state, def] of Object.entries(e.anims)) {
+      if (def.frames && def.frames.length > 0) {
+        const result = this._frameFromDef(def, time);
+        if (result) return result;
+      }
+    }
+    return null;
+  },
+
   // Główna funkcja: zwraca { key, img, index } lub null
   // entityId — klucz bytu w animations.json (np. 'badziejek', 'infantry')
   // state — stan animacji (np. 'idle', 'run', 'shoot')
@@ -49,7 +63,8 @@ const Anim = {
       if (idleDef && idleDef.frames && idleDef.frames.length > 0) {
         return this._frameFromDef(idleDef, time);
       }
-      return null;
+      // Fallback do pierwszej dostępnej klatki dla tego bytu
+      return this.getAnyFrame(entityId, time);
     }
     return this._frameFromDef(def, time);
   },

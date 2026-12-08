@@ -1,0 +1,43 @@
+{
+  "game": {
+    "playerStartX": 100,
+    "playerStartY": 400,
+    "initialLives": 5,
+    "gravity": 1200,
+    "baseSpeed": 210,
+    "jumpForce": -470,
+    "groundY": 450,
+    "groundHeight": 90,
+    "levelWidth": 31600,
+    "levelHeight": 540,
+    "introImage": "assets/intro/title-screen.jpg"
+  },
+  "hud": {
+    "bossBar": { "x": 74, "y": 86, "w": 120, "h": 6 },
+    "heartY": 52,
+    "godmodeBtn": { "w": 130, "h": 17 }
+  },
+  "slugTanks": [
+    { "x": 5600, "y": 440 },
+    { "x": 11200, "y": 440 },
+    { "x": 18500, "y": 440 }
+  ],
+  "bossDefault": { "x": 29000, "y": 140 },
+  "battleGates": [
+    { "x": 2800, "y": 750, "name": "SAWANNA AFRYKAŃSKA", "enemyThreshold": 8 },
+    { "x": 6400, "y": 800, "name": "PLAŻA TROPICZNA", "enemyThreshold": 10 },
+    { "x": 10000, "y": 850, "name": "ZATOKA PIRATÓW", "enemyThreshold": 12 },
+    { "x": 13200, "y": 800, "name": "WIOŚKA W DŻUNGLI", "enemyThreshold": 10 },
+    { "x": 16800, "y": 850, "name": "RUINY W DŻUNGLI", "enemyThreshold": 12 },
+    { "x": 20400, "y": 800, "name": "ŚWIĄTYNIA W DŻUNGLI", "enemyThreshold": 10 },
+    { "x": 24000, "y": 900, "name": "FORTECA ZBRANU", "enemyThreshold": 14 },
+    { "x": 26500, "y": 850, "name": "HAVOC", "enemyThreshold": 12 }
+  ],
+  "audio": {
+    "bgmTempo": 138,
+    "noiseDuration": 0.5
+  },
+  "sprites": {
+    "camoPatchColor": "#4d7c0f"
+  }
+}

@@ -1397,6 +1397,316 @@
       "character": "hero",
       "tag": "idle",
       "frame": null
+    },
+    "test_hero_idle_sprite_001_355155dc": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpx04xr77q/test_hero_idle_sprite_001_355155dc.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_f362aede": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp0vrj_a0h/hero_hero_idle_sprite_001_f362aede.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_1975ce05": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpelqooj1w/test_hero_idle_sprite_001_1975ce05.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_016434c0": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpdaec5g0i/hero_hero_idle_sprite_001_016434c0.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_0f3a22bc": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp4h7adyp3/test_hero_idle_sprite_001_0f3a22bc.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_5344bb1c": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmps4hw8_ha/hero_hero_idle_sprite_001_5344bb1c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_3e59cc5c": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpl5s43wwo/test_hero_idle_sprite_001_3e59cc5c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_2920f02e": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp_y9j_11k/hero_hero_idle_sprite_001_2920f02e.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_7eade94b": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpvoxmf11i/test_hero_idle_sprite_001_7eade94b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_bd0a8c39": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpfp3i5tt1/hero_hero_idle_sprite_001_bd0a8c39.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_f7792072": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp40kjd25_/test_hero_idle_sprite_001_f7792072.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_73681a6c": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpi3czy6h4/hero_hero_idle_sprite_001_73681a6c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_3c112653": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpmfk79imc/test_hero_idle_sprite_001_3c112653.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_0df98ed7": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpa7u3axzo/hero_hero_idle_sprite_001_0df98ed7.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_df489467": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp8jqgqo72/test_hero_idle_sprite_001_df489467.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_652694d0": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp6omscmg5/hero_hero_idle_sprite_001_652694d0.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_805c0c7b": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp6j8ewhf_/test_hero_idle_sprite_001_805c0c7b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_0de5df97": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpxkbd70lz/hero_hero_idle_sprite_001_0de5df97.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_e1b83401": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp0v4rw6zv/test_hero_idle_sprite_001_e1b83401.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_8218f5c7": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpv4jffch7/hero_hero_idle_sprite_001_8218f5c7.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "grenade_idle_1": {
+      "path": "assets/sprites/enemy_soldier_grenade_1.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "enemy_soldier_grenade_1"
+    },
+    "grenade_throw_1": {
+      "path": "assets/sprites/enemy_soldier_grenade_2.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "enemy_soldier_grenade_2"
+    },
+    "grenade_throw_2": {
+      "path": "assets/sprites/enemy_soldier_grenade_3.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "enemy_soldier_grenade_3"
+    },
+    "grenade_explode_1": {
+      "path": "assets/sprites/enemy_soldier_grenade_4.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "enemy_soldier_grenade_4"
+    },
+    "test_hero_idle_sprite_001_8339eb35": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp5nh887p3/test_hero_idle_sprite_001_8339eb35.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_833072c2": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp3toiulx7/hero_hero_idle_sprite_001_833072c2.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_67c18806": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp2r59nw9x/test_hero_idle_sprite_001_67c18806.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_59e94465": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpt7qa3yhd/hero_hero_idle_sprite_001_59e94465.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "bullet_alsoomese": {
+      "path": "assets/sprites/alsoomese_shoot1.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "alsoomese_shoot1"
+    },
+    "test_hero_idle_sprite_001_b7b18f94": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmphi5fa8m5/test_hero_idle_sprite_001_b7b18f94.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_bdeef3b4": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpjhu67pzk/hero_hero_idle_sprite_001_bdeef3b4.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_2e0ba02c": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpl_q3o_t2/test_hero_idle_sprite_001_2e0ba02c.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_0958d149": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmphgcnm8ua/hero_hero_idle_sprite_001_0958d149.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_611cb8ff": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpqb66ks90/test_hero_idle_sprite_001_611cb8ff.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_dca02588": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpzcsv18g0/hero_hero_idle_sprite_001_dca02588.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_375b764b": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpwkmc7x8i/test_hero_idle_sprite_001_375b764b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_396cf5c5": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpo0frjhgr/hero_hero_idle_sprite_001_396cf5c5.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "bullet_pistol": {
+      "path": "assets/sprites/bullet_badziejek.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "bullet_badziejek"
+    },
+    "bullet_hmg": {
+      "path": "assets/sprites/bullet_badziejek.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "bullet_badziejek"
+    },
+    "bullet_sniper": {
+      "path": "assets/sprites/bullet_marewik.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "bullet_marewik"
+    },
+    "rocket_shell": {
+      "path": "assets/sprites/projectile_rocket.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "projectile_rocket"
+    },
+    "bullet_laser": {
+      "path": "assets/sprites/alsoomese_shoot1.png",
+      "width": 0,
+      "height": 0,
+      "frames": 1,
+      "alias_of": "bullet_alsoomese"
+    },
+    "test_hero_idle_sprite_001_8f6df897": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpz7s0uceq/test_hero_idle_sprite_001_8f6df897.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_ca991494": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpd873_gv4/hero_hero_idle_sprite_001_ca991494.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_9bb0f14b": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp09n1h61g/test_hero_idle_sprite_001_9bb0f14b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_ba47d320": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp2msirm4g/hero_hero_idle_sprite_001_ba47d320.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_d3e7d09b": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpujc560l3/test_hero_idle_sprite_001_d3e7d09b.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_dfb1a6e8": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmp_1csz0dr/hero_hero_idle_sprite_001_dfb1a6e8.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "test_hero_idle_sprite_001_2b288b48": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpqwriembm/test_hero_idle_sprite_001_2b288b48.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
+    },
+    "hero_hero_idle_sprite_001_3a264e80": {
+      "path": "C:/Users/sirda/AppData/Local/Temp/tmpu4v1qg_0/hero_hero_idle_sprite_001_3a264e80.png",
+      "character": "hero",
+      "tag": "idle",
+      "frame": null
     }
   }
 }

@@ -720,7 +720,9 @@ class SoundEngine {
   scheduleBgmLoop() {
     if (!this.bgmPlaying || this.isMutedBgm || !this.ctx) return;
 
-    const tempo = 138; // BPM
+    const GC = window.GAME_CONFIG || {};
+    const audioCfg = GC.audio || {};
+    const tempo = audioCfg.bgmTempo !== undefined ? audioCfg.bgmTempo : 138; // BPM
     const stepDuration = 60 / tempo / 4; // 16th notes (seconds)
 
     // Bassline riff progression (Metal Slug military action groove)
