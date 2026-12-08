@@ -20,6 +20,23 @@ from pydantic import BaseModel
 # ── ścieżki do plików JS z danymi dla gry (bez serwera, file://) ──
 GAME_JS_DATA_DIR = Path(r"C:/AI/FPS/js/data")
 
+# Flaga testowa — gdy True, endpointy PUT nie nadpisują plików gry (chroni przed testami labelera)
+TESTING = os.environ.get("TESTING", "").lower() == "true"
+
+
+def save_json_to_game(path: Path, data: dict):
+    """Zapisuje JSON do pliku gry, chyba że jesteśmy w trybie testowym."""
+    if TESTING:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+# Stan w pamięci dla trybu testowego — endpointy PUT zapisują tu dane,
+# a GET czyta stąd, żeby testy nie nadpisywały plików gry
+_test_data: dict = {}
+
 
 def clean_paths(obj):
     """Rekurencyjnie zamienia backslashy na forward slashes i dodaje prefix assets/ do ścieżek sprite'ów."""
@@ -41,6 +58,8 @@ def clean_paths(obj):
 
 def write_js_data(var_name: str, data: dict, path: Path):
     """Zapisuje dane jako plik JS z window.ZMIENNA = {...} dla gry bez serwera."""
+    if TESTING:
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f'// Wygenerowane z panelu labeler — edytuj przez PUT /api/*\n'
@@ -228,6 +247,8 @@ GAME_MANIFEST_PATH = Path(r"C:/AI/FPS/assets/sprites/manifest.json")
 
 
 def _load_game_manifest() -> dict:
+    if TESTING and "manifest" in _test_data:
+        return _test_data["manifest"]
     if GAME_MANIFEST_PATH.exists():
         try:
             with open(GAME_MANIFEST_PATH, "r", encoding="utf-8") as f:
@@ -238,6 +259,9 @@ def _load_game_manifest() -> dict:
 
 
 def _save_game_manifest(data: dict):
+    if TESTING:
+        _test_data["manifest"] = data
+        return
     GAME_MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(GAME_MANIFEST_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -418,6 +442,8 @@ class EnemyTypesUpdate(BaseModel):
 
 @app.get("/api/enemy-types")
 def get_enemy_types():
+    if TESTING and "enemy_types" in _test_data:
+        return _test_data["enemy_types"]
     if ENEMIES_PATH.exists():
         with open(ENEMIES_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -426,15 +452,17 @@ def get_enemy_types():
 
 @app.put("/api/enemy-types")
 def put_enemy_types(req: EnemyTypesUpdate):
-    ENEMIES_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(ENEMIES_PATH, "w", encoding="utf-8") as f:
-        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    if TESTING:
+        _test_data["enemy_types"] = req.data
+    save_json_to_game(ENEMIES_PATH, req.data)
     write_js_data("ENEMY_TYPES", req.data, GAME_JS_DATA_DIR / "enemies.js")
     return {"status": "ok"}
 
 
 @app.get("/api/levels/{name}")
 def get_level(name: str):
+    if TESTING and "levels" in _test_data and name in _test_data["levels"]:
+        return _test_data["levels"][name]
     p = LEVELS_DIR / f"{name}.json"
     if p.exists():
         with open(p, "r", encoding="utf-8") as f:
@@ -444,10 +472,9 @@ def get_level(name: str):
 
 @app.put("/api/levels/{name}")
 def put_level(name: str, req: EnemyTypesUpdate):
-    LEVELS_DIR.mkdir(parents=True, exist_ok=True)
-    p = LEVELS_DIR / f"{name}.json"
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    if TESTING:
+        _test_data.setdefault("levels", {})[name] = req.data
+    save_json_to_game(LEVELS_DIR / f"{name}.json", req.data)
     write_js_data("LEVEL_DATA", req.data, GAME_JS_DATA_DIR / "levels.js")
     return {"status": "ok"}
 
@@ -458,6 +485,8 @@ MUSIC_PATH = Path(r"C:/AI/FPS/assets/music.json")
 
 @app.get("/api/music")
 def get_music():
+    if TESTING and "music" in _test_data:
+        return _test_data["music"]
     if MUSIC_PATH.exists():
         with open(MUSIC_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -466,9 +495,9 @@ def get_music():
 
 @app.put("/api/music")
 def put_music(req: EnemyTypesUpdate):
-    MUSIC_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(MUSIC_PATH, "w", encoding="utf-8") as f:
-        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    if TESTING:
+        _test_data["music"] = req.data
+    save_json_to_game(MUSIC_PATH, req.data)
     write_js_data("MUSIC", req.data, GAME_JS_DATA_DIR / "music.js")
     return {"status": "ok"}
 
@@ -479,6 +508,8 @@ ANIMATIONS_PATH = Path(r"C:/AI/FPS/assets/sprites/animations.json")
 
 @app.get("/api/animations")
 def get_animations():
+    if TESTING and "animations" in _test_data:
+        return _test_data["animations"]
     if ANIMATIONS_PATH.exists():
         with open(ANIMATIONS_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -487,9 +518,9 @@ def get_animations():
 
 @app.put("/api/animations")
 def put_animations(req: EnemyTypesUpdate):
-    ANIMATIONS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(ANIMATIONS_PATH, "w", encoding="utf-8") as f:
-        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    if TESTING:
+        _test_data["animations"] = req.data
+    save_json_to_game(ANIMATIONS_PATH, req.data)
     return {"status": "ok"}
 
 
@@ -527,6 +558,8 @@ if __name__ == "__main__":
 # ── heroes ────────────────────────────────────────────────────────────────
 @app.get("/api/heroes")
 def get_heroes():
+    if TESTING and "heroes" in _test_data:
+        return _test_data["heroes"]
     if HEROES_PATH.exists():
         with open(HEROES_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -535,9 +568,9 @@ def get_heroes():
 
 @app.put("/api/heroes")
 def put_heroes(req: EnemyTypesUpdate):
-    HEROES_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(HEROES_PATH, "w", encoding="utf-8") as f:
-        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    if TESTING:
+        _test_data["heroes"] = req.data
+    save_json_to_game(HEROES_PATH, req.data)
     write_js_data("HEROES", req.data, GAME_JS_DATA_DIR / "heroes.js")
     return {"status": "ok"}
 
@@ -545,6 +578,8 @@ def put_heroes(req: EnemyTypesUpdate):
 # ── pows ──────────────────────────────────────────────────────────────────
 @app.get("/api/pows")
 def get_pows():
+    if TESTING and "pows" in _test_data:
+        return _test_data["pows"]
     if POWS_PATH.exists():
         with open(POWS_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -553,9 +588,9 @@ def get_pows():
 
 @app.put("/api/pows")
 def put_pows(req: EnemyTypesUpdate):
-    POWS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(POWS_PATH, "w", encoding="utf-8") as f:
-        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    if TESTING:
+        _test_data["pows"] = req.data
+    save_json_to_game(POWS_PATH, req.data)
     write_js_data("POWS", req.data, GAME_JS_DATA_DIR / "pows.js")
     return {"status": "ok"}
 
@@ -563,6 +598,8 @@ def put_pows(req: EnemyTypesUpdate):
 # ── slug tanks ────────────────────────────────────────────────────────────
 @app.get("/api/slug-tanks")
 def get_slug_tanks():
+    if TESTING and "slug_tanks" in _test_data:
+        return _test_data["slug_tanks"]
     if SLUG_TANKS_PATH.exists():
         with open(SLUG_TANKS_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -571,8 +608,8 @@ def get_slug_tanks():
 
 @app.put("/api/slug-tanks")
 def put_slug_tanks(req: EnemyTypesUpdate):
-    SLUG_TANKS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(SLUG_TANKS_PATH, "w", encoding="utf-8") as f:
-        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    if TESTING:
+        _test_data["slug_tanks"] = req.data
+    save_json_to_game(SLUG_TANKS_PATH, req.data)
     write_js_data("SLUG_TANKS", req.data, GAME_JS_DATA_DIR / "slug_tanks.js")
     return {"status": "ok"}

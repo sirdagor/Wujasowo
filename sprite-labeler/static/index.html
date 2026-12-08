@@ -43,7 +43,7 @@
       <button id="tabAnimations" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Animacje</button>
     </div>
 
-    <!-- Panel uploadu arkusza -->
+    <!-- Panel uploadu arkusza + edycja prostokątów (wszystko w jednej zakładce) -->
     <div id="viewUpload" class="hidden flex-1 flex flex-col overflow-hidden">
       <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
         <label class="text-sm text-gray-400">Arkusz:</label>
@@ -52,7 +52,9 @@
         <button id="clearAllBtn" class="bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Wyczyść wszystko</button>
         <span class="ml-auto text-xs text-gray-400" id="status">Gotowy. Wczytaj arkusz.</span>
       </div>
-      <div class="flex-1 overflow-auto p-4">
+
+      <!-- Kontrolki eksportu -->
+      <div class="p-4 border-b border-gray-700 bg-gray-800 overflow-y-auto">
         <div class="mb-4">
           <div class="flex gap-2 flex-wrap items-start">
             <div class="flex items-center gap-2">
@@ -91,78 +93,81 @@
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Panel edytora (obecny canvas + sidebar) -->
-    <div id="viewEditor" class="hidden flex-1 flex overflow-hidden">
-      <!-- Canvas -->
-      <div class="flex-1 relative bg-gray-900 overflow-auto grid-bg" id="canvasWrap">
-        <canvas id="mainCanvas" class="canvas-cursor block max-w-full max-h-full"></canvas>
-        <div id="overlay" class="absolute inset-0 pointer-events-none"></div>
-      </div>
-
-      <!-- Sidebar -->
-      <aside class="w-80 bg-gray-800 border-l border-gray-700 overflow-y-auto p-5 shrink-0">
-        <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Prostokąty</h3>
-        <div class="flex flex-col gap-2 mb-6 max-h-[40vh] overflow-y-auto pr-2" id="boxList"></div>
-
-        <div class="flex gap-2 mb-6">
-          <button id="deleteSelected" class="flex-1 bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Usuń zaznaczony</button>
-          <button id="mergeSelected" class="flex-1 bg-yellow-600/20 hover:bg-yellow-600 text-yellow-300 px-3 py-1.5 rounded text-sm font-medium border border-yellow-500/30 transition">Scal zaznaczone</button>
-          <button id="clearSelection" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Wyczyść</button>
+      <!-- Canvas + sidebar (edycja prostokątów) w tej samej zakładce -->
+      <div class="flex-1 overflow-hidden flex">
+        <!-- Canvas -->
+        <div class="flex-1 relative bg-gray-900 overflow-auto grid-bg" id="canvasWrap">
+          <canvas id="mainCanvas" class="canvas-cursor block max-w-full max-h-full"></canvas>
+          <div id="overlay" class="absolute inset-0 pointer-events-none"></div>
         </div>
 
-        <div class="border-t border-gray-700 pt-6">
-          <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Edycja zaznaczonego</h3>
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs text-gray-400 mb-1">Nazwa</label>
-              <input type="text" id="editName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-            </div>
-            <div class="grid grid-cols-4 gap-3">
-              <div>
-                <label class="block text-xs text-gray-400 mb-1">X</label>
-                <input type="number" id="editX" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-              </div>
-              <div>
-                <label class="block text-xs text-gray-400 mb-1">Y</label>
-                <input type="number" id="editY" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-              </div>
-              <div>
-                <label class="block text-xs text-gray-400 mb-1">W</label>
-                <input type="number" id="editW" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-              </div>
-              <div>
-                <label class="block text-xs text-gray-400 mb-1">H</label>
-                <input type="number" id="editH" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs text-gray-400 mb-1">Kolor</label>
-              <input type="color" id="editColor" class="w-full h-10 rounded border-0 cursor-pointer">
-            </div>
-            <div>
-              <label class="block text-xs text-gray-400 mb-1">Tag (animacja)</label>
-              <select id="editTag" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
-                <option value="idle">idle</option>
-                <option value="run">run</option>
-                <option value="shoot">shoot</option>
-                <option value="jump">jump</option>
-                <option value="crouch">crouch</option>
-                <option value="hit">hit</option>
-                <option value="death">death</option>
-                <option value="attack">attack</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-gray-400 mb-1">Postać / wróg</label>
-              <input type="text" id="editCharacter" value="hero" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. badziejek, havoc, enemy_tank">
-            </div>
-            <button id="applyEdit" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zastosuj</button>
+        <!-- Sidebar -->
+        <aside class="w-80 bg-gray-800 border-l border-gray-700 overflow-y-auto p-5 shrink-0">
+          <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Prostokąty</h3>
+          <div class="flex flex-col gap-2 mb-6 max-h-[40vh] overflow-y-auto pr-2" id="boxList"></div>
+
+          <div class="flex gap-2 mb-6">
+            <button id="deleteSelected" class="flex-1 bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Usuń zaznaczony</button>
+            <button id="mergeSelected" class="flex-1 bg-yellow-600/20 hover:bg-yellow-600 text-yellow-300 px-3 py-1.5 rounded text-sm font-medium border border-yellow-500/30 transition">Scal zaznaczone</button>
+            <button id="clearSelection" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Wyczyść</button>
           </div>
-        </div>
-      </aside>
+
+          <div class="border-t border-gray-700 pt-6">
+            <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Edycja zaznaczonego</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Nazwa</label>
+                <input type="text" id="editName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+              </div>
+              <div class="grid grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">X</label>
+                  <input type="number" id="editX" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Y</label>
+                  <input type="number" id="editY" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">W</label>
+                  <input type="number" id="editW" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">H</label>
+                  <input type="number" id="editH" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Kolor</label>
+                <input type="color" id="editColor" class="w-full h-10 rounded border-0 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Tag (animacja)</label>
+                <select id="editTag" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                  <option value="idle">idle</option>
+                  <option value="run">run</option>
+                  <option value="shoot">shoot</option>
+                  <option value="jump">jump</option>
+                  <option value="crouch">crouch</option>
+                  <option value="hit">hit</option>
+                  <option value="death">death</option>
+                  <option value="attack">attack</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Postać / wróg</label>
+                <input type="text" id="editCharacter" value="hero" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. badziejek, havoc, enemy_tank">
+              </div>
+              <button id="applyEdit" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zastosuj</button>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
+
+    <!-- Panel edytora (ukryty — canvas i edycja przeniesiono do zakładki "Wgraj arkuszu") -->
+    <div id="viewEditor" class="hidden"></div>
 
     <!-- Panel przeglądu manifeście gry -->
     <div id="viewManifest" class="hidden flex-1 flex flex-col overflow-hidden">
@@ -234,10 +239,57 @@
         <div class="w-96 bg-gray-800 border-r border-gray-700 flex flex-col">
           <div class="p-4">
             <h3 class="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider">Typy wrogów</h3>
-            <div class="flex flex-col gap-1 mb-3 max-h-[35vh] overflow-y-auto pr-2" id="enemyTypeList"></div>
+            <div class="flex flex-col gap-1 mb-3 max-h-[30vh] overflow-y-auto pr-2" id="enemyTypeList"></div>
+            <div class="border-t border-gray-700 pt-3 mb-4">
+              <h4 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Dodaj nowy typ wroga</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Nazwa</label>
+                  <input type="text" id="enemyNewName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. infantry">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Typ</label>
+                  <select id="enemyNewType" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                    <option value="enemyTypes">Wróg</option>
+                    <option value="bosses">Boss</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">HP</label>
+                  <input type="number" id="enemyNewHp" value="5" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div class="flex items-end">
+                  <button id="addEnemyTypeBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Dodaj</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Szerokość</label>
+                  <input type="number" id="enemyNewW" value="30" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Wysokość</label>
+                  <input type="number" id="enemyNewH" value="40" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Szybkość</label>
+                  <input type="number" id="enemyNewSpeed" value="60" step="10" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Cooldown ataku</label>
+                  <input type="number" id="enemyNewCd" value="1.0" step="0.1" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+              </div>
+            </div>
             <div class="border-t border-gray-700 pt-3">
               <h4 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Animacje zaznaczonego</h4>
               <div class="flex flex-col gap-2 max-h-[25vh] overflow-y-auto pr-2" id="animList"></div>
+            </div>
+          </div>
+          <div class="p-4 border-t border-gray-700 flex-shrink-0">
+            <h3 class="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider">Statystyki zaznaczonego</h3>
+            <div id="enemyStatsForm" class="space-y-3">
+              <p class="text-xs text-gray-500">Zaznacz typ wroga z listy powyżej.</p>
             </div>
           </div>
           <div class="p-4 border-t border-gray-700 flex-shrink-0">
@@ -367,41 +419,119 @@
 
     <!-- Panel animacji gry -->
     <div id="viewAnimations" class="hidden flex-1 flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
-        <button id="refreshAnimations" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Odśwież</button>
-        <button id="saveAnimationsBtn" class="bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded text-sm font-medium border border-green-500/30 transition">Zapisz animacje</button>
-        <span class="ml-auto text-xs text-gray-400">assets/sprites/animations.json • klatki, fps, pętla</span>
-      </div>
-      <div class="flex-1 overflow-auto p-4">
-        <div class="mb-4">
-          <p class="text-xs text-gray-400 mb-2">Wybierz byt i stan animacji, aby edytować klatki, FPS i pętlę. Ostrzeżenia pokazują stany niekompletne lub nieznane w kodzie gry.</p>
-          <div class="flex gap-2 flex-wrap items-start mb-4">
-            <select id="animEntityFilter" class="text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none w-48">
-              <option value="">Wszystkie byty</option>
-            </select>
-            <input type="text" id="animFilter" placeholder="Filtruj po nazwie stanu lub klatce..." class="w-64 text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+      <div class="p-4 border-b border-gray-700 bg-gray-800/50 z-10 flex flex-col gap-3">
+        <div class="flex flex-wrap gap-4 items-start">
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-gray-400 mb-1 uppercase tracking-wider font-semibold">Filtry</p>
+            <div class="flex gap-2 flex-wrap items-start">
+              <select id="animEntityFilter" class="text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none w-48">
+                <option value="">Wszystkie byty</option>
+              </select>
+              <input type="text" id="animFilter" placeholder="Filtruj po nazwie stanu lub klatce..." class="w-64 text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+            </div>
+          </div>
+          <div class="ml-auto">
+            <button id="refreshAnimations" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded text-sm font-medium border border-gray-600 transition">Odśwież</button>
+            <button id="saveAnimationsBtn" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded text-sm font-medium border border-green-500/30 transition">Zapisz zmiany</button>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="text-xs text-gray-400 border-b border-gray-700">
-                <th class="px-3 py-2 font-medium">Byt</th>
-                <th class="px-3 py-2 font-medium">Stan</th>
-                <th class="px-3 py-2 font-medium">Klatki (kolejność)</th>
-                <th class="px-3 py-2 font-medium">FPS</th>
-                <th class="px-3 py-2 font-medium">Pętla</th>
-                <th class="px-3 py-2 font-medium">Status</th>
-                <th class="px-3 py-2 font-medium">Akcje</th>
-              </tr>
-            </thead>
-            <tbody id="animationsTableBody" class="text-sm divide-y divide-gray-700"></tbody>
-          </table>
+        <div class="border-t border-gray-700 pt-3">
+          <h4 class="text-xs font-semibold text-gray-300 mb-2 uppercase tracking-wider">Dodaj nowy stan animacji</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Byt</label>
+              <select id="animAddEntity" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                <option value="">Wybierz byt...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Nazwa stanu</label>
+              <input type="text" id="animAddState" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. idle, run, shoot">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Klatki (przecinek)</label>
+              <input type="text" id="animAddFrames" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. idle1, idle2, idle3">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">FPS</label>
+              <input type="number" id="animAddFps" value="8" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" step="0.1" min="0.1">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Pętla</label>
+              <select id="animAddLoop" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                <option value="true">tak</option>
+                <option value="false">nie</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="addAnimBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium transition">Dodaj stan</button>
+            </div>
+          </div>
         </div>
-        <div id="animationsStatus" class="mt-2 text-xs text-gray-400"></div>
+      </div>
+
+      <!-- Split-screen: tabela po lewej, podgląd po prawej -->
+      <div class="flex-1 flex overflow-hidden">
+        <!-- Tabela animacji (lewa strona) -->
+        <div class="w-1/2 border-r border-gray-700 overflow-hidden flex flex-col">
+          <div class="p-3 border-b border-gray-700 bg-gray-800/30">
+            <p class="text-xs text-gray-400">Wybierz byt i stan animacji, aby edytować klatki, FPS i pętlę. Ostrzeżenia pokazują stany niekompletne lub nieznane w kodzie gry.</p>
+          </div>
+          <div class="flex-1 overflow-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="text-xs text-gray-400 border-b border-gray-700">
+                  <th class="px-2 py-2 font-medium">Byt</th>
+                  <th class="px-2 py-2 font-medium">Stan</th>
+                  <th class="px-2 py-2 font-medium">Klatki</th>
+                  <th class="px-2 py-2 font-medium">FPS</th>
+                  <th class="px-2 py-2 font-medium">Pętla</th>
+                  <th class="px-2 py-2 font-medium">Status</th>
+                  <th class="px-2 py-2 font-medium">Podgląd</th>
+                  <th class="px-2 py-2 font-medium">Akcje</th>
+                </tr>
+              </thead>
+              <tbody id="animationsTableBody" class="divide-y divide-gray-700"></tbody>
+            </table>
+          </div>
+          <div id="animationsStatus" class="p-2 text-xs text-gray-500 border-t border-gray-700"></div>
+        </div>
+
+        <!-- Podgląd animacji (prawa strona) -->
+        <div class="w-1/2 flex flex-col overflow-hidden bg-gray-900/50">
+          <div class="p-3 border-b border-gray-700 bg-gray-800/30">
+            <h4 class="text-xs font-semibold text-gray-300 mb-1 uppercase tracking-wider">Podgląd animacji</h4>
+            <p class="text-xs text-gray-500">Wybierz animację z tabeli po lewej.</p>
+          </div>
+          <div class="flex-1 relative bg-gray-900 overflow-hidden flex items-center justify-center p-4">
+            <canvas id="animPreviewCanvas" class="block max-w-full max-h-full object-contain"></canvas>
+            <div class="absolute bottom-4 left-4 flex gap-2">
+              <button id="animPreviewPlayBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition">▶ Play</button>
+              <button id="animPreviewPauseBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition hidden">❚❚ Pause</button>
+              <button id="animPreviewPrevBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition">◀ Prev</button>
+              <button id="animPreviewNextBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition">Next ▶</button>
+              <label class="text-xs text-gray-400 ml-auto">Klatka: <span id="animPreviewFrameIdx" class="text-white">0</span>/<span id="animPreviewFrameTotal" class="text-white">0</span></label>
+            </div>
+          </div>
+          <div class="h-1/3 border-t border-gray-700 bg-gray-800/30 overflow-y-auto p-3">
+            <h4 class="text-xs font-semibold text-gray-300 mb-2 uppercase tracking-wider">Debug</h4>
+            <div class="text-xs text-gray-400 space-y-1 font-mono">
+              <div>Byt: <span id="debugEntity">-</span></div>
+              <div>Stan: <span id="debugState">-</span></div>
+              <div>Klatki: <span id="debugFrames">-</span></div>
+              <div>FPS: <span id="debugFps">-</span> | klatka: <span id="debugFrameMs">-</span> ms</div>
+              <div>Pętla: <span id="debugLoop">-</span></div>
+              <div>Status: <span id="debugStatus" class="text-red-400">-</span></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+
   </div>
+</div>
+
+<!-- Eksport result -->  </div>
 </div>
 
 <!-- Eksport result -->

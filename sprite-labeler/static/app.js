@@ -86,6 +86,17 @@ const els = {
   animFrames: document.getElementById("animFrames"),
   saveAnimBtn: document.getElementById("saveAnimBtn"),
   applyAnimToEnemyBtn: document.getElementById("applyAnimToEnemyBtn"),
+  // nowy typ wroga
+  enemyNewName: document.getElementById("enemyNewName"),
+  enemyNewType: document.getElementById("enemyNewType"),
+  enemyNewHp: document.getElementById("enemyNewHp"),
+  enemyNewW: document.getElementById("enemyNewW"),
+  enemyNewH: document.getElementById("enemyNewH"),
+  enemyNewSpeed: document.getElementById("enemyNewSpeed"),
+  enemyNewCd: document.getElementById("enemyNewCd"),
+  addEnemyTypeBtn: document.getElementById("addEnemyTypeBtn"),
+  // statystyki zaznaczonego
+  enemyStatsForm: document.getElementById("enemyStatsForm"),
   enemyPreviewCanvas: document.getElementById("enemyPreviewCanvas"),
   animPlayBtn: document.getElementById("animPlayBtn"),
   animPauseBtn: document.getElementById("animPauseBtn"),
@@ -97,6 +108,28 @@ const els = {
   levelCanvas: document.getElementById("levelCanvas"),
   levelScale: document.getElementById("levelScale"),
   levelStatus: document.getElementById("levelStatus"),
+  // formularz dodawania nowego stanu animacji
+  animAddEntity: document.getElementById("animAddEntity"),
+  animAddState: document.getElementById("animAddState"),
+  animAddFrames: document.getElementById("animAddFrames"),
+  animAddFps: document.getElementById("animAddFps"),
+  animAddLoop: document.getElementById("animAddLoop"),
+  addAnimBtn: document.getElementById("addAnimBtn"),
+  // podgląd animacji
+  animPreviewCanvas: document.getElementById("animPreviewCanvas"),
+  animPreviewPlayBtn: document.getElementById("animPreviewPlayBtn"),
+  animPreviewPauseBtn: document.getElementById("animPreviewPauseBtn"),
+  animPreviewPrevBtn: document.getElementById("animPreviewPrevBtn"),
+  animPreviewNextBtn: document.getElementById("animPreviewNextBtn"),
+  animPreviewFrameIdx: document.getElementById("animPreviewFrameIdx"),
+  animPreviewFrameTotal: document.getElementById("animPreviewFrameTotal"),
+  debugEntity: document.getElementById("debugEntity"),
+  debugState: document.getElementById("debugState"),
+  debugFrames: document.getElementById("debugFrames"),
+  debugFps: document.getElementById("debugFps"),
+  debugFrameMs: document.getElementById("debugFrameMs"),
+  debugLoop: document.getElementById("debugLoop"),
+  debugStatus: document.getElementById("debugStatus"),
 };
 
 // ── tryb pracy ──────────────────────────────────────────────────────────────
@@ -442,6 +475,7 @@ function renderEnemyTypeList() {
       selectedAnimName = null;
       renderEnemyTypeList();
       renderAnimList();
+      renderEnemyStats();
       renderEnemyPreview();
     };
     list.appendChild(btn);
@@ -451,6 +485,7 @@ function renderEnemyTypeList() {
     selectedEnemyType = firstKey;
     renderEnemyTypeList();
     renderAnimList();
+    renderEnemyStats();
     renderEnemyPreview();
   }
 }
@@ -654,7 +689,74 @@ async function saveLevel() {
   }
 }
 
+function renderEnemyStats() {
+  const def = getSelectedEnemyDef();
+  if (!def) {
+    els.enemyStatsForm.innerHTML = '<p class="text-xs text-gray-500">Zaznacz typ wroga z listy powyżej.</p>';
+    return;
+  }
+  els.enemyStatsForm.innerHTML = `
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">HP</label>
+        <input type="number" id="statHp" value="${def.hp || 5}" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none stat-input" data-field="hp">
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Szerokość</label>
+        <input type="number" id="statW" value="${def.width || 30}" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none stat-input" data-field="width">
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Wysokość</label>
+        <input type="number" id="statH" value="${def.height || 40}" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none stat-input" data-field="height">
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Szybkość</label>
+        <input type="number" id="statSpeed" value="${def.speed || 60}" step="10" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none stat-input" data-field="speed">
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Cooldown ataku</label>
+        <input type="number" id="statCd" value="${def.attackCooldown || 1.0}" step="0.1" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none stat-input" data-field="attackCooldown">
+      </div>
+    </div>
+  `;
+  els.enemyStatsForm.querySelectorAll('.stat-input').forEach(input => {
+    input.addEventListener('change', () => {
+      const def = getSelectedEnemyDef();
+      if (!def) return;
+      const field = input.dataset.field;
+      const val = input.type === 'number' ? parseFloat(input.value) : input.value;
+      def[field] = val;
+      renderEnemyTypeList();
+    });
+  });
+}
+
+function addEnemyType() {
+  const name = els.enemyNewName.value.trim();
+  if (!name) { showError("Błąd", "Podaj nazwę wroga."); return; }
+  const container = els.enemyNewType.value; // "enemyTypes" lub "bosses"
+  const all = enemyTypes[container] || {};
+  if (all[name]) { showError("Błąd", "Typ wroga o tej nazwie już istnieje."); return; }
+  all[name] = {
+    width: parseInt(els.enemyNewW.value) || 30,
+    height: parseInt(els.enemyNewH.value) || 40,
+    hp: parseInt(els.enemyNewHp.value) || 5,
+    attackCooldown: parseFloat(els.enemyNewCd.value) || 1.0,
+    speed: parseInt(els.enemyNewSpeed.value) || 60,
+    animations: {}
+  };
+  enemyTypes[container] = all;
+  els.enemyNewName.value = "";
+  renderEnemyTypeList();
+  renderEnemyStats();
+  selectedEnemyType = name;
+  renderEnemyStats();
+  renderAnimList();
+  renderEnemyPreview();
+}
+
 els.saveEnemiesBtn.addEventListener("click", saveEnemyTypes);
+els.addEnemyTypeBtn.addEventListener("click", addEnemyType);
 els.saveLevelBtn.addEventListener("click", saveLevel);
 els.refreshEnemies.addEventListener("click", loadEnemyData);
 
@@ -953,8 +1055,11 @@ function renderAnimationTable() {
   const entSelect = document.getElementById("animEntityFilter");
   const curEnt = entSelect.value;
   entSelect.innerHTML = '<option value="">Wszystkie byty</option>';
+  const entAddSelect = document.getElementById("animAddEntity");
+  entAddSelect.innerHTML = '<option value="">Wybierz byt...</option>';
   Object.keys(entities).sort().forEach(eid => {
     entSelect.innerHTML += `<option value="${eid}" ${eid === curEnt ? "selected" : ""}>${eid}</option>`;
+    entAddSelect.innerHTML += `<option value="${eid}">${eid}</option>`;
   });
 
   for (const [eid, ent] of Object.entries(entities)) {
@@ -984,6 +1089,7 @@ function renderAnimationTable() {
         <td class="px-3 py-2 text-xs text-gray-300"><input type="number" class="anim-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-ent="${eid}" data-state="${state}" data-field="fps" value="${fps}" step="0.1" min="0.1"></td>
         <td class="px-3 py-2 text-xs text-gray-300"><select class="anim-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-ent="${eid}" data-state="${state}" data-field="loop"><option value="true" ${loop ? "selected" : ""}>tak</option><option value="false" ${!loop ? "selected" : ""}>nie</option></select></td>
         <td class="px-3 py-2 text-xs ${statusClass}">${status}</td>
+        <td class="px-3 py-2 text-xs"><button class="anim-preview bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-xs border border-blue-500/30 rounded px-2 py-1" data-ent="${eid}" data-state="${state}" title="Podgląd animacji">▶ Podgląd</button></td>
         <td class="px-3 py-2 text-xs"><button class="anim-delete text-red-400 hover:text-red-300 text-xs" data-ent="${eid}" data-state="${state}" title="Usuń stan">✕</button></td>
       `;
 
@@ -1000,12 +1106,16 @@ function renderAnimationTable() {
           deleteAnimState(eid, state);
         }
       };
+      tr.querySelector(".anim-preview").onclick = (e) => {
+        e.stopPropagation();
+        selectPreview(eid, state);
+      };
       tb.appendChild(tr);
     }
   }
 
   if (count === 0) {
-    tb.innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-center text-gray-500 text-xs">Brak animacji pasujących do filtra.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="8" class="px-3 py-4 text-center text-gray-500 text-xs">Brak animacji pasujących do filtra.</td></tr>';
   }
   document.getElementById("animationsStatus").textContent = `Wyświetlono ${count} stanów animacji`;
 }
@@ -1035,9 +1145,205 @@ async function deleteAnimState(eid, state) {
   } catch (e) { showError("Błąd usuwania animacji", e.message); }
 }
 
+// ── podgląd animacji ──────────────────────────────────────────────────────
+let previewEntity = null;
+let previewState = null;
+let previewFrame = 0;
+let previewPlaying = false;
+let previewTimer = null;
+
+function selectPreview(eid, state) {
+  previewEntity = eid;
+  previewState = state;
+  previewFrame = 0;
+  previewPlaying = false;
+  els.animPreviewPlayBtn.classList.remove("hidden");
+  els.animPreviewPauseBtn.classList.add("hidden");
+  renderAnimPreview();
+}
+
+function stopPreview() {
+  previewPlaying = false;
+  if (previewTimer) { clearInterval(previewTimer); previewTimer = null; }
+  els.animPreviewPlayBtn.classList.remove("hidden");
+  els.animPreviewPauseBtn.classList.add("hidden");
+}
+
+function renderAnimPreview() {
+  const def = previewEntity && previewState
+    ? ((animationData.entities[previewEntity] || {}).anims || {})[previewState]
+    : null;
+
+  if (!def || !def.frames || def.frames.length === 0) {
+    const ctx = els.animPreviewCanvas.getContext("2d");
+    ctx.clearRect(0, 0, els.animPreviewCanvas.width, els.animPreviewCanvas.height);
+    els.animPreviewFrameIdx.textContent = "0";
+    els.animPreviewFrameTotal.textContent = "0";
+    els.debugEntity.textContent = previewEntity || "-";
+    els.debugState.textContent = previewState || "-";
+    els.debugFrames.textContent = "0";
+    els.debugFps.textContent = "-";
+    els.debugFrameMs.textContent = "-";
+    els.debugLoop.textContent = "-";
+    els.debugStatus.textContent = "Brak klatek";
+    els.debugStatus.className = "text-red-400";
+    return;
+  }
+
+  const frames = def.frames;
+  const fps = def.fps || 8;
+  const loop = def.loop !== false;
+  const frameMs = 1000 / fps;
+
+  // Render klatki na canvasie
+  const canvas = els.animPreviewCanvas;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const frameName = frames[previewFrame % frames.length];
+  const img = new Image();
+  // obrazy są serwowane przez grę na porcie 8000, nie przez labeler (8765)
+  const spritePath = frameName.endsWith(".png")
+    ? frameName
+    : "assets/sprites/" + frameName + ".png";
+  img.src = spritePath.startsWith("http")
+    ? spritePath
+    : "http://127.0.0.1:8000/" + spritePath;
+  img.onload = () => {
+    const scale = Math.min(canvas.width / img.width, canvas.height / img.height, 1);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  };
+  img.onerror = () => {
+    ctx.fillStyle = "#444";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#fff";
+    ctx.font = "14px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("Brak klatki: " + frameName, canvas.width / 2, canvas.height / 2);
+  };
+
+  // Debug info
+  els.animPreviewFrameIdx.textContent = (previewFrame % frames.length) + 1;
+  els.animPreviewFrameTotal.textContent = frames.length;
+  els.debugEntity.textContent = previewEntity;
+  els.debugState.textContent = previewState;
+  els.debugFrames.textContent = frames.join(", ");
+  els.debugFps.textContent = fps;
+  els.debugFrameMs.textContent = frameMs.toFixed(0);
+  els.debugLoop.textContent = loop ? "tak" : "nie";
+
+  // Sprawdź czy klatki istnieją w manifeście
+  const knownMissing = frames.some(f => !KNOWN_SPRITE_KEYS.has(f));
+  if (knownMissing) {
+    els.debugStatus.textContent = "⚠ Niektóre klatki nie są w manifeście";
+    els.debugStatus.className = "text-orange-500";
+  } else if (frames.length === 0) {
+    els.debugStatus.textContent = "✗ Brak klatek";
+    els.debugStatus.className = "text-red-400";
+  } else {
+    els.debugStatus.textContent = "✓ OK";
+    els.debugStatus.className = "text-green-500";
+  }
+
+  // Automatyczne przełączanie klatek podczas odtwarzania
+  if (previewPlaying && previewTimer) {
+    clearInterval(previewTimer);
+  }
+  if (previewPlaying) {
+    previewTimer = setInterval(() => {
+      previewFrame++;
+      renderAnimPreview();
+    }, frameMs);
+  }
+}
+
 document.getElementById("refreshAnimations").addEventListener("click", loadAnimationData);
 document.getElementById("animEntityFilter").addEventListener("change", renderAnimationTable);
 document.getElementById("animFilter").addEventListener("input", renderAnimationTable);
+
+// kontrolki podglądu animacji
+els.animPreviewPlayBtn.addEventListener("click", () => {
+  if (!previewEntity || !previewState) return;
+  previewPlaying = true;
+  els.animPreviewPlayBtn.classList.add("hidden");
+  els.animPreviewPauseBtn.classList.remove("hidden");
+  renderAnimPreview();
+});
+els.animPreviewPauseBtn.addEventListener("click", () => {
+  previewPlaying = false;
+  els.animPreviewPlayBtn.classList.remove("hidden");
+  els.animPreviewPauseBtn.classList.add("hidden");
+  renderAnimPreview();
+});
+els.animPreviewPrevBtn.addEventListener("click", () => {
+  if (!previewEntity || !previewState) return;
+  previewPlaying = false;
+  els.animPreviewPlayBtn.classList.remove("hidden");
+  els.animPreviewPauseBtn.classList.add("hidden");
+  const def = (animationData.entities[previewEntity] || {}).anims || {};
+  const frames = def[previewState]?.frames || [];
+  previewFrame = (previewFrame - 1 + frames.length) % frames.length;
+  renderAnimPreview();
+});
+els.animPreviewNextBtn.addEventListener("click", () => {
+  if (!previewEntity || !previewState) return;
+  previewPlaying = false;
+  els.animPreviewPlayBtn.classList.remove("hidden");
+  els.animPreviewPauseBtn.classList.add("hidden");
+  const def = (animationData.entities[previewEntity] || {}).anims || {};
+  const frames = def[previewState]?.frames || [];
+  previewFrame = (previewFrame + 1) % frames.length;
+  renderAnimPreview();
+});
+
+// zatrzymaj podgląd przy zmianie filtry lub tabeli
+const _origRender = renderAnimationTable;
+window.renderAnimationTable = function() {
+  stopPreview();
+  _origRender();
+};
+
+async function addAnimState() {
+  const eid = els.animAddEntity.value;
+  const state = els.animAddState.value.trim();
+  const framesText = els.animAddFrames.value.trim();
+  const fps = parseFloat(els.animAddFps.value) || 8;
+  const loop = els.animAddLoop.value === "true";
+
+  if (!eid || !state || !framesText) {
+    showError("Błąd", "Wypełnij byt, nazwę stanu i klatki.");
+    return;
+  }
+
+  const frames = framesText.split(",").map(f => f.trim()).filter(f => f);
+  if (frames.length === 0) {
+    showError("Błąd", "Podaj conajmniej jedną klatkę.");
+    return;
+  }
+
+  const ent = animationData.entities[eid];
+  if (!ent) {
+    animationData.entities[eid] = { sheet: "manifest", anims: {} };
+    animationData.entities[eid].anims = {};
+  } else if (!ent.anims) {
+    ent.anims = {};
+  }
+
+  ent.anims[state] = { frames, fps, loop };
+
+  try {
+    await api("/api/animations", { method: "PUT", body: JSON.stringify({ data: animationData }) });
+    renderAnimationTable();
+    els.animAddState.value = "";
+    els.animAddFrames.value = "";
+    els.animAddFps.value = "8";
+    document.getElementById("animationsStatus").textContent = `Dodano stan "${state}" dla bytu "${eid}"`;
+    setTimeout(() => document.getElementById("animationsStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd dodawania stanu", e.message); }
+}
+
 document.getElementById("saveAnimationsBtn").addEventListener("click", async () => {
   try {
     await api("/api/animations", { method: "PUT", body: JSON.stringify({ data: animationData }) });
@@ -1045,6 +1351,8 @@ document.getElementById("saveAnimationsBtn").addEventListener("click", async () 
     setTimeout(() => document.getElementById("animationsStatus").textContent = "", 2000);
   } catch (e) { showError("Błąd zapisu animacji", e.message); }
 });
+
+els.addAnimBtn.addEventListener("click", addAnimState);
 
 // ── inicjalizacja ──────────────────────────────────────────────────────────────
 async function init() {

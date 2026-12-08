@@ -12,6 +12,9 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+# Ustaw TESTING przed importem main, aby endpointy PUT nie nadpisywały plików gry
+os.environ["TESTING"] = "true"
+
 import numpy as np
 from PIL import Image
 from fastapi.testclient import TestClient
