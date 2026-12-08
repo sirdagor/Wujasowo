@@ -1,4 +1,4 @@
-// Wygenerowane z panelu labeler — edytuj przez PUT /api/*\nwindow.SPRITE_MANIFEST = {
+window.SPRITE_MANIFEST = {
   "sprites": {
     "alsoomese_crouch1": {
       "path": "assets/sprites/alsoomese_crouch1.png",
@@ -1681,7 +1681,7 @@
       "frame": null
     },
     "sprite_001": {
-      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmpz_s69dh0/hero/idle/hero_sprite_001_70444e38.png",
+      "path": "assets/C:/Users/sirda/AppData/Local/Temp/tmpiu0hzfen/hero/idle/hero_sprite_001_e7a5ceb3.png",
       "character": "hero",
       "tag": "idle",
       "frame": null

@@ -890,7 +890,7 @@ class Enemy {
     }
 
     // Shield Soldier has breakable shield
-    if (this.type === 'SHIELD' && this.shieldHp > 0) {
+    if (this.type === 'SHIELD' && this.shieldHp > 0 && bullet) {
       const hitFront = (bullet.vx > 0 && this.facing === -1) || (bullet.vx < 0 && this.facing === 1);
       if (hitFront) {
         // Shield takes damage instead of blocking

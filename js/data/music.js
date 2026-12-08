@@ -1,4 +1,4 @@
-// Wygenerowane z panelu labeler — edytuj przez PUT /api/*\nwindow.MUSIC = {
+window.MUSIC = {
   "music": [
     {
       "id": "theme_normal",

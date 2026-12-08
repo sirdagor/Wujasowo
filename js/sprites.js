@@ -38,6 +38,18 @@ const SpriteSheet = {
         for (const [key, info] of Object.entries(m.sprites || {})) {
           manifestAssets[key] = info.path.replace(/\\/g, '/');
         }
+        // Zawsze dodaj backgroundy (nie są w manifeście sprite'ów, ale są potrzebne do renderowania tła)
+        const bgAssets = {
+          background_savanna: 'assets/backgrounds/background_savanna.jpg',
+          background_tropical_beach: 'assets/backgrounds/background_tropical_beach.jpg',
+          background_pirate_cove: 'assets/backgrounds/background_pirate_cove.jpg',
+          background_jungle_village: 'assets/backgrounds/background_jungle_village.jpg',
+          background_jungle_ruins: 'assets/backgrounds/background_jungle_ruins.jpg',
+          background_jungle_temple: 'assets/backgrounds/background_jungle_temple.jpg',
+        };
+        for (const [key, src] of Object.entries(bgAssets)) {
+          if (!(key in manifestAssets)) manifestAssets[key] = src;
+        }
         console.log('SpriteSheet: loaded manifest from window.SPRITE_MANIFEST with', Object.keys(manifestAssets).length, 'entries');
       } else {
         const resp = await fetch('assets/sprites/manifest.json');
@@ -392,6 +404,22 @@ const SpriteSheet = {
       img.src = src;
       this.images[key] = img;
     }
+
+    // Poczekaj aż wszystkie obrazy się wczytają — bez tego sprite'y są niewidoczne
+    // na pierwszych klatkach (gra rysuje fallback proceduralny zamiast PNG).
+    const loadPromises = [];
+    for (const [key, img] of Object.entries(this.images)) {
+      loadPromises.push(new Promise((resolve) => {
+        if (img.complete) {
+          resolve();
+        } else {
+          img.onload = () => resolve();
+          img.onerror = () => resolve(); // nie blokuj na błędach poszczególnych obrazów
+        }
+      }));
+    }
+    await Promise.all(loadPromises);
+    console.log('SpriteSheet: all images loaded, ready to render');
   },
 
   get(name) {
