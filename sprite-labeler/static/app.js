@@ -15,6 +15,12 @@ let newBoxStart = null; // {x, y} przy rysowaniu nowego
 const HANDLE_SIZE = 8;
 
 const els = {
+  tabUpload: document.getElementById("tabUpload"),
+  tabMusic: document.getElementById("tabMusic"),
+  tabAnimations: document.getElementById("tabAnimations"),
+  viewUpload: document.getElementById("viewUpload"),
+  viewMusic: document.getElementById("viewMusic"),
+  viewAnimations: document.getElementById("viewAnimations"),
   sheetInput: document.getElementById("sheetInput"),
   detectBtn: document.getElementById("detectBtn"),
   clearAllBtn: document.getElementById("clearAllBtn"),
@@ -60,9 +66,37 @@ const els = {
   viewPreview: document.getElementById("viewPreview"),
   refreshPreview: document.getElementById("refreshPreview"),
   previewFilter: document.getElementById("previewFilter"),
+  previewCharFilter: document.getElementById("previewCharFilter"),
+  previewTagFilter: document.getElementById("previewTagFilter"),
   savePreviewBtn: document.getElementById("savePreviewBtn"),
   previewGrid: document.getElementById("previewGrid"),
   previewStatus: document.getElementById("previewStatus"),
+
+  // zakładka wrogowie i plansza
+  tabEnemies: document.getElementById("tabEnemies"),
+  viewEnemies: document.getElementById("viewEnemies"),
+  refreshEnemies: document.getElementById("refreshEnemies"),
+  saveEnemiesBtn: document.getElementById("saveEnemiesBtn"),
+  saveLevelBtn: document.getElementById("saveLevelBtn"),
+  enemyTypeList: document.getElementById("enemyTypeList"),
+  animList: document.getElementById("animList"),
+  animName: document.getElementById("animName"),
+  animFps: document.getElementById("animFps"),
+  animLoop: document.getElementById("animLoop"),
+  animFrames: document.getElementById("animFrames"),
+  saveAnimBtn: document.getElementById("saveAnimBtn"),
+  applyAnimToEnemyBtn: document.getElementById("applyAnimToEnemyBtn"),
+  enemyPreviewCanvas: document.getElementById("enemyPreviewCanvas"),
+  animPlayBtn: document.getElementById("animPlayBtn"),
+  animPauseBtn: document.getElementById("animPauseBtn"),
+  animPrevBtn: document.getElementById("animPrevBtn"),
+  animNextBtn: document.getElementById("animNextBtn"),
+  animFrameIdx: document.getElementById("animFrameIdx"),
+  animFrameTotal: document.getElementById("animFrameTotal"),
+  animStatus: document.getElementById("animStatus"),
+  levelCanvas: document.getElementById("levelCanvas"),
+  levelScale: document.getElementById("levelScale"),
+  levelStatus: document.getElementById("levelStatus"),
 };
 
 // ── tryb pracy ──────────────────────────────────────────────────────────────
@@ -110,14 +144,25 @@ async function api(path, opts = {}) {
 // ── zakładki ────────────────────────────────────────────────────────────────
 function showTab(name) {
   // Resetuj wszystkie przyciski i widoki
+  els.tabUpload.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
   els.tabEditor.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
   els.tabManifest.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
   els.tabPreview.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
+  els.tabEnemies.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
+  els.tabMusic.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
+  els.tabAnimations.className = "flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition";
+  els.viewUpload.classList.add("hidden");
   els.viewEditor.classList.add("hidden");
   els.viewManifest.classList.add("hidden");
   els.viewPreview.classList.add("hidden");
+  els.viewEnemies.classList.add("hidden");
+  els.viewMusic.classList.add("hidden");
+  els.viewAnimations.classList.add("hidden");
 
-  if (name === 'editor') {
+  if (name === 'upload') {
+    els.tabUpload.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
+    els.viewUpload.classList.remove("hidden");
+  } else if (name === 'editor') {
     els.tabEditor.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
     els.viewEditor.classList.remove("hidden");
   } else if (name === 'manifest') {
@@ -128,11 +173,28 @@ function showTab(name) {
     els.tabPreview.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
     els.viewPreview.classList.remove("hidden");
     renderPreviewGrid();
+  } else if (name === 'enemies') {
+    els.tabEnemies.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
+    els.viewEnemies.classList.remove("hidden");
+    loadEnemyData();
+  } else if (name === 'music') {
+    els.tabMusic.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
+    els.viewMusic.classList.remove("hidden");
+    loadMusicData();
+  } else if (name === 'animations') {
+    els.tabAnimations.className = "flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition";
+    els.viewAnimations.classList.remove("hidden");
+    loadAnimationData();
   }
 }
 
+els.tabUpload.addEventListener("click", () => showTab('upload'));
 els.tabEditor.addEventListener("click", () => showTab('editor'));
 els.tabManifest.addEventListener("click", () => showTab('manifest'));
+els.tabPreview.addEventListener("click", () => showTab('preview'));
+els.tabEnemies.addEventListener("click", () => showTab('enemies'));
+els.tabMusic.addEventListener("click", () => showTab('music'));
+els.tabAnimations.addEventListener("click", () => showTab('animations'));
 
 // ── przegląd manifeście gry ─────────────────────────────────────────────────
 let manifestData = { sprites: {} };
@@ -231,6 +293,8 @@ els.exportManifestBtn.addEventListener("click", () => {
 // Podgląd - listenery
 els.refreshPreview.addEventListener("click", renderPreviewGrid);
 els.previewFilter.addEventListener("input", renderPreviewGrid);
+els.previewCharFilter.addEventListener("change", renderPreviewGrid);
+els.previewTagFilter.addEventListener("change", renderPreviewGrid);
 els.savePreviewBtn.addEventListener("click", () => {
   renderPreviewGrid();
   els.previewStatus.textContent = "Podgląd odświeżony.";
@@ -245,12 +309,46 @@ async function renderPreviewGrid() {
     const grid = els.previewGrid;
     grid.innerHTML = "";
     const filter = (els.previewFilter.value || "").toLowerCase();
+    const charFilter = (els.previewCharFilter.value || "").toLowerCase();
+    const tagFilter = (els.previewTagFilter.value || "").toLowerCase();
     const sprites = data.sprites || {};
+
+    // Buduj unikalne listy postaci i tagów dla selektorów
+    const chars = new Set();
+    const tags = new Set();
+    for (const [, entry] of Object.entries(sprites)) {
+      if (entry.character) chars.add(entry.character);
+      if (entry.tag) tags.add(entry.tag);
+    }
+
+    // Wypełnij selektor postaci (zachowaj aktualny wybór)
+    const curChar = els.previewCharFilter.value;
+    els.previewCharFilter.innerHTML = '<option value="">Wszystkie postacie</option>';
+    [...chars].sort().forEach(c => {
+      els.previewCharFilter.innerHTML += `<option value="${escapeHtmlAttr(c)}" ${c === curChar ? "selected" : ""}>${escapeHtml(c)}</option>`;
+    });
+
+    // Wypełnij selektor tagów (zachowaj aktualny wybór)
+    const curTag = els.previewTagFilter.value;
+    els.previewTagFilter.innerHTML = '<option value="">Wszystkie tagi</option>';
+    [...tags].sort().forEach(t => {
+      els.previewTagFilter.innerHTML += `<option value="${escapeHtmlAttr(t)}" ${t === curTag ? "selected" : ""}>${escapeHtml(t)}</option>`;
+    });
+
     let count = 0;
 
     for (const [key, entry] of Object.entries(sprites)) {
-      const text2 = `${key} ${(entry.character||"")} ${(entry.tag||"")} ${(entry.path||"")}`.toLowerCase();
+      const character = (entry.character || "").toLowerCase();
+      const tag = (entry.tag || "").toLowerCase();
+      const text2 = `${key} ${character} ${tag} ${(entry.path || "").toLowerCase()}`;
+
+      // Filtr po postaci
+      if (charFilter && character !== charFilter) continue;
+      // Filtr po tagu
+      if (tagFilter && tag !== tagFilter) continue;
+      // Filtr tekstowy po nazwie
       if (filter && !text2.includes(filter)) continue;
+
       count++;
 
       const card = document.createElement("div");
@@ -279,7 +377,7 @@ async function renderPreviewGrid() {
     }
 
     if (count === 0) {
-      grid.innerHTML = `<div class="col-span-full text-center text-gray-500 text-xs py-4">Brak sprite'ów pasujących do filtra.</div>`;
+      grid.innerHTML = `<div class="col-span-full text-center text-gray-500 text-xs py-4">Brak sprite'ów pasujących do wybranych filtrów.</div>`;
     }
     els.previewStatus.textContent = `Wyświetlono ${count} sprite'ów`;
   } catch (e) {
@@ -302,12 +400,651 @@ async function savePreviewEntry(key, fields) {
   }
 }
 
+// ── wrogowie i plansza ─────────────────────────────────────────────────────
+let enemyTypes = { enemyTypes: {}, bosses: {} };
+let levelData = { width: 31600, height: 540, boss: null, enemies: [] };
+let selectedEnemyType = null;
+let selectedAnimName = null;
+let animPlay = false;
+let animFrame = 0;
+let animTimer = 0;
+let levelDragEnemy = null;
+let levelScaleVal = 1;
+
+async function loadEnemyData() {
+  try {
+    const [et, ld] = await Promise.all([
+      api("/api/enemy-types"),
+      api("/api/levels/level1"),
+    ]);
+    enemyTypes = et;
+    levelData = ld;
+    renderEnemyTypeList();
+    renderLevelStatus();
+  } catch (e) {
+    showError("Błąd wczytywania wrogów/planzy", e.message);
+  }
+}
+
+function renderEnemyTypeList() {
+  const list = els.enemyTypeList;
+  list.innerHTML = "";
+  const types = enemyTypes.enemyTypes || {};
+  const bosses = enemyTypes.bosses || {};
+  const all = { ...types, ...bosses };
+  let firstKey = null;
+  for (const [key, def] of Object.entries(all)) {
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left px-3 py-2 text-xs bg-gray-900 border border-gray-600 rounded hover:bg-gray-700 transition flex items-center justify-between " + (selectedEnemyType === key ? "border-blue-500 bg-blue-500/20" : "");
+    btn.innerHTML = `<span class="font-mono text-gray-200 truncate">${escapeHtml(key)}</span><span class="text-xs text-gray-500">${def.hp} HP</span>`;
+    btn.onclick = () => {
+      selectedEnemyType = key;
+      selectedAnimName = null;
+      renderEnemyTypeList();
+      renderAnimList();
+      renderEnemyPreview();
+    };
+    list.appendChild(btn);
+    if (firstKey === null) firstKey = key;
+  }
+  if (selectedEnemyType === null && firstKey) {
+    selectedEnemyType = firstKey;
+    renderEnemyTypeList();
+    renderAnimList();
+    renderEnemyPreview();
+  }
+}
+
+function renderAnimList() {
+  const list = els.animList;
+  list.innerHTML = "";
+  const def = getSelectedEnemyDef();
+  if (!def) return;
+  const anims = def.animations || {};
+  for (const [name, anim] of Object.entries(anims)) {
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left px-3 py-1.5 text-xs bg-gray-900 border border-gray-600 rounded hover:bg-gray-700 transition " + (selectedAnimName === name ? "border-blue-500 bg-blue-500/20" : "");
+    btn.innerHTML = `<span class="font-mono text-gray-200 truncate">${escapeHtml(name)}</span><span class="text-xs text-gray-500">${anim.fps||0} fps</span>`;
+    btn.onclick = () => {
+      selectedAnimName = name;
+      renderEnemyTypeList();
+      renderAnimList();
+      renderEnemyPreview();
+      fillAnimEditForm(name, anim);
+    };
+    list.appendChild(btn);
+  }
+  if (selectedAnimName === null) {
+    const firstAnim = Object.keys(anims)[0];
+    if (firstAnim) {
+      selectedAnimName = firstAnim;
+      renderAnimList();
+      fillAnimEditForm(firstAnim, anims[firstAnim]);
+    }
+  }
+}
+
+function getSelectedEnemyDef() {
+  if (!selectedEnemyType) return null;
+  return (enemyTypes.enemyTypes || {})[selectedEnemyType] || (enemyTypes.bosses || {})[selectedEnemyType] || null;
+}
+
+function fillAnimEditForm(name, anim) {
+  els.animName.value = name;
+  els.animFps.value = anim.fps || 8;
+  els.animLoop.checked = anim.loop !== false;
+  els.animFrames.value = (anim.frames || []).join(", ");
+}
+
+function renderEnemyPreview() {
+  const canvas = els.enemyPreviewCanvas;
+  const ctx = canvas.getContext("2d");
+  const def = getSelectedEnemyDef();
+  if (!def) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+  const anim = selectedAnimName ? def.animations[selectedAnimName] : null;
+  const frames = anim ? anim.frames : [];
+  const imgKey = frames && frames.length ? frames[Math.min(animFrame, frames.length - 1)] : null;
+
+  // Rozmiar canvas na podstawie wymiarów wroga
+  const scale = Math.min(300 / def.width, 150 / def.height, 1);
+  canvas.width = def.width * scale;
+  canvas.height = def.height * scale;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (imgKey) {
+    const img = new Image();
+    const entry = (enemyTypes.enemyTypes || {})[selectedEnemyType] || (enemyTypes.bosses || {})[selectedEnemyType] || {};
+    // Szukaj path w animacjach
+    let spritePath = null;
+    const anim = def.animations && def.animations[selectedAnimName];
+    if (anim && anim.frames && anim.frames.includes(imgKey)) {
+      spritePath = "sprites/" + imgKey + ".png";
+    }
+    if (!spritePath) {
+      // fallback: szukaj w manifeście
+      spritePath = "sprites/" + imgKey + ".png";
+    }
+    img.src = "/assets/" + spritePath;
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, def.width, def.height);
+    };
+    img.onerror = () => {
+      ctx.fillStyle = "#333";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fff";
+      ctx.font = "10px monospace";
+      ctx.fillText(imgKey, 5, canvas.height / 2);
+    };
+  } else {
+    ctx.fillStyle = "#222";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#888";
+    ctx.font = "10px monospace";
+    ctx.fillText("brak klatek", 5, canvas.height / 2);
+  }
+
+  // Etykieta typu
+  ctx.fillStyle = "rgba(0,0,0,0.6)";
+  ctx.fillRect(0, canvas.height - 14, canvas.width, 14);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 10px monospace";
+  ctx.fillText(selectedEnemyType + (selectedAnimName ? " / " + selectedAnimName : ""), 4, canvas.height - 4);
+
+  // Animacja
+  if (animPlay && frames && frames.length > 1) {
+    animTimer += 1 / 60;
+    const frameTime = 1 / (anim.fps || 8);
+    if (animTimer >= frameTime) {
+      animTimer = 0;
+      animFrame = (animFrame + 1) % frames.length;
+    }
+    els.animFrameIdx.textContent = animFrame + 1;
+    els.animFrameTotal.textContent = frames.length;
+    requestAnimationFrame(renderEnemyPreview);
+  }
+}
+
+els.animPlayBtn.addEventListener("click", () => {
+  animPlay = true;
+  els.animPlayBtn.classList.add("hidden");
+  els.animPauseBtn.classList.remove("hidden");
+  renderEnemyPreview();
+});
+els.animPauseBtn.addEventListener("click", () => {
+  animPlay = false;
+  els.animPauseBtn.classList.add("hidden");
+  els.animPlayBtn.classList.remove("hidden");
+});
+els.animPrevBtn.addEventListener("click", () => {
+  const def = getSelectedEnemyDef();
+  if (!def) return;
+  const anim = def.animations[selectedAnimName];
+  if (!anim || !anim.frames || !anim.frames.length) return;
+  animPlay = false;
+  els.animPauseBtn.classList.add("hidden");
+  els.animPlayBtn.classList.remove("hidden");
+  animFrame = (animFrame - 1 + anim.frames.length) % anim.frames.length;
+  els.animFrameIdx.textContent = animFrame + 1;
+  renderEnemyPreview();
+});
+els.animNextBtn.addEventListener("click", () => {
+  const def = getSelectedEnemyDef();
+  if (!def) return;
+  const anim = def.animations[selectedAnimName];
+  if (!anim || !anim.frames || !anim.frames.length) return;
+  animPlay = false;
+  els.animPauseBtn.classList.add("hidden");
+  els.animPlayBtn.classList.remove("hidden");
+  animFrame = (animFrame + 1) % anim.frames.length;
+  els.animFrameIdx.textContent = animFrame + 1;
+  renderEnemyPreview();
+});
+
+els.saveAnimBtn.addEventListener("click", () => {
+  const def = getSelectedEnemyDef();
+  if (!def || !selectedAnimName) return;
+  const frames = els.animFrames.value.split(",").map(s => s.trim()).filter(s => s);
+  def.animations = def.animations || {};
+  def.animations[selectedAnimName] = {
+    frames,
+    fps: parseInt(els.animFps.value) || 8,
+    loop: els.animLoop.checked,
+  };
+  renderAnimList();
+  renderEnemyPreview();
+  els.animStatus.textContent = "Zapisano animację " + selectedAnimName;
+  setTimeout(() => els.animStatus.textContent = "", 2000);
+});
+
+els.applyAnimToEnemyBtn.addEventListener("click", () => {
+  if (!selectedEnemyType) return;
+  saveEnemyTypes();
+  renderEnemyTypeList();
+  els.animStatus.textContent = "Zastosowano do " + selectedEnemyType;
+  setTimeout(() => els.animStatus.textContent = "", 2000);
+});
+
+async function saveEnemyTypes() {
+  try {
+    await api("/api/enemy-types", {
+      method: "PUT",
+      body: JSON.stringify({ data: enemyTypes }),
+    });
+    renderEnemyTypeList();
+    els.animStatus.textContent = "Zapisano enemies.json";
+    setTimeout(() => els.animStatus.textContent = "", 2000);
+  } catch (e) {
+    showError("Błąd zapisu typów wrogów", e.message);
+  }
+}
+
+async function saveLevel() {
+  try {
+    await api("/api/levels/level1", {
+      method: "PUT",
+      body: JSON.stringify({ data: levelData }),
+    });
+    els.levelStatus.textContent = "Plansza zapisana (level1.json)";
+    setTimeout(() => els.levelStatus.textContent = "", 2000);
+  } catch (e) {
+    showError("Błąd zapisu planu", e.message);
+  }
+}
+
+els.saveEnemiesBtn.addEventListener("click", saveEnemyTypes);
+els.saveLevelBtn.addEventListener("click", saveLevel);
+els.refreshEnemies.addEventListener("click", loadEnemyData);
+
+// ── plansza ────────────────────────────────────────────────────────────────
+function renderLevelStatus() {
+  const n = (levelData.enemies || []).length;
+  const boss = levelData.boss ? levelData.boss.type : "brak";
+  els.levelStatus.textContent = `Wrogowie: ${n} | Boss: ${boss} | Skala: ${levelScaleVal}x`;
+}
+
+function drawLevel() {
+  const canvas = els.levelCanvas;
+  const ctx = canvas.getContext("2d");
+  const scale = parseFloat(els.levelScale.value) || 1;
+  levelScaleVal = scale;
+
+  // Rozmiar planszy w pikselach canvas
+  const displayW = Math.min(900, levelData.width * scale * 0.3);
+  const displayH = Math.min(400, levelData.height * scale * 0.3);
+  canvas.width = displayW;
+  canvas.height = displayH;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Linia ziemi
+  const groundY = canvas.height - 40;
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  ctx.lineTo(canvas.width, groundY);
+  ctx.stroke();
+
+  const sx = canvas.width / levelData.width;
+  const sy = canvas.height / levelData.height;
+
+  // Rysuj wrogów
+  (levelData.enemies || []).forEach((e, i) => {
+    const x = e.x * sx;
+    const y = (e.y || 440) * sy;
+    const def = (enemyTypes.enemyTypes || {})[e.type] || (enemyTypes.bosses || {})[e.type] || { width: 30, height: 30 };
+    const w = def.width * sx * 0.8;
+    const h = def.height * sy * 0.8;
+    ctx.fillStyle = e.type === 'INFANTRY' ? '#ef4444' : e.type === 'SHIELD' ? '#f59e0b' : e.type === 'TANK' ? '#3b82f6' : e.type.startsWith('HELICOPTER') ? '#8b5cf6' : '#10b981';
+    ctx.fillRect(x - w/2, y - h, w, h);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - w/2, y - h, w, h);
+    ctx.fillStyle = "#fff";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(e.type, x, y - h - 4);
+    if (levelDragEnemy === i) {
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - w/2 - 2, y - h - 2, w + 4, h + 4);
+    }
+  });
+
+  // Boss
+  if (levelData.boss && levelData.boss.type) {
+    const bx = levelData.boss.x * sx;
+    const by = (levelData.boss.y || 140) * sy;
+    const def = (enemyTypes.bosses || {})[levelData.boss.type] || { width: 100, height: 100 };
+    const w = def.width * sx * 0.6;
+    const h = def.height * sy * 0.6;
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(bx - w/2, by - h, w, h);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx - w/2, by - h, w, h);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px monospace";
+    ctx.fillText("BOSS: " + levelData.boss.type, bx, by - h - 6);
+  }
+
+  // Pasek HP bossa (góra)
+  if (levelData.boss && levelData.boss.type) {
+    const bw = 200;
+    const bx = canvas.width / 2 - bw / 2;
+    const by = 10;
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(bx, by, bw, 10);
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(bx, by, bw * 0.8, 10);
+    ctx.strokeStyle = "#fff";
+    ctx.strokeRect(bx, by, bw, 10);
+    ctx.fillStyle = "#fff";
+    ctx.font = "11px monospace";
+    ctx.fillText("HAVOC BOSS", canvas.width / 2, by - 4);
+  }
+}
+
+els.levelCanvas.addEventListener("mousedown", (e) => {
+  const rect = canvas.getBoundingClientRect(); // użyj levelCanvas rect
+  const lrect = els.levelCanvas.getBoundingClientRect();
+  const mx = e.clientX - lrect.left;
+  const my = e.clientY - lrect.top;
+  const scale = parseFloat(els.levelScale.value) || 1;
+  const sx = lrect.width / levelData.width;
+  const sy = lrect.height / levelData.height;
+
+  // Sprawdź kliknięcie w wroga
+  for (let i = levelData.enemies.length - 1; i >= 0; i--) {
+    const enemy = levelData.enemies[i];
+    const def = (enemyTypes.enemyTypes || {})[e.type] || { width: 30, height: 30 };
+    const w = def.width * sx * 0.8;
+    const h = def.height * sy * 0.8;
+    const x = e.x * sx;
+    const y = (e.y || 440) * sy;
+    if (mx >= x - w/2 && mx <= x + w/2 && my >= y - h && my <= y) {
+      levelDragEnemy = i;
+      els.levelCanvas.style.cursor = "grabbing";
+      return;
+    }
+  }
+  levelDragEnemy = null;
+});
+
+window.addEventListener("mousemove", (ev) => {
+  if (levelDragEnemy === null) return;
+  const lrect = els.levelCanvas.getBoundingClientRect();
+  const mx = ev.clientX - lrect.left;
+  const my = ev.clientY - lrect.top;
+  const sx = lrect.width / levelData.width;
+  const sy = lrect.height / levelData.height;
+  const enemy = levelData.enemies[levelDragEnemy];
+  enemy.x = Math.max(0, Math.min(levelData.width, mx / sx));
+  enemy.y = Math.max(0, Math.min(levelData.height, my / sy));
+  renderLevel();
+});
+
+window.addEventListener("mouseup", () => {
+  if (levelDragEnemy !== null) {
+    els.levelCanvas.style.cursor = "default";
+    levelDragEnemy = null;
+  }
+});
+
+els.levelScale.addEventListener("input", (e) => {
+  levelScaleVal = parseFloat(e.target.value) || 1;
+  renderLevel();
+});
+
+function renderLevel() {
+  drawLevel();
+  renderLevelStatus();
+}
+
 function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
 }
+function escapeHtmlAttr(text) {
+  return escapeHtml(text).replace(/"/g, "&quot;");
+}
 
+// ── muzyka gry ─────────────────────────────────────────────────────────────
+let musicData = { music: [] };
+
+async function loadMusicData() {
+  try {
+    const data = await api("/api/music");
+    musicData = data;
+    renderMusicTable();
+  } catch (e) {
+    showError("Błąd wczytywania muzyki", e.message);
+  }
+}
+
+function renderMusicTable() {
+  const tb = document.getElementById("musicTableBody");
+  tb.innerHTML = "";
+  const tracks = musicData.music || [];
+  let count = 0;
+  for (const track of tracks) {
+    count++;
+    const tr = document.createElement("tr");
+    tr.className = "hover:bg-gray-700/30 transition";
+    tr.innerHTML = `
+      <td class="px-3 py-2 font-mono text-xs text-gray-200 truncate max-w-[120px]">${track.id || ""}</td>
+      <td class="px-3 py-2 text-xs text-gray-300"><input type="text" class="music-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="name" data-id="${track.id || ""}" value="${track.name || ""}"></td>
+      <td class="px-3 py-2 text-xs text-gray-300 truncate max-w-[200px]"><input type="text" class="music-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="file" data-id="${track.id || ""}" value="${track.file || ""}"></td>
+      <td class="px-3 py-2 text-xs text-gray-300"><select class="music-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="type" data-id="${track.id || ""}">
+        <option value="normal" ${track.type === "normal" ? "selected" : ""}>normal (plansza)</option>
+        <option value="boss" ${track.type === "boss" ? "selected" : ""}>boss (walka)</option>
+      </select></td>
+      <td class="px-3 py-2 text-xs text-gray-300"><input type="number" class="music-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="volume" data-id="${track.id || ""}" value="${track.volume !== undefined ? track.volume : 0.35}" step="0.05" min="0" max="1"></td>
+      <td class="px-3 py-2 text-xs text-gray-300"><select class="music-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-field="loop" data-id="${track.id || ""}">
+        <option value="true" ${track.loop !== false ? "selected" : ""}>tak</option>
+        <option value="false" ${track.loop === false ? "selected" : ""}>nie</option>
+      </select></td>
+      <td class="px-3 py-2 text-xs"><button class="music-delete text-red-400 hover:text-red-300 text-xs" data-id="${track.id || ""}" title="Usuń">✕</button></td>
+    `;
+    const id = track.id || "";
+    tr.querySelectorAll(".music-edit").forEach(el => {
+      el.onchange = (e) => {
+        const field = el.dataset.field;
+        const value = el.type === "number" ? parseFloat(el.value) : el.value;
+        updateMusicField(id, field, value);
+      };
+    });
+    tr.querySelector(".music-delete").onclick = (e) => {
+      e.stopPropagation();
+      if (confirm("Usunąć utwór  + track.id + ?")) { deleteMusic(id); }
+    };
+    tb.appendChild(tr);
+  }
+  if (count === 0) {
+    tb.innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-center text-gray-500 text-xs">Brak utworów muzycznych.</td></tr>';
+  }
+}
+
+async function updateMusicField(id, field, value) {
+  try {
+    const idx = musicData.music.findIndex(t => t.id === id);
+    if (idx === -1) return;
+    musicData.music[idx][field] = value;
+    await api("/api/music", { method: "PUT", body: JSON.stringify({ data: musicData }) });
+    document.getElementById("musicStatus").textContent = "Zapisano: " + id;
+    setTimeout(() => document.getElementById("musicStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd zapisu utworu", e.message); }
+}
+
+async function deleteMusic(id) {
+  try {
+    musicData.music = musicData.music.filter(t => t.id !== id);
+    await api("/api/music", { method: "PUT", body: JSON.stringify({ data: musicData }) });
+    renderMusicTable();
+    document.getElementById("musicStatus").textContent = "Usunięto: " + id;
+    setTimeout(() => document.getElementById("musicStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd usuwania utworu", e.message); }
+}
+
+document.getElementById("addMusicBtn").addEventListener("click", async () => {
+  const id = document.getElementById("musicNewId").value.trim();
+  const name = document.getElementById("musicNewName").value.trim();
+  const file = document.getElementById("musicNewFile").value.trim();
+  const type = document.getElementById("musicNewType").value;
+  const volume = parseFloat(document.getElementById("musicNewVolume").value) || 0.35;
+  const loop = document.getElementById("musicNewLoop").value === "true";
+  if (!id || !name || !file) { showError("Błąd", "Wypełnij ID, nazwę i plik."); return; }
+  try {
+    musicData.music.push({ id, name, file, type, volume, loop });
+    await api("/api/music", { method: "PUT", body: JSON.stringify({ data: musicData }) });
+    renderMusicTable();
+    document.getElementById("musicNewId").value = "";
+    document.getElementById("musicNewName").value = "";
+    document.getElementById("musicNewFile").value = "";
+    document.getElementById("musicStatus").textContent = "Dodano: " + id;
+    setTimeout(() => document.getElementById("musicStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd dodawania utworu", e.message); }
+});
+
+document.getElementById("refreshMusic").addEventListener("click", loadMusicData);
+document.getElementById("saveMusicBtn").addEventListener("click", async () => {
+  try {
+    await api("/api/music", { method: "PUT", body: JSON.stringify({ data: musicData }) });
+    document.getElementById("musicStatus").textContent = "Wszystkie zmiany zapisane.";
+    setTimeout(() => document.getElementById("musicStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd zapisu muzyki", e.message); }
+});
+
+// ── animacje gry ─────────────────────────────────────────────────────────────
+let animationData = { version: 1, entities: {} };
+const ANIM_USED_IN_CODE = {
+  badziejek: true, alsoomese: true, marewik: true,
+  infantry: true, shield: true, tank: true, helicopter: true,
+  havoc: true, prisoner: true, player_tank: true
+};
+const KNOWN_SPRITE_KEYS = new Set();
+
+async function loadAnimationData() {
+  try {
+    const data = await api("/api/animations");
+    animationData = data;
+    const man = await api("/api/manifest");
+    Object.keys(man.sprites || {}).forEach(k => KNOWN_SPRITE_KEYS.add(k));
+    renderAnimationTable();
+  } catch (e) {
+    showError("Błąd wczytywania animacji", e.message);
+  }
+}
+
+function renderAnimationTable() {
+  const tb = document.getElementById("animationsTableBody");
+  tb.innerHTML = "";
+  const entFilter = (document.getElementById("animEntityFilter").value || "").toLowerCase();
+  const txtFilter = (document.getElementById("animFilter").value || "").toLowerCase();
+  const entities = animationData.entities || {};
+  let count = 0;
+
+  const entSelect = document.getElementById("animEntityFilter");
+  const curEnt = entSelect.value;
+  entSelect.innerHTML = '<option value="">Wszystkie byty</option>';
+  Object.keys(entities).sort().forEach(eid => {
+    entSelect.innerHTML += `<option value="${eid}" ${eid === curEnt ? "selected" : ""}>${eid}</option>`;
+  });
+
+  for (const [eid, ent] of Object.entries(entities)) {
+    if (entFilter && eid.toLowerCase() !== entFilter) continue;
+    const anims = ent.anims || {};
+    const sheet = ent.sheet || "manifest";
+    for (const [state, def] of Object.entries(anims)) {
+      if (txtFilter && !(`${eid} ${state} ${(def.frames || []).join(" ")}`).toLowerCase().includes(txtFilter)) continue;
+      count++;
+      const frames = def.frames || [];
+      const fps = def.fps || 8;
+      const loop = def.loop !== false;
+      const usedInCode = ANIM_USED_IN_CODE[eid] ? "tak" : "nie";
+      let status = "";
+      let statusClass = "text-gray-400";
+      if (frames.length === 0) { status = "BRAK KLATEK"; statusClass = "text-red-500 font-bold"; }
+      else if (!KNOWN_SPRITE_KEYS.has(frames[0])) { status = "klatka nie w manifeście"; statusClass = "text-orange-500"; }
+      else { status = "OK"; statusClass = "text-green-500"; }
+      if (!usedInCode) statusClass = "text-gray-500";
+
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-gray-700/30 transition";
+      tr.innerHTML = `
+        <td class="px-3 py-2 font-mono text-xs text-gray-200 truncate max-w-[120px]">${eid}</td>
+        <td class="px-3 py-2 text-xs text-gray-300 font-mono">${state}</td>
+        <td class="px-3 py-2 text-xs text-gray-300 truncate max-w-[260px]">${frames.join(", ")}</td>
+        <td class="px-3 py-2 text-xs text-gray-300"><input type="number" class="anim-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-ent="${eid}" data-state="${state}" data-field="fps" value="${fps}" step="0.1" min="0.1"></td>
+        <td class="px-3 py-2 text-xs text-gray-300"><select class="anim-edit w-full bg-gray-900 border border-gray-600 rounded px-1 py-0.5 text-xs focus:border-blue-500 focus:outline-none" data-ent="${eid}" data-state="${state}" data-field="loop"><option value="true" ${loop ? "selected" : ""}>tak</option><option value="false" ${!loop ? "selected" : ""}>nie</option></select></td>
+        <td class="px-3 py-2 text-xs ${statusClass}">${status}</td>
+        <td class="px-3 py-2 text-xs"><button class="anim-delete text-red-400 hover:text-red-300 text-xs" data-ent="${eid}" data-state="${state}" title="Usuń stan">✕</button></td>
+      `;
+
+      tr.querySelectorAll(".anim-edit").forEach(el => {
+        el.onchange = (e) => {
+          const field = el.dataset.field;
+          const value = el.type === "number" ? parseFloat(el.value) : el.value;
+          updateAnimField(eid, state, field, value);
+        };
+      });
+      tr.querySelector(".anim-delete").onclick = (e) => {
+        e.stopPropagation();
+        if (confirm(`Usunąć stan "${state}" dla bytu "${eid}"?`)) {
+          deleteAnimState(eid, state);
+        }
+      };
+      tb.appendChild(tr);
+    }
+  }
+
+  if (count === 0) {
+    tb.innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-center text-gray-500 text-xs">Brak animacji pasujących do filtra.</td></tr>';
+  }
+  document.getElementById("animationsStatus").textContent = `Wyświetlono ${count} stanów animacji`;
+}
+
+async function updateAnimField(eid, state, field, value) {
+  try {
+    const ent = animationData.entities[eid];
+    if (!ent) return;
+    const anim = ent.anims && ent.anims[state];
+    if (!anim) return;
+    anim[field] = value;
+    await api("/api/animations", { method: "PUT", body: JSON.stringify({ data: animationData }) });
+    document.getElementById("animationsStatus").textContent = `Zapisano: ${eid}.${state}.${field}`;
+    setTimeout(() => document.getElementById("animationsStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd zapisu animacji", e.message); }
+}
+
+async function deleteAnimState(eid, state) {
+  try {
+    const ent = animationData.entities[eid];
+    if (!ent || !ent.anims) return;
+    delete ent.anims[state];
+    await api("/api/animations", { method: "PUT", body: JSON.stringify({ data: animationData }) });
+    renderAnimationTable();
+    document.getElementById("animationsStatus").textContent = `Usunięto: ${eid}.${state}`;
+    setTimeout(() => document.getElementById("animationsStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd usuwania animacji", e.message); }
+}
+
+document.getElementById("refreshAnimations").addEventListener("click", loadAnimationData);
+document.getElementById("animEntityFilter").addEventListener("change", renderAnimationTable);
+document.getElementById("animFilter").addEventListener("input", renderAnimationTable);
+document.getElementById("saveAnimationsBtn").addEventListener("click", async () => {
+  try {
+    await api("/api/animations", { method: "PUT", body: JSON.stringify({ data: animationData }) });
+    document.getElementById("animationsStatus").textContent = "Wszystkie zmiany animacji zapisane.";
+    setTimeout(() => document.getElementById("animationsStatus").textContent = "", 2000);
+  } catch (e) { showError("Błąd zapisu animacji", e.message); }
+});
 
 // ── inicjalizacja ──────────────────────────────────────────────────────────────
 async function init() {

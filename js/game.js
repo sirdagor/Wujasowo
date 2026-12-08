@@ -27,16 +27,9 @@ class Game {
     this.introReady = false;
     this.introMusicStarted = false;
 
-    // Active Selected Hero (Default: Badziejek)
-    this.selectedHero = (typeof HEROES !== 'undefined' && HEROES.BADZIEJEK) ? HEROES.BADZIEJEK : {
-      id: 'BADZIEJEK',
-      name: 'BADZIEJEK',
-      bulletType: 'PLASMA_BLUE',
-      speedMultiplier: 1.15,
-      baseFireRate: 0.12,
-      baseDamage: 1.5,
-      themeColor: '#38bdf8'
-    };
+    // Active Selected Hero (Default: Badziejek) — wczytywane z assets/heroes.json w start()
+    this.heroes = {};
+    this.selectedHero = null;
 
     // Input States
     this.keys = {
@@ -68,6 +61,9 @@ class Game {
     this.levelWidth = 31600;
     this.bossTriggerX = 28000;
     this.bossSpawned = false;
+
+    // Wrogowie i plansza zassets/enemies.json + assets/levels/level1.json (wczytywane w start())
+    this.levelData = null;
 
     this.victoryScheduled = false;
     this.gameOverScheduled = false;
@@ -112,8 +108,8 @@ class Game {
   }
 
   selectHero(heroId) {
-    if (typeof HEROES === 'undefined' || !HEROES[heroId]) return;
-    this.selectedHero = HEROES[heroId];
+    if (typeof this.heroes === 'undefined' || !this.heroes[heroId]) return;
+    this.selectedHero = this.heroes[heroId];
 
     // Update Card UI
     const cards = document.querySelectorAll('.hero-card');
@@ -150,9 +146,18 @@ class Game {
     this.player.godMode = this.godMode;
     this.player.godmodeDamage = this.godmodeDamage;
     // Three SV-001 Metal Slug tanks positioned across the level
-    this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
-    // Havoc — the only boss, at the end of the level
-    this.boss = new Boss(29000, 140);
+    if (this.slugTankData && this.slugTankData.slugTanks) {
+      this.slugTanks = this.slugTankData.slugTanks.map(t => new SlugTank(t.x, t.y));
+    } else {
+      this.slugTanks = [new SlugTank(5600, 440), new SlugTank(11200, 440), new SlugTank(18500, 440)];
+    }
+    // Havoc — boss z level1.json (edytowane w narzędziu sprite-labeler)
+    const bossDef = (this.levelData && this.levelData.boss) ? this.levelData.boss : null;
+    this.boss = new Boss(
+      bossDef ? bossDef.x : 29000,
+      bossDef ? bossDef.y : 140,
+      bossDef ? (typeof ENEMY_TYPES !== 'undefined' && ENEMY_TYPES.bosses ? ENEMY_TYPES.bosses[bossDef.type] : null) : null
+    );
     this.boss.havocBoss = true;
     this.bossHeliSpawnTimer = 0;
     this.bossRocketSpawnTimer = 0;
@@ -269,130 +274,142 @@ class Game {
       { x: 31350, y: 340, w: 250, h: 20 }
     ];
 
-    // Spawn 24 POWs along the level
-    this.pows = [
-      new POW(450, 350, 'HMG'),
-      new POW(1800, 300, 'SHOTGUN'),
-      new POW(3400, 330, 'ROCKET'),
-      new POW(4900, 310, 'MEDAL'),
-      new POW(6200, 300, 'HMG'),
-      new POW(7800, 320, 'SHOTGUN'),
-      new POW(9400, 330, 'MEDAL'),
-      new POW(11000, 300, 'ROCKET'),
-      new POW(12600, 330, 'HMG'),
-      new POW(13800, 310, 'MEDAL'),
-      new POW(15400, 330, 'SHOTGUN'),
-      new POW(17000, 310, 'ROCKET'),
-      new POW(18600, 330, 'MEDAL'),
-      new POW(20200, 310, 'HMG'),
-      new POW(21800, 330, 'SHOTGUN'),
-      new POW(23400, 310, 'ROCKET'),
-      new POW(25000, 330, 'MEDAL'),
-      new POW(26600, 310, 'HMG'),
-      new POW(28200, 330, 'SHOTGUN'),
-      new POW(29800, 310, 'ROCKET'),
-      new POW(31400, 330, 'MEDAL'),
-      new POW(32800, 310, 'HMG'),
-      new POW(34400, 330, 'SHOTGUN'),
-      new POW(36000, 310, 'MEDAL'),
-      // Grenade pickups - more bombs for player
-      new POW(2000, 350, 'GRENADE'),
-      new POW(5200, 350, 'GRENADE'),
-      new POW(8500, 320, 'GRENADE'),
-      new POW(10500, 320, 'GRENADE'),
-      new POW(13000, 340, 'GRENADE'),
-      new POW(15800, 340, 'GRENADE'),
-      new POW(18500, 310, 'GRENADE'),
-      new POW(21200, 310, 'GRENADE'),
-      new POW(23500, 330, 'GRENADE'),
-      new POW(26500, 330, 'GRENADE'),
-      new POW(29000, 310, 'GRENADE'),
-      new POW(31800, 320, 'GRENADE'),
-    ];
+    // Spawn POWs / pickups z pows.json (edytowane w narzędziu sprite-labeler)
+    if (this.powData && this.powData.pows) {
+      this.pows = this.powData.pows.map(p => new POW(p.x, p.y, p.type));
+    } else {
+      // Fallback na stare hardcoded pozycje
+      this.pows = [
+        new POW(450, 350, 'HMG'),
+        new POW(1800, 300, 'SHOTGUN'),
+        new POW(3400, 330, 'ROCKET'),
+        new POW(4900, 310, 'MEDAL'),
+        new POW(6200, 300, 'HMG'),
+        new POW(7800, 320, 'SHOTGUN'),
+        new POW(9400, 330, 'MEDAL'),
+        new POW(11000, 300, 'ROCKET'),
+        new POW(12600, 330, 'HMG'),
+        new POW(13800, 310, 'MEDAL'),
+        new POW(15400, 330, 'SHOTGUN'),
+        new POW(17000, 310, 'ROCKET'),
+        new POW(18600, 330, 'MEDAL'),
+        new POW(20200, 310, 'HMG'),
+        new POW(21800, 330, 'SHOTGUN'),
+        new POW(23400, 310, 'ROCKET'),
+        new POW(25000, 330, 'MEDAL'),
+        new POW(26600, 310, 'HMG'),
+        new POW(28200, 330, 'SHOTGUN'),
+        new POW(29800, 310, 'ROCKET'),
+        new POW(31400, 330, 'MEDAL'),
+        new POW(32800, 310, 'HMG'),
+        new POW(34400, 330, 'SHOTGUN'),
+        new POW(36000, 310, 'MEDAL'),
+        new POW(2000, 350, 'GRENADE'),
+        new POW(5200, 350, 'GRENADE'),
+        new POW(8500, 320, 'GRENADE'),
+        new POW(10500, 320, 'GRENADE'),
+        new POW(13000, 340, 'GRENADE'),
+        new POW(15800, 340, 'GRENADE'),
+        new POW(18500, 310, 'GRENADE'),
+        new POW(21200, 310, 'GRENADE'),
+        new POW(23500, 330, 'GRENADE'),
+        new POW(26500, 330, 'GRENADE'),
+        new POW(29000, 310, 'GRENADE'),
+        new POW(31800, 320, 'GRENADE'),
+      ];
+    }
 
     // Place each captive on the nearest supporting surface at mission start.
     for (const pow of this.pows) pow.snapToGround(this.platforms);
 
-    // Sector 1 Enemies: Plaża
-    this.spawnEnemy(500, 440, 'INFANTRY');
-    this.spawnEnemy(750, 440, 'INFANTRY');
-    this.spawnEnemy(1100, 330, 'INFANTRY');
-    this.spawnEnemy(2150, 440, 'INFANTRY');
-    this.spawnEnemy(2400, 180, 'HELICOPTER_MINIGUN');
-    // Shield enemies guarding the beach path
-    this.spawnEnemy(600, 360, 'SHIELD');
-    this.spawnEnemy(1300, 360, 'SHIELD');
+    // Wrogowie z level1.json (edytowane w narzędziu sprite-labeler, zakładka "Wrogowie i plansza")
+    if (this.levelData && this.levelData.enemies) {
+      for (const e of this.levelData.enemies) {
+        this.spawnEnemy(e.x, e.y, e.type);
+      }
+    } else {
+      // Fallback na stare hardcoded pozycje jeśli level1.json nie został wczytany
+      // Sector 1 Enemies: Plaża
+      this.spawnEnemy(500, 440, 'INFANTRY');
+      this.spawnEnemy(750, 440, 'INFANTRY');
+      this.spawnEnemy(1100, 330, 'INFANTRY');
+      this.spawnEnemy(2150, 440, 'INFANTRY');
+      this.spawnEnemy(2400, 180, 'HELICOPTER_MINIGUN');
+      // Shield enemies guarding the beach path
+      this.spawnEnemy(600, 360, 'SHIELD');
+      this.spawnEnemy(1300, 360, 'SHIELD');
 
-    // Rocket helicopter patrolling above the first SV-001 tank
-    this.spawnEnemy(5600, 180, 'HELICOPTER');
+      // Rocket helicopter patrolling above the first SV-001 tank
+      this.spawnEnemy(5600, 180, 'HELICOPTER');
 
-    // Sector 2 Enemies: Ruiny
-    this.spawnEnemy(3300, 440, 'INFANTRY');
-    this.spawnEnemy(4000, 440, 'TANK');
-    this.spawnEnemy(4300, 330, 'INFANTRY');
-    this.spawnEnemy(4700, 180, 'HELICOPTER_MINIGUN');
-    this.spawnEnemy(5100, 440, 'INFANTRY');
-    this.spawnEnemy(6200, 440, 'TANK');
-    // Shield enemies in ruins
-    this.spawnEnemy(3700, 360, 'SHIELD');
-    this.spawnEnemy(5500, 360, 'SHIELD');
+      // Sector 2 Enemies: Ruiny
+      this.spawnEnemy(3300, 440, 'INFANTRY');
+      this.spawnEnemy(4000, 440, 'TANK');
+      this.spawnEnemy(4300, 330, 'INFANTRY');
+      this.spawnEnemy(4700, 180, 'HELICOPTER_MINIGUN');
+      this.spawnEnemy(5100, 440, 'INFANTRY');
+      this.spawnEnemy(6200, 440, 'TANK');
+      // Shield enemies in ruins
+      this.spawnEnemy(3700, 360, 'SHIELD');
+      this.spawnEnemy(5500, 360, 'SHIELD');
 
-    // Sector 3 Enemies: Forest trail
-    this.spawnEnemy(6800, 440, 'INFANTRY');
-    this.spawnEnemy(7500, 440, 'TANK');
-    this.spawnEnemy(7850, 330, 'INFANTRY');
-    this.spawnEnemy(8200, 180, 'HELICOPTER');
-    this.spawnEnemy(8950, 440, 'INFANTRY');
-    this.spawnEnemy(9300, 440, 'TANK');
-    this.spawnEnemy(9650, 180, 'HELICOPTER_MINIGUN');
-    // Shield enemies guard the forest ruins
-    this.spawnEnemy(7200, 360, 'SHIELD');
-    this.spawnEnemy(8600, 360, 'SHIELD');
+      // Sector 3 Enemies: Forest trail
+      this.spawnEnemy(6800, 440, 'INFANTRY');
+      this.spawnEnemy(7500, 440, 'TANK');
+      this.spawnEnemy(7850, 330, 'INFANTRY');
+      this.spawnEnemy(8200, 180, 'HELICOPTER');
+      this.spawnEnemy(8950, 440, 'INFANTRY');
+      this.spawnEnemy(9300, 440, 'TANK');
+      this.spawnEnemy(9650, 180, 'HELICOPTER_MINIGUN');
+      // Shield enemies guard the forest ruins
+      this.spawnEnemy(7200, 360, 'SHIELD');
+      this.spawnEnemy(8600, 360, 'SHIELD');
 
-    // Sector 5 Enemies: Bunker Podziemny
-    this.spawnEnemy(14200, 440, 'INFANTRY');
-    this.spawnEnemy(14900, 440, 'TANK');
-    this.spawnEnemy(15250, 330, 'INFANTRY');
-    this.spawnEnemy(15600, 180, 'HELICOPTER');
-    this.spawnEnemy(16300, 440, 'INFANTRY');
-    this.spawnEnemy(16650, 180, 'HELICOPTER_MINIGUN');
-    // Shield enemies in bunker
-    this.spawnEnemy(14600, 360, 'SHIELD');
-    this.spawnEnemy(15900, 360, 'SHIELD');
+      // Sector 5 Enemies: Bunker Podziemny
+      this.spawnEnemy(14200, 440, 'INFANTRY');
+      this.spawnEnemy(14900, 440, 'TANK');
+      this.spawnEnemy(15250, 330, 'INFANTRY');
+      this.spawnEnemy(15600, 180, 'HELICOPTER');
+      this.spawnEnemy(16300, 440, 'INFANTRY');
+      this.spawnEnemy(16650, 180, 'HELICOPTER_MINIGUN');
+      // Shield enemies in bunker
+      this.spawnEnemy(14600, 360, 'SHIELD');
+      this.spawnEnemy(15900, 360, 'SHIELD');
 
-    // Sector 6 Enemies: Kompleks Samoznistwa
-    this.spawnEnemy(17600, 440, 'INFANTRY');
-    this.spawnEnemy(18300, 440, 'TANK');
-    this.spawnEnemy(18650, 330, 'INFANTRY');
-    this.spawnEnemy(19000, 180, 'HELICOPTER');
-    this.spawnEnemy(19700, 440, 'INFANTRY');
-    this.spawnEnemy(20050, 180, 'HELICOPTER_MINIGUN');
-    // Shield enemies in military complex
-    this.spawnEnemy(18000, 360, 'SHIELD');
-    this.spawnEnemy(19400, 360, 'SHIELD');
+      // Sector 6 Enemies: Kompleks Samoznistwa
+      this.spawnEnemy(17600, 440, 'INFANTRY');
+      this.spawnEnemy(18300, 440, 'TANK');
+      this.spawnEnemy(18650, 330, 'INFANTRY');
+      this.spawnEnemy(19000, 180, 'HELICOPTER');
+      this.spawnEnemy(19700, 440, 'INFANTRY');
+      this.spawnEnemy(20050, 180, 'HELICOPTER_MINIGUN');
+      // Shield enemies in military complex
+      this.spawnEnemy(18000, 360, 'SHIELD');
+      this.spawnEnemy(19400, 360, 'SHIELD');
 
-    // Sector 7 Enemies: Forteca Zbranu
-    this.spawnEnemy(21000, 440, 'INFANTRY');
-    this.spawnEnemy(21700, 440, 'TANK');
-    this.spawnEnemy(22050, 330, 'INFANTRY');
-    this.spawnEnemy(22400, 180, 'HELICOPTER_MINIGUN');
-    this.spawnEnemy(23100, 440, 'INFANTRY');
-    this.spawnEnemy(23450, 440, 'TANK');
-    // Shield enemies at fortress
-    this.spawnEnemy(21400, 360, 'SHIELD');
-    this.spawnEnemy(22800, 360, 'SHIELD');
+      // Sector 7 Enemies: Forteca Zbranu
+      this.spawnEnemy(21000, 440, 'INFANTRY');
+      this.spawnEnemy(21700, 440, 'TANK');
+      this.spawnEnemy(22050, 330, 'INFANTRY');
+      this.spawnEnemy(22400, 180, 'HELICOPTER_MINIGUN');
+      this.spawnEnemy(23100, 440, 'INFANTRY');
+      this.spawnEnemy(23450, 440, 'TANK');
+      // Shield enemies at fortress
+      this.spawnEnemy(21400, 360, 'SHIELD');
+      this.spawnEnemy(22800, 360, 'SHIELD');
 
-    // Sector 8 Enemies: Przed Konfrontacją
-    this.spawnEnemy(24400, 440, 'INFANTRY');
-    this.spawnEnemy(25100, 440, 'TANK');
-    this.spawnEnemy(25450, 330, 'INFANTRY');
-    this.spawnEnemy(25800, 180, 'HELICOPTER');
-    this.spawnEnemy(26500, 440, 'INFANTRY');
-    this.spawnEnemy(26850, 180, 'HELICOPTER_MINIGUN');
-    this.spawnEnemy(27200, 440, 'TANK');
-    // Shield enemies before boss
-    this.spawnEnemy(24800, 360, 'SHIELD');
-    this.spawnEnemy(26000, 360, 'SHIELD');
+      // Sector 8 Enemies: Przed Konfrontacją
+      this.spawnEnemy(24400, 440, 'INFANTRY');
+      this.spawnEnemy(25100, 440, 'TANK');
+      this.spawnEnemy(25450, 330, 'INFANTRY');
+      this.spawnEnemy(25800, 180, 'HELICOPTER');
+      this.spawnEnemy(26500, 440, 'INFANTRY');
+      this.spawnEnemy(26850, 180, 'HELICOPTER_MINIGUN');
+      this.spawnEnemy(27200, 440, 'TANK');
+      // Shield enemies before boss
+      this.spawnEnemy(24800, 360, 'SHIELD');
+      this.spawnEnemy(26000, 360, 'SHIELD');
+    }
   }
 
   spawnEnemy(x, y, type) {
@@ -947,6 +964,48 @@ class Game {
 
   // --- MAIN LOOP ---
   async start() {
+    // Wczytaj definicje wrogów i poziomu przed startem pętli gry
+    try {
+      const [enemiesResp, levelResp, heroesResp, powsResp, slugTanksResp, musicResp] = await Promise.all([
+        fetch('assets/enemies.json'),
+        fetch('assets/levels/level1.json'),
+        fetch('assets/heroes.json'),
+        fetch('assets/pows.json'),
+        fetch('assets/slug_tanks.json'),
+        fetch('assets/music.json'),
+      ]);
+      if (enemiesResp.ok) {
+        const enemiesData = await enemiesResp.json();
+        window.ENEMY_TYPES = enemiesData;
+      }
+      if (levelResp.ok) {
+        this.levelData = await levelResp.json();
+        if (this.levelData.width) this.levelWidth = this.levelData.width;
+        if (this.levelData.boss) {
+          this.bossTriggerX = this.levelData.boss.x;
+        }
+      }
+      if (heroesResp.ok) {
+        this.heroes = await heroesResp.json();
+        // Ustaw domyślnego bohatera (BADZIEJEK) jeśli nie został wybrany
+        if (!this.selectedHero && this.heroes.BADZIEJEK) {
+          this.selectedHero = this.heroes.BADZIEJEK;
+        }
+      }
+      if (powsResp.ok) {
+        this.powData = await powsResp.json();
+      }
+      if (slugTanksResp.ok) {
+        this.slugTankData = await slugTanksResp.json();
+      }
+      if (musicResp.ok) {
+        const musicData = await musicResp.json();
+        audio.loadMusic(musicData);
+      }
+    } catch (e) {
+      console.warn('Nie udało się wczytać definicji gry — używam fallbacków hardcoded:', e);
+    }
+
     // Poczekaj na wczytanie manifeście sprite'ów (assets/sprites/manifest.json),
     // zanim gra zacznie renderować — inaczej SpriteSheet.images jest puste
     // i wszystkie sprite'y wracają do fallbacku proceduralnego.
@@ -955,6 +1014,13 @@ class Game {
       console.log('SpriteSheet loaded, starting game loop');
     } catch (e) {
       console.warn('SpriteSheet load failed, continuing with hardcoded fallbacks:', e);
+    }
+
+    // Wczytaj definicje animacji z assets/sprites/animations.json
+    try {
+      await Anim.load();
+    } catch (e) {
+      console.warn('Anim load failed, continuing with hardcoded fallbacks:', e);
     }
 
     this.lastTime = performance.now();

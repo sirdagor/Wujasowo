@@ -24,53 +24,9 @@
 </style>
 </head>
 <body class="bg-gray-900 text-gray-100 h-screen overflow-hidden flex flex-col">
-<!-- Toolbar -->
-<header class="bg-gray-800 border-b border-gray-700 px-4 py-3 flex flex-wrap gap-4 items-center z-20">
-  <div class="flex gap-3 items-center flex-wrap">
-    <label class="text-sm text-gray-400">Arkusz:</label>
-    <input type="file" id="sheetInput" accept="image/*" class="ml-2 text-sm text-gray-300 bg-gray-700 border border-gray-600 rounded px-2 py-1">
-    
-    <!-- Tryb pracy -->
-    <div class="flex items-center gap-2">
-      <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Tryb:</span>
-      <div class="flex bg-gray-700 rounded border border-gray-600">
-        <button id="modeManual" class="px-3 py-1 text-xs bg-blue-600 text-white rounded-l border border-blue-500 font-medium">Ręczny</button>
-        <button id="modeAuto" class="px-3 py-1 text-xs text-gray-300 hover:text-white rounded-r">Automatyczny</button>
-      </div>
-    </div>
-
-    <button id="detectBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykryj automatycznie</button>
-    <button id="clearAllBtn" class="bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Wyczyść wszystko</button>
-    <label class="flex items-center gap-2 text-sm text-gray-400">
-      Min. rozmiar: <input type="number" id="minSize" value="50" class="w-16 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center">
-    </label>
-    <label class="flex items-center gap-2 text-sm text-gray-400">
-      Tło:
-      <select id="bgMode" class="text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
-        <option value="alpha">alfa</option>
-        <option value="color">kolor</option>
-      </select>
-      <input type="color" id="bgColor" value="#000000" class="h-6 w-8 rounded border-0 cursor-pointer">
-    </label>
-  </div>
-
-  <div class="flex gap-3 items-center flex-wrap">
-    <label class="flex items-center gap-1 text-sm text-gray-400">
-      <input type="checkbox" id="trimCb" checked class="rounded text-blue-600 focus:ring-blue-500"> Trim
-    </label>
-    <label class="flex items-center gap-1 text-sm text-gray-400">
-      Padding: <input type="number" id="padInput" value="0" class="w-12 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center">
-    </label>
-    <label class="flex items-center gap-1 text-sm text-gray-400">
-      Prefiks: <input type="text" id="prefixInput" value="sprite" class="w-24 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
-    </label>
-    <label class="flex items-center gap-1 text-sm text-gray-400">
-      Folder docelowy: <input type="text" id="targetDirInput" value="" placeholder="np. C:/AI/FPS/assets/sprites" class="w-40 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
-    </label>
-    <button id="exportBtn" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykonaj (eksportuj PNG)</button>
-  </div>
-
-  <div id="status" class="ml-auto text-sm text-gray-400 whitespace-nowrap">Gotowy. Wczytaj arkusz.</div>
+<!-- Toolbar (puste — wszystkie kontrolki w zakładce "Wgraj arkusz") -->
+<header class="bg-gray-800 border-b border-gray-700 px-4 py-3 flex items-center z-20">
+  <div class="ml-auto text-xs text-gray-500">Sprite Labeler • http://127.0.0.1:8765</div>
 </header>
 
 <!-- Workspace -->
@@ -78,9 +34,63 @@
   <!-- Zakładki -->
   <div class="flex-1 flex flex-col overflow-hidden">
     <div class="flex border-b border-gray-700 bg-gray-800/50 z-10">
+      <button id="tabUpload" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Wgraj arkusz</button>
       <button id="tabEditor" class="flex-1 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-300 bg-gray-800/30 hover:bg-gray-700 transition">Edytor sprite'ów</button>
       <button id="tabManifest" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Przegląd manifeście</button>
       <button id="tabPreview" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Podgląd sprite'ów</button>
+      <button id="tabEnemies" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Wrogowie i plansza</button>
+      <button id="tabMusic" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Muzyka</button>
+      <button id="tabAnimations" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:bg-gray-700/50 transition">Animacje</button>
+    </div>
+
+    <!-- Panel uploadu arkusza -->
+    <div id="viewUpload" class="hidden flex-1 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
+        <label class="text-sm text-gray-400">Arkusz:</label>
+        <input type="file" id="sheetInput" accept="image/*" class="ml-2 text-sm text-gray-300 bg-gray-700 border border-gray-600 rounded px-2 py-1">
+        <button id="detectBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykryj automatycznie</button>
+        <button id="clearAllBtn" class="bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Wyczyść wszystko</button>
+        <span class="ml-auto text-xs text-gray-400" id="status">Gotowy. Wczytaj arkusz.</span>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        <div class="mb-4">
+          <div class="flex gap-2 flex-wrap items-start">
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Tryb:</span>
+              <div class="flex bg-gray-700 rounded border border-gray-600">
+                <button id="modeManual" class="px-3 py-1 text-xs bg-blue-600 text-white rounded-l border border-blue-500 font-medium">Ręczny</button>
+                <button id="modeAuto" class="px-3 py-1 text-xs text-gray-300 hover:text-white rounded-r">Automatyczny</button>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm text-gray-400">
+              Min. rozmiar: <input type="number" id="minSize" value="50" class="w-16 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center">
+            </label>
+            <label class="flex items-center gap-2 text-sm text-gray-400">
+              Tło:
+              <select id="bgMode" class="text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
+                <option value="alpha">alfa</option>
+                <option value="color">kolor</option>
+              </select>
+              <input type="color" id="bgColor" value="#000000" class="h-6 w-8 rounded border-0 cursor-pointer">
+            </label>
+          </div>
+          <div class="mt-3 flex gap-2 flex-wrap items-start">
+            <label class="flex items-center gap-1 text-sm text-gray-400">
+              <input type="checkbox" id="trimCb" checked class="rounded text-blue-600 focus:ring-blue-500"> Trim
+            </label>
+            <label class="flex items-center gap-1 text-sm text-gray-400">
+              Padding: <input type="number" id="padInput" value="0" class="w-12 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center">
+            </label>
+            <label class="flex items-center gap-1 text-sm text-gray-400">
+              Prefiks: <input type="text" id="prefixInput" value="sprite" class="w-24 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
+            </label>
+            <label class="flex items-center gap-1 text-sm text-gray-400">
+              Folder docelowy: <input type="text" id="targetDirInput" value="" placeholder="np. C:/AI/FPS/assets/sprites" class="w-40 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
+            </label>
+            <button id="exportBtn" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykonaj (eksportuj PNG)</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Panel edytora (obecny canvas + sidebar) -->
@@ -194,14 +204,201 @@
       </div>
       <div class="flex-1 overflow-auto p-4">
         <div class="mb-4">
-          <p class="text-xs text-gray-400 mb-2">Miniaturki wszystkich sprite'ów z manifeście gry. Kliknij kartę, aby edytować tag / postać.</p>
-          <div class="flex gap-2">
-            <input type="text" id="previewFilter" placeholder="Filtruj po nazwie, tagu, postaci..." class="w-64 text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+          <p class="text-xs text-gray-400 mb-2">Wybierz postać i/lub tag, aby zobaczyć tylko odpowiednie sprite'y (np. wszystkie "run" dla Badziejka). Kliknij kartę, aby edytować tag / postać.</p>
+          <div class="flex gap-2 flex-wrap">
+            <select id="previewCharFilter" class="text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none w-44">
+              <option value="">Wszystkie postacie</option>
+            </select>
+            <select id="previewTagFilter" class="text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none w-44">
+              <option value="">Wszystkie tagi</option>
+            </select>
+            <input type="text" id="previewFilter" placeholder="Filtruj po nazwie..." class="w-48 text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
             <button id="savePreviewBtn" class="bg-green-600 hover:bg-green-500 text-white px-3 py-2 rounded text-sm font-medium">Zapisz zmiany</button>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3" id="previewGrid"></div>
         <div id="previewStatus" class="mt-2 text-xs text-gray-400"></div>
+      </div>
+    </div>
+
+    <!-- Panel wrogów i plansza -->
+    <div id="viewEnemies" class="hidden flex-1 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
+        <button id="refreshEnemies" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Odśwież</button>
+        <button id="saveEnemiesBtn" class="bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded text-sm font-medium border border-green-500/30 transition">Zapisz wrogów</button>
+        <button id="saveLevelBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded text-sm font-medium border border-blue-500/30 transition">Zapisz planszę</button>
+        <span class="ml-auto text-xs text-gray-400">assets/enemies.json • assets/levels/level1.json</span>
+      </div>
+      <div class="flex-1 flex overflow-hidden">
+        <!-- Lewy panel: lista wrogów i animacje -->
+        <div class="w-96 bg-gray-800 border-r border-gray-700 flex flex-col">
+          <div class="p-4">
+            <h3 class="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider">Typy wrogów</h3>
+            <div class="flex flex-col gap-1 mb-3 max-h-[35vh] overflow-y-auto pr-2" id="enemyTypeList"></div>
+            <div class="border-t border-gray-700 pt-3">
+              <h4 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Animacje zaznaczonego</h4>
+              <div class="flex flex-col gap-2 max-h-[25vh] overflow-y-auto pr-2" id="animList"></div>
+            </div>
+          </div>
+          <div class="p-4 border-t border-gray-700 flex-shrink-0">
+            <h3 class="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider">Edycja animacji</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Nazwa animacji</label>
+                <input type="text" id="animName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">FPS</label>
+                  <input type="number" id="animFps" value="8" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Pętla</label>
+                  <input type="checkbox" id="animLoop" checked class="rounded text-blue-600 focus:ring-blue-500">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Klatki (rozdzielone przecinkami)</label>
+                <textarea id="animFrames" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" rows="3" placeholder="havoc_idle1, havoc_idle2, ..."></textarea>
+              </div>
+              <button id="saveAnimBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zapisz animację</button>
+              <button id="applyAnimToEnemyBtn" class="w-full bg-green-600 hover:bg-green-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zastosuj do typu wroga</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prawy panel: podgląd animacji + plansza -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <!-- Podgląd animacji -->
+          <div class="h-1/2 border-b border-gray-700 relative bg-gray-900 overflow-hidden flex items-center justify-center">
+            <canvas id="enemyPreviewCanvas" class="block max-w-full max-h-full object-contain"></canvas>
+            <div class="absolute bottom-2 left-2 flex gap-2">
+              <button id="animPlayBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition">▶ Play</button>
+              <button id="animPauseBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition hidden">❚❚ Pause</button>
+              <button id="animPrevBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition">◀ Prev</button>
+              <button id="animNextBtn" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium border border-gray-600 transition">Next ▶</button>
+              <label class="text-xs text-gray-400 ml-auto">Klatka: <span id="animFrameIdx" class="text-white">0</span>/<span id="animFrameTotal" class="text-white">0</span></label>
+            </div>
+            <div id="animStatus" class="absolute top-2 right-2 text-xs text-gray-400 bg-black/50 px-2 py-1 rounded"></div>
+          </div>
+          <!-- Plansza -->
+          <div class="flex-1 relative bg-[#1a1a2e] overflow-hidden flex items-center justify-center p-4">
+            <canvas id="levelCanvas" class="block max-w-full max-h-full border border-gray-600 bg-black/30"></canvas>
+            <div id="levelStatus" class="absolute bottom-2 left-2 text-xs text-gray-400 bg-black/70 px-2 py-1 rounded"></div>
+            <div class="absolute top-2 right-2 flex flex-col gap-1">
+              <label class="text-xs text-gray-400">Skala planszy:</label>
+              <input type="range" id="levelScale" min="0.25" max="2" step="0.25" value="1" class="w-24 accent-blue-500">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel muzyki gry -->
+    <div id="viewMusic" class="hidden flex-1 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
+        <button id="refreshMusic" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Odśwież</button>
+        <button id="saveMusicBtn" class="bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded text-sm font-medium border border-green-500/30 transition">Zapisz muzykę</button>
+        <span class="ml-auto text-xs text-gray-400">assets/music.json • typ: normal (plansza) lub boss (bossa)</span>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        <div class="mb-4">
+          <p class="text-xs text-gray-400 mb-2">Definicje utworów muzycznych. Typ "normal" gra na planszy, typ "boss" podczas walki z bossem.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-xs text-gray-400 border-b border-gray-700">
+                  <th class="px-3 py-2 font-medium">ID</th>
+                  <th class="px-3 py-2 font-medium">Nazwa</th>
+                  <th class="px-3 py-2 font-medium">Plik</th>
+                  <th class="px-3 py-2 font-medium">Typ</th>
+                  <th class="px-3 py-2 font-medium">Głośność</th>
+                  <th class="px-3 py-2 font-medium">Pętla</th>
+                  <th class="px-3 py-2 font-medium">Akcje</th>
+                </tr>
+              </thead>
+              <tbody id="musicTableBody" class="text-sm divide-y divide-gray-700"></tbody>
+            </table>
+          </div>
+          <div id="musicStatus" class="mt-2 text-xs text-gray-400"></div>
+        </div>
+        <div class="mt-6 border-t border-gray-700 pt-4">
+          <h3 class="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider">Dodaj nowy utwór</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">ID</label>
+              <input type="text" id="musicNewId" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. theme_forest">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Nazwa</label>
+              <input type="text" id="musicNewName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="np. Temat lasu">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Plik</label>
+              <input type="text" id="musicNewFile" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none" placeholder="assets/forest.mp3">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Typ</label>
+              <select id="musicNewType" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                <option value="normal">normal (plansza)</option>
+                <option value="boss">boss (walka)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Głośność</label>
+              <input type="number" id="musicNewVolume" value="0.35" step="0.05" min="0" max="1" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Pętla</label>
+              <select id="musicNewLoop" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+                <option value="true">tak</option>
+                <option value="false">nie</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="addMusicBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Dodaj</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- Panel animacji gry -->
+    <div id="viewAnimations" class="hidden flex-1 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 bg-gray-800 flex items-center gap-4 z-10">
+        <button id="refreshAnimations" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Odśwież</button>
+        <button id="saveAnimationsBtn" class="bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded text-sm font-medium border border-green-500/30 transition">Zapisz animacje</button>
+        <span class="ml-auto text-xs text-gray-400">assets/sprites/animations.json • klatki, fps, pętla</span>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        <div class="mb-4">
+          <p class="text-xs text-gray-400 mb-2">Wybierz byt i stan animacji, aby edytować klatki, FPS i pętlę. Ostrzeżenia pokazują stany niekompletne lub nieznane w kodzie gry.</p>
+          <div class="flex gap-2 flex-wrap items-start mb-4">
+            <select id="animEntityFilter" class="text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none w-48">
+              <option value="">Wszystkie byty</option>
+            </select>
+            <input type="text" id="animFilter" placeholder="Filtruj po nazwie stanu lub klatce..." class="w-64 text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-xs text-gray-400 border-b border-gray-700">
+                <th class="px-3 py-2 font-medium">Byt</th>
+                <th class="px-3 py-2 font-medium">Stan</th>
+                <th class="px-3 py-2 font-medium">Klatki (kolejność)</th>
+                <th class="px-3 py-2 font-medium">FPS</th>
+                <th class="px-3 py-2 font-medium">Pętla</th>
+                <th class="px-3 py-2 font-medium">Status</th>
+                <th class="px-3 py-2 font-medium">Akcje</th>
+              </tr>
+            </thead>
+            <tbody id="animationsTableBody" class="text-sm divide-y divide-gray-700"></tbody>
+          </table>
+        </div>
+        <div id="animationsStatus" class="mt-2 text-xs text-gray-400"></div>
       </div>
     </div>
   </div>

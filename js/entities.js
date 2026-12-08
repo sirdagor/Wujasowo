@@ -640,47 +640,66 @@ class Enemy {
     this.attackDidHit = false;
     this.hitAnimTimer = 0;
 
-    if (type === 'INFANTRY') {
-      this.width = 34;
-      this.height = 58;
-      this.hp = 3;
-      this.attackCooldown = 0.6 + Math.random() * 1.2; // Faster firing
+    // Wczytaj statystyki z globalnego ENEMY_TYPES (z pliku assets/enemies.json)
+    const def = (typeof ENEMY_TYPES !== 'undefined' && ENEMY_TYPES.enemyTypes && ENEMY_TYPES.enemyTypes[type])
+      ? ENEMY_TYPES.enemyTypes[type]
+      : (typeof ENEMY_TYPES !== 'undefined' && ENEMY_TYPES.bosses && ENEMY_TYPES.bosses[type])
+        ? ENEMY_TYPES.bosses[type]
+        : null;
+
+    if (def) {
+      this.width = def.width;
+      this.height = def.height;
+      this.hp = def.hp;
+      this.attackCooldown = def.attackCooldown + (def.type === 'INFANTRY' ? Math.random() * 1.2 : 0);
+      this.speed = def.speed;
+      this.baseY = def.baseY ? y : undefined;
+      if (def.shieldHp !== undefined) this.shieldHp = def.shieldHp;
       this.isThrowing = false;
-    } else if (type === 'SHIELD') {
-      this.width = 38;
-      this.height = 62;
-      this.hp = 8;
-      this.shieldHp = 4; // Shield breaks after 4 hits
-      this.attackCooldown = 1.0; // Faster firing
-    } else if (type === 'TANK') {
-      this.width = 142;
-      this.height = 72;
-      this.hp = 18;
-      this.attackCooldown = 1.6; // Faster firing
-    } else if (type === 'HELICOPTER') {
-      this.width = 96;
-      this.height = 52;
-      this.hp = 12;
-      this.attackCooldown = 1.4; // Faster firing
-      this.baseY = y;
-    } else if (type === 'HELICOPTER_ROCKET') {
-      this.width = 96;
-      this.height = 52;
-      this.hp = 12;
-      this.attackCooldown = 2.2;
-      this.baseY = y;
-    } else if (type === 'HELICOPTER_MINIGUN') {
-      this.width = 96;
-      this.height = 52;
-      this.hp = 10;
-      this.attackCooldown = 0.5; // Rapid minigun fire
-      this.baseY = y;
-    } else if (type === 'ARTILLERY') {
-      this.width = 84;
-      this.height = 42;
-      this.hp = 14;
-      this.attackCooldown = 2.0;
-      this.baseY = y;
+    } else {
+      // Fallback na stare wartości jeśli enemies.json nie został wczytany
+      if (type === 'INFANTRY') {
+        this.width = 34;
+        this.height = 58;
+        this.hp = 3;
+        this.attackCooldown = 0.6 + Math.random() * 1.2;
+        this.isThrowing = false;
+      } else if (type === 'SHIELD') {
+        this.width = 38;
+        this.height = 62;
+        this.hp = 8;
+        this.shieldHp = 4;
+        this.attackCooldown = 1.0;
+      } else if (type === 'TANK') {
+        this.width = 142;
+        this.height = 72;
+        this.hp = 18;
+        this.attackCooldown = 1.6;
+      } else if (type === 'HELICOPTER') {
+        this.width = 96;
+        this.height = 52;
+        this.hp = 12;
+        this.attackCooldown = 1.4;
+        this.baseY = y;
+      } else if (type === 'HELICOPTER_ROCKET') {
+        this.width = 96;
+        this.height = 52;
+        this.hp = 12;
+        this.attackCooldown = 2.2;
+        this.baseY = y;
+      } else if (type === 'HELICOPTER_MINIGUN') {
+        this.width = 96;
+        this.height = 52;
+        this.hp = 10;
+        this.attackCooldown = 0.5;
+        this.baseY = y;
+      } else if (type === 'ARTILLERY') {
+        this.width = 84;
+        this.height = 42;
+        this.hp = 14;
+        this.attackCooldown = 2.0;
+        this.baseY = y;
+      }
     }
   }
 
@@ -939,7 +958,7 @@ class Enemy {
 // BOSS: THE IRON BEHEMOTH
 // ============================================================================
 class Boss {
-  constructor(x, y) {
+  constructor(x, y, def = null) {
     this.x = x;
     this.y = y;
     this.width = 320;
@@ -963,6 +982,17 @@ class Boss {
     this.enraged = false;
     this.enrageTimer = 0;
     this.enrageDelay = 60.0; // seconds before enraged
+
+    // Nadpisz statystykami z enemyTypes.bosses (z pliku assets/enemies.json)
+    if (def) {
+      if (def.width) this.width = def.width;
+      if (def.height) this.height = def.height;
+      if (def.hp !== undefined) {
+        this.hp = def.hp;
+        this.maxHp = def.hp;
+      }
+      if (def.enrageDelay !== undefined) this.enrageDelay = def.enrageDelay;
+    }
   }
 
   update(dt, player, bullets, particles, audio) {

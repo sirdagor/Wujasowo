@@ -624,55 +624,79 @@ const Sprites = {
       ctx.restore();
     }
 
-    // Determine current multi-frame animated sprite
-    let spriteKey = `${heroId}_idle1`;
-
+    // Determine current animation state (mapped to animations.json)
+    let animState = 'idle';
     if (p.isMelee && heroId === 'marewik') {
-      spriteKey = 'marewik_crouch_shoot3';
+      animState = 'crouch_shoot';
     } else if (heroId === 'marewik' && p.isCrouching) {
-      if (p.muzzleFlashTimer > 0) {
-        const crouchShootStep = Math.min(3, Math.floor(((0.08 - p.muzzleFlashTimer) / 0.08) * 3) + 1);
-        spriteKey = `marewik_crouch_shoot${Math.max(1, crouchShootStep)}`;
-      } else {
-        const crouchStep = (Math.floor(Date.now() / 150) % 4) + 1;
-        spriteKey = `marewik_crouch${crouchStep}`;
-      }
+      animState = p.muzzleFlashTimer > 0 ? 'crouch_shoot' : 'crouch';
     } else if (p.isCrouching) {
-      const crouchStep = (Math.floor(p.animTimer * 6) % 2) + 1;
-      spriteKey = `${heroId}_crouch${crouchStep}`;
+      animState = 'crouch';
     } else if (!p.onGround) {
-      // Dynamic jump animation based on vertical velocity
-      if (heroId === 'marewik') {
-        if (p.vy < -180) spriteKey = 'marewik_jump1';
-        else if (p.vy < -30) spriteKey = 'marewik_jump2';
-        else if (p.vy <= 120) spriteKey = 'marewik_jump3';
-        else spriteKey = 'marewik_jump4';
-      } else if (p.vy < -80) {
-        spriteKey = `${heroId}_jump1`; // Rising
-      } else if (p.vy > 80) {
-        spriteKey = `${heroId}_jump3`; // Falling
-      } else {
-        spriteKey = `${heroId}_jump2`; // Peak
-      }
+      animState = 'jump';
     } else if (p.muzzleFlashTimer > 0) {
-      if (heroId === 'marewik') {
-        const shootStep = Math.min(5, Math.max(1, Math.floor(((0.08 - p.muzzleFlashTimer) / 0.08) * 5) + 1));
-        spriteKey = `marewik_shoot${shootStep}`;
-      } else {
-        const shootStep = (Math.floor(p.animTimer * 18) % 3) + 1;
-        spriteKey = `${heroId}_shoot${shootStep}`;
-      }
+      animState = 'shoot';
     } else if (Math.abs(p.vx) > 0.1) {
-      const maxRun = heroId === 'marewik' ? 5 : heroId === 'alsoomese' ? 8 : 9;
-      const runStep = (Math.floor(p.animTimer * 12) % maxRun) + 1;
-      spriteKey = `${heroId}_run${runStep}`;
+      animState = 'run';
     } else {
-      // Smooth idle breathing cycle
-      const maxIdle = heroId === 'marewik' ? 5 : heroId === 'alsoomese' ? 5 : 6;
-      const idleStep = (heroId === 'marewik')
-        ? (Math.floor(Date.now() / 160) % maxIdle) + 1
-        : (Math.floor(p.animTimer * 5) % maxIdle) + 1;
-      spriteKey = `${heroId}_idle${idleStep}`;
+      animState = 'idle';
+    }
+
+    // Get frame from Anim engine (animations.json), with hardcoded fallback
+    let animFrame = null;
+    if (Anim && Anim.loaded) {
+      animFrame = Anim.getFrame(heroId, animState, p.animTimer);
+    }
+    let spriteKey;
+    if (animFrame) {
+      spriteKey = animFrame.key;
+    } else {
+      // Fallback: oryginalna logika hardcoded (jak przed wprowadzeniem Anim)
+      if (p.isMelee && heroId === 'marewik') {
+        spriteKey = 'marewik_crouch_shoot3';
+      } else if (heroId === 'marewik' && p.isCrouching) {
+        if (p.muzzleFlashTimer > 0) {
+          const crouchShootStep = Math.min(3, Math.floor(((0.08 - p.muzzleFlashTimer) / 0.08) * 3) + 1);
+          spriteKey = `marewik_crouch_shoot${Math.max(1, crouchShootStep)}`;
+        } else {
+          const crouchStep = (Math.floor(Date.now() / 150) % 4) + 1;
+          spriteKey = `marewik_crouch${crouchStep}`;
+        }
+      } else if (p.isCrouching) {
+        const crouchStep = (Math.floor(p.animTimer * 6) % 2) + 1;
+        spriteKey = `${heroId}_crouch${crouchStep}`;
+      } else if (!p.onGround) {
+        if (heroId === 'marewik') {
+          if (p.vy < -180) spriteKey = 'marewik_jump1';
+          else if (p.vy < -30) spriteKey = 'marewik_jump2';
+          else if (p.vy <= 120) spriteKey = 'marewik_jump3';
+          else spriteKey = 'marewik_jump4';
+        } else if (p.vy < -80) {
+          spriteKey = `${heroId}_jump1`;
+        } else if (p.vy > 80) {
+          spriteKey = `${heroId}_jump3`;
+        } else {
+          spriteKey = `${heroId}_jump2`;
+        }
+      } else if (p.muzzleFlashTimer > 0) {
+        if (heroId === 'marewik') {
+          const shootStep = Math.min(5, Math.max(1, Math.floor(((0.08 - p.muzzleFlashTimer) / 0.08) * 5) + 1));
+          spriteKey = `marewik_shoot${shootStep}`;
+        } else {
+          const shootStep = (Math.floor(p.animTimer * 18) % 3) + 1;
+          spriteKey = `${heroId}_shoot${shootStep}`;
+        }
+      } else if (Math.abs(p.vx) > 0.1) {
+        const maxRun = heroId === 'marewik' ? 5 : heroId === 'alsoomese' ? 8 : 9;
+        const runStep = (Math.floor(p.animTimer * 12) % maxRun) + 1;
+        spriteKey = `${heroId}_run${runStep}`;
+      } else {
+        const maxIdle = heroId === 'marewik' ? 5 : heroId === 'alsoomese' ? 5 : 6;
+        const idleStep = (heroId === 'marewik')
+          ? (Math.floor(Date.now() / 160) % maxIdle) + 1
+          : (Math.floor(p.animTimer * 5) % maxIdle) + 1;
+        spriteKey = `${heroId}_idle${idleStep}`;
+      }
     }
 
     // Lookup current frame, with graceful fallback to base frame
@@ -1916,15 +1940,28 @@ const Sprites = {
   // --- REBEL SOLDIERS & BOSS (Scaled Up & Pixel-Shaded) ---
   drawRebelSoldier(ctx, e) {
     const walking = Math.abs(e.vx) > 0.1;
-    let key;
-    if (!e.isAlive) key = 'enemy_soldier_death_' + Math.min(3, Math.floor((Date.now() - (e.deathAt || Date.now())) / 180) + 1);
-    else if (e.isThrowing) key = 'enemy_soldier_grenade_' + ((Math.floor(e.animTimer * 12) % 5) + 1);
-    else if ((e.shootTimer || 0) > 0) {
-      const step = Math.min(3, Math.floor(((0.18 - e.shootTimer) / 0.18) * 3) + 1);
-      key = 'enemy_soldier_shoot_' + Math.max(1, step);
-    } else if (e.flashTimer > 0) key = 'enemy_soldier_hit_' + ((Math.floor(Date.now() / 70) % 3) + 1);
-    else if (walking) key = 'enemy_soldier_walk_' + ((Math.floor(e.animTimer * 10) % 5) + 1);
-    else key = 'enemy_soldier_idle_' + ((Math.floor(e.animTimer * 4) % 7) + 1);
+
+    // Determine animation state
+    let animState = 'idle';
+    if (!e.isAlive) {
+      animState = 'death';
+    } else if (e.isThrowing) {
+      animState = 'grenade';
+    } else if ((e.shootTimer || 0) > 0) {
+      animState = 'shoot';
+    } else if (e.flashTimer > 0) {
+      animState = 'hit';
+    } else if (walking) {
+      animState = 'walk';
+    }
+
+    // Get frame from Anim engine (animations.json), with hardcoded fallback
+    let animFrame = null;
+    if (Anim && Anim.loaded) {
+      animFrame = Anim.getFrame('infantry', animState, e.animTimer);
+    }
+    let key = animFrame ? animFrame.key : 'enemy_soldier_idle_1';
+
     const img = SpriteSheet.get(key) || SpriteSheet.get('enemy_soldier_idle_1');
     if (!img || !img.complete || !img.naturalWidth) return;
     ctx.save(); ctx.translate(Math.floor(e.x), Math.floor(e.y));
@@ -1936,15 +1973,25 @@ const Sprites = {
   },
 
   drawShieldSoldier(ctx, e) {
-    let key;
-    if (!e.isAlive) key = 'enemy_shield_death_' + Math.min(5, Math.floor((Date.now() - (e.deathAt || Date.now())) / 140) + 1);
-    else if (e.flashTimer > 0) key = 'enemy_shield_hit_' + ((Math.floor(Date.now() / 90) % 2) + 1);
-    else if (e.attackAnimTimer > 0) {
-      const elapsed = 0.56 - e.attackAnimTimer;
-      key = 'enemy_shield_bash_' + Math.min(4, Math.floor(elapsed / 0.14) + 1);
+    // Determine animation state
+    let animState = 'idle';
+    if (!e.isAlive) {
+      animState = 'death';
+    } else if (e.flashTimer > 0) {
+      animState = 'hit';
+    } else if (e.attackAnimTimer > 0) {
+      animState = 'bash';
+    } else if (Math.abs(e.vx) > 20) {
+      animState = 'walk';
     }
-    else if (Math.abs(e.vx) > 20) key = 'enemy_shield_walk_' + ((Math.floor(e.animTimer * 9) % 5) + 1);
-    else key = 'enemy_shield_idle_' + ((Math.floor(e.animTimer * 4) % 7) + 1);
+
+    // Get frame from Anim engine (animations.json), with hardcoded fallback
+    let animFrame = null;
+    if (Anim && Anim.loaded) {
+      animFrame = Anim.getFrame('shield', animState, e.animTimer);
+    }
+    let key = animFrame ? animFrame.key : 'enemy_shield_idle_1';
+
     const img = SpriteSheet.get(key) || SpriteSheet.get('enemy_shield_idle_1');
     if (!img || !img.complete || !img.naturalWidth) return;
     ctx.save(); ctx.translate(Math.floor(e.x), Math.floor(e.y));
@@ -1957,34 +2004,24 @@ const Sprites = {
   drawRebelTank(ctx, e) {
     const moving = Math.abs(e.vx || 0) > 5;
 
-    // Czołg używa osobnych klatek PNG wyciętych z arkusza źródłowego.
-    // Pivot per-klatka (centrum każdej klatki) + losowy offset renderowania
-    // sprawiają że czołg "krzywo się porusza" przez przesuwanie, nie drganie.
-    let spriteKey;
-    let frameCount, frameIndex;
-    if ((e.hitAnimTimer || 0) > 0) {
-      // Hit animation — 4 klatki (enemy_tank_hit_1..4)
-      frameCount = 4;
-      const elapsed = 0.42 - (e.hitAnimTimer || 0);
-      frameIndex = Math.min(frameCount, Math.floor(elapsed / (0.42 / frameCount)) + 1) - 1;
-      spriteKey = `enemy_tank_hit_${frameIndex + 1}`;
+    // Determine animation state
+    let animState = 'idle';
+    if (!e.isAlive) {
+      animState = 'death';
+    } else if ((e.hitAnimTimer || 0) > 0) {
+      animState = 'hit';
     } else if ((e.attackAnimTimer || 0) > 0) {
-      // Fire animation — 3 klatki (enemy_tank_attack1_1..3)
-      frameCount = 3;
-      const elapsed = 0.48 - (e.attackAnimTimer || 0);
-      frameIndex = Math.min(frameCount, Math.floor(elapsed / (0.48 / frameCount)) + 1) - 1;
-      spriteKey = `enemy_tank_attack1_${frameIndex + 1}`;
+      animState = 'attack';
     } else if (moving) {
-      // Move animation — 3 klatki (enemy_tank_attack2_1..3)
-      frameCount = 3;
-      frameIndex = (Math.floor(Date.now() / 100 * 8) % frameCount);
-      spriteKey = `enemy_tank_attack2_${frameIndex + 1}`;
-    } else {
-      // Idle animation — 4 klatki (enemy_tank_idle_1..4)
-      frameCount = 4;
-      frameIndex = (Math.floor(Date.now() / 100 * 6) % frameCount);
-      spriteKey = `enemy_tank_idle_${frameIndex + 1}`;
+      animState = 'move';
     }
+
+    // Get frame from Anim engine (animations.json), with hardcoded fallback
+    let animFrame = null;
+    if (Anim && Anim.loaded) {
+      animFrame = Anim.getFrame('tank', animState, e.animTimer);
+    }
+    let spriteKey = animFrame ? animFrame.key : 'enemy_tank_idle_1';
 
     const img = SpriteSheet.get(spriteKey);
     if (!img) return;
@@ -2068,9 +2105,12 @@ const Sprites = {
     if (e.facing === -1) ctx.scale(-1, 1);
     if (e.flashTimer > 0) ctx.filter = 'brightness(2)';
 
-    // Animate through hovering frames
-    const hoverStep = (Math.floor(Date.now() / 100) % 8) + 1;
-    const spriteKey = `helicopter_hover${hoverStep}`;
+    // Get frame from Anim engine (animations.json), with hardcoded fallback
+    let animFrame = null;
+    if (Anim && Anim.loaded) {
+      animFrame = Anim.getFrame('helicopter', 'hover', e.animTimer);
+    }
+    const spriteKey = animFrame ? animFrame.key : 'helicopter_hover1';
 
     const spriteImg = SpritePadder.pad(spriteKey);
     const isCanvas = spriteImg && spriteImg.tagName === 'CANVAS';
@@ -2438,14 +2478,21 @@ const Sprites = {
     ctx.translate(Math.floor(pow.x), Math.floor(pow.y));
     if (pow.facing === -1) ctx.scale(-1, 1);
 
-    const freedFrameCount = 5;
-    const releaseDuration = 1.0;
-    const group = pow.isFreed && pow.fleeTimer < releaseDuration ? 'release' : (pow.isFreed ? 'walk' : 'idle');
-    const count = group === 'idle' ? 5 : (group === 'walk' ? 8 : freedFrameCount);
-    const frame = group === 'release'
-      ? Math.min(count, Math.floor(pow.fleeTimer / releaseDuration * count) + 1)
-      : (Math.floor((pow.animTimer || 0) * (group === 'walk' ? 10 : 4)) % count) + 1;
-    const image = SpriteSheet.get(`prisoner_${group}_${frame}`);
+    // Determine animation state
+    let animState = 'idle';
+    if (pow.isFreed && pow.fleeTimer < 1.0) {
+      animState = 'release';
+    } else if (pow.isFreed) {
+      animState = 'walk';
+    }
+
+    // Get frame from Anim engine (animations.json), with hardcoded fallback
+    let animFrame = null;
+    if (Anim && Anim.loaded) {
+      animFrame = Anim.getFrame('prisoner', animState, pow.animTimer || 0);
+    }
+    const key = animFrame ? animFrame.key : 'prisoner_idle_1';
+    const image = SpriteSheet.get(key);
     if (image && image.complete && image.naturalWidth) {
       ctx.imageSmoothingEnabled = false;
       const scale = 0.88;

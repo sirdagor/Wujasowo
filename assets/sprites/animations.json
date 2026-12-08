@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "entities": {
+    "badziejek": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "badziejek_idle1",
+            "badziejek_idle2",
+            "badziejek_idle3",
+            "badziejek_idle4",
+            "badziejek_idle5",
+            "badziejek_idle6"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            "badziejek_run1",
+            "badziejek_run2",
+            "badziejek_run3",
+            "badziejek_run4",
+            "badziejek_run5",
+            "badziejek_run6",
+            "badziejek_run7",
+            "badziejek_run8",
+            "badziejek_run9"
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "shoot": {
+          "frames": [
+            "badziejek_shoot1",
+            "badziejek_shoot2",
+            "badziejek_shoot3"
+          ],
+          "fps": 18,
+          "loop": false
+        },
+        "jump": {
+          "frames": [
+            "badziejek_jump1",
+            "badziejek_jump2",
+            "badziejek_jump3",
+            "badziejek_jump4"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "crouch": {
+          "frames": [
+            "badziejek_crouch",
+            "badziejek_crouch1",
+            "badziejek_crouch2",
+            "badziejek_crouch3"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        "crouch_shoot": {
+          "frames": [
+            "badziejek_crouch_shoot1"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "jump_shoot": {
+          "frames": [
+            "badziejek_jump_shoot1",
+            "badziejek_jump_shoot2",
+            "badziejek_jump_shoot3"
+          ],
+          "fps": 15,
+          "loop": false
+        },
+        "muzzle": {
+          "frames": [
+            "badziejek_muzzle"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "reload": {
+          "frames": [
+            "badziejek_reload1",
+            "badziejek_reload2",
+            "badziejek_reload3",
+            "badziejek_reload4"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "smoke": {
+          "frames": [
+            "badziejek_smoke1",
+            "badziejek_smoke2"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "spark": {
+          "frames": [
+            "badziejek_spark"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "badziejek_idle1"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "death": {
+          "frames": [
+            "badziejek_idle1"
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "alsoomese": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "alsoomese_idle1",
+            "alsoomese_idle2",
+            "alsoomese_idle3",
+            "alsoomese_idle4",
+            "alsoomese_idle5"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            "alsoomese_run1",
+            "alsoomese_run2",
+            "alsoomese_run3",
+            "alsoomese_run4",
+            "alsoomese_run5",
+            "alsoomese_run6",
+            "alsoomese_run7",
+            "alsoomese_run8"
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "shoot": {
+          "frames": [
+            "alsoomese_shoot1",
+            "alsoomese_shoot2",
+            "alsoomese_shoot3"
+          ],
+          "fps": 18,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "alsoomese_idle1"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "death": {
+          "frames": [
+            "alsoomese_idle1"
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "marewik": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "marewik_idle1",
+            "marewik_idle2",
+            "marewik_idle3",
+            "marewik_idle4",
+            "marewik_idle5"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "frames": [
+            "marewik_run1",
+            "marewik_run2",
+            "marewik_run3",
+            "marewik_run4",
+            "marewik_run5"
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "shoot": {
+          "frames": [
+            "marewik_shoot1",
+            "marewik_shoot2",
+            "marewik_shoot3"
+          ],
+          "fps": 18,
+          "loop": false
+        },
+        "jump": {
+          "frames": [
+            "marewik_jump1",
+            "marewik_jump2",
+            "marewik_jump3",
+            "marewik_jump4",
+            "marewik_jump5"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "crouch": {
+          "frames": [
+            "marewik_crouch",
+            "marewik_crouch1",
+            "marewik_crouch2",
+            "marewik_crouch3",
+            "marewik_crouch4",
+            "marewik_crouch5"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        "crouch_shoot": {
+          "frames": [
+            "marewik_crouch_shoot1",
+            "marewik_crouch_shoot2",
+            "marewik_crouch_shoot3"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "muzzle": {
+          "frames": [
+            "marewik_muzzle1",
+            "marewik_muzzle2"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "explosion": {
+          "frames": [
+            "marewik_explosion1",
+            "marewik_explosion2",
+            "marewik_explosion3"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "ring": {
+          "frames": [
+            "marewik_ring"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "marewik_idle1"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "death": {
+          "frames": [
+            "marewik_idle1"
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "infantry": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "enemy_soldier_idle_1",
+            "enemy_soldier_idle_2",
+            "enemy_soldier_idle_3",
+            "enemy_soldier_idle_4",
+            "enemy_soldier_idle_5",
+            "enemy_soldier_idle_6",
+            "enemy_soldier_idle_7"
+          ],
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            "enemy_soldier_walk_1",
+            "enemy_soldier_walk_2",
+            "enemy_soldier_walk_3",
+            "enemy_soldier_walk_4",
+            "enemy_soldier_walk_5"
+          ],
+          "fps": 10,
+          "loop": true
+        },
+        "shoot": {
+          "frames": [
+            "enemy_soldier_shoot_1",
+            "enemy_soldier_shoot_2",
+            "enemy_soldier_shoot_3"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "grenade": {
+          "frames": [
+            "enemy_soldier_grenade_1",
+            "enemy_soldier_grenade_2",
+            "enemy_soldier_grenade_3",
+            "enemy_soldier_grenade_4",
+            "enemy_soldier_grenade_5"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "enemy_soldier_hit_1",
+            "enemy_soldier_hit_2",
+            "enemy_soldier_hit_3"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "death": {
+          "frames": [
+            "enemy_soldier_death_1",
+            "enemy_soldier_death_2",
+            "enemy_soldier_death_3"
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "shield": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "enemy_shield_idle_1",
+            "enemy_shield_idle_2",
+            "enemy_shield_idle_3",
+            "enemy_shield_idle_4",
+            "enemy_shield_idle_5",
+            "enemy_shield_idle_6",
+            "enemy_shield_idle_7"
+          ],
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            "enemy_shield_walk_1",
+            "enemy_shield_walk_2",
+            "enemy_shield_walk_3",
+            "enemy_shield_walk_4",
+            "enemy_shield_walk_5"
+          ],
+          "fps": 9,
+          "loop": true
+        },
+        "bash": {
+          "frames": [
+            "enemy_shield_bash_1",
+            "enemy_shield_bash_2",
+            "enemy_shield_bash_3",
+            "enemy_shield_bash_4"
+          ],
+          "fps": 7,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "enemy_shield_hit_1",
+            "enemy_shield_hit_2"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "death": {
+          "frames": [
+            "enemy_shield_death_1",
+            "enemy_shield_death_2",
+            "enemy_shield_death_3",
+            "enemy_shield_death_4",
+            "enemy_shield_death_5"
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "tank": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "enemy_tank_idle_1",
+            "enemy_tank_idle_2",
+            "enemy_tank_idle_3",
+            "enemy_tank_idle_4"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            "enemy_tank_attack2_1",
+            "enemy_tank_attack2_2",
+            "enemy_tank_attack2_3"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            "enemy_tank_attack1_1",
+            "enemy_tank_attack1_2",
+            "enemy_tank_attack1_3"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "enemy_tank_hit_1",
+            "enemy_tank_hit_2",
+            "enemy_tank_hit_3",
+            "enemy_tank_hit_4"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "frames": [
+            "enemy_tank_death_1",
+            "enemy_tank_death_2",
+            "enemy_tank_death_3",
+            "enemy_tank_death_4"
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "helicopter": {
+      "sheet": "manifest",
+      "anims": {
+        "hover": {
+          "frames": [
+            "helicopter_hover1",
+            "helicopter_hover2",
+            "helicopter_hover3",
+            "helicopter_hover4",
+            "helicopter_hover5",
+            "helicopter_hover6",
+            "helicopter_hover7",
+            "helicopter_hover8"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      }
+    },
+    "havoc": {
+      "sheet": "havoc_sheet",
+      "frames_meta": {
+        "havoc_idle1": { "x": 17,  "y": 38, "w": 173, "h": 74 },
+        "havoc_idle2": { "x": 218, "y": 38, "w": 182, "h": 74 },
+        "havoc_idle3": { "x": 431, "y": 38, "w": 184, "h": 74 },
+        "havoc_idle4": { "x": 642, "y": 38, "w": 176, "h": 74 },
+        "havoc_idle5": { "x": 838, "y": 38, "w": 187, "h": 74 },
+        "havoc_idle6": { "x": 1049, "y": 38, "w": 177, "h": 74 }
+      },
+      "anims": {
+        "idle": {
+          "frames": [
+            "havoc_idle1",
+            "havoc_idle2",
+            "havoc_idle3",
+            "havoc_idle4",
+            "havoc_idle5",
+            "havoc_idle6"
+          ],
+          "fps": 10,
+          "loop": true
+        }
+      }
+    },
+    "prisoner": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "prisoner_idle_1",
+            "prisoner_idle_2",
+            "prisoner_idle_3",
+            "prisoner_idle_4",
+            "prisoner_idle_5"
+          ],
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            "prisoner_walk_1",
+            "prisoner_walk_2",
+            "prisoner_walk_3",
+            "prisoner_walk_4",
+            "prisoner_walk_5",
+            "prisoner_walk_6",
+            "prisoner_walk_7",
+            "prisoner_walk_8"
+          ],
+          "fps": 10,
+          "loop": true
+        },
+        "release": {
+          "frames": [
+            "prisoner_release_1",
+            "prisoner_release_2",
+            "prisoner_release_3",
+            "prisoner_release_4",
+            "prisoner_release_5"
+          ],
+          "fps": 5,
+          "loop": false
+        }
+      }
+    },
+    "player_tank": {
+      "sheet": "manifest",
+      "anims": {
+        "idle": {
+          "frames": [
+            "player_tank_idle_1",
+            "player_tank_idle_2",
+            "player_tank_idle_3"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            "player_tank_move_1",
+            "player_tank_move_2",
+            "player_tank_move_3"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            "player_tank_fire_1",
+            "player_tank_fire_2",
+            "player_tank_fire_3"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "hit": {
+          "frames": [
+            "player_tank_hit_1",
+            "player_tank_hit_2",
+            "player_tank_hit_3",
+            "player_tank_hit_4"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "destroyed": {
+          "frames": [
+            "player_tank_destroyed"
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      }
+    }
+  }
+}

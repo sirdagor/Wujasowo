@@ -7,7 +7,7 @@ import os
 import sys
 import uuid
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image
@@ -370,6 +370,95 @@ def export(req: ExportRequest):
     return {"status": "ok", "out_dir": str(base_dir), "count": len(manifest), "manifest": manifest}
 
 
+
+# ── enemy types & levels ──────────────────────────────────────────────────
+ENEMIES_PATH = Path(r"C:/AI/FPS/assets/enemies.json")
+LEVELS_DIR = Path(r"C:/AI/FPS/assets/levels")
+
+# ── nowe definicje gry (heroes, pows, slug_tanks) ─────────────────────────
+HEROES_PATH = Path(r"C:/AI/FPS/assets/heroes.json")
+POWS_PATH = Path(r"C:/AI/FPS/assets/pows.json")
+SLUG_TANKS_PATH = Path(r"C:/AI/FPS/assets/slug_tanks.json")
+
+
+class EnemyTypesUpdate(BaseModel):
+    data: dict
+
+
+@app.get("/api/enemy-types")
+def get_enemy_types():
+    if ENEMIES_PATH.exists():
+        with open(ENEMIES_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"enemyTypes": {}, "bosses": {}}
+
+
+@app.put("/api/enemy-types")
+def put_enemy_types(req: EnemyTypesUpdate):
+    ENEMIES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(ENEMIES_PATH, "w", encoding="utf-8") as f:
+        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    return {"status": "ok"}
+
+
+@app.get("/api/levels/{name}")
+def get_level(name: str):
+    p = LEVELS_DIR / f"{name}.json"
+    if p.exists():
+        with open(p, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"width": 31600, "height": 540, "boss": None, "enemies": []}
+
+
+@app.put("/api/levels/{name}")
+def put_level(name: str, req: EnemyTypesUpdate):
+    LEVELS_DIR.mkdir(parents=True, exist_ok=True)
+    p = LEVELS_DIR / f"{name}.json"
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    return {"status": "ok"}
+
+
+# ── muzyka gry ──────────────────────────────────────────────────────────────
+MUSIC_PATH = Path(r"C:/AI/FPS/assets/music.json")
+
+
+@app.get("/api/music")
+def get_music():
+    if MUSIC_PATH.exists():
+        with open(MUSIC_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"music": []}
+
+
+@app.put("/api/music")
+def put_music(req: EnemyTypesUpdate):
+    MUSIC_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(MUSIC_PATH, "w", encoding="utf-8") as f:
+        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    return {"status": "ok"}
+
+
+# ── animacje gry ────────────────────────────────────────────────────────────
+ANIMATIONS_PATH = Path(r"C:/AI/FPS/assets/sprites/animations.json")
+
+
+@app.get("/api/animations")
+def get_animations():
+    if ANIMATIONS_PATH.exists():
+        with open(ANIMATIONS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"version": 1, "entities": {}}
+
+
+@app.put("/api/animations")
+def put_animations(req: EnemyTypesUpdate):
+    ANIMATIONS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(ANIMATIONS_PATH, "w", encoding="utf-8") as f:
+        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    return {"status": "ok"}
+
+
 # uruchomienie bezpośrednie: python main.py --input sheet.png
 if __name__ == "__main__":
     import uvicorn
@@ -399,3 +488,54 @@ if __name__ == "__main__":
             print(f"Plik nie istnieje: {p}", file=sys.stderr)
 
     uvicorn.run(app, host=args.host, port=args.port)
+
+
+# ── heroes ────────────────────────────────────────────────────────────────
+@app.get("/api/heroes")
+def get_heroes():
+    if HEROES_PATH.exists():
+        with open(HEROES_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"heroes": {}}
+
+
+@app.put("/api/heroes")
+def put_heroes(req: EnemyTypesUpdate):
+    HEROES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(HEROES_PATH, "w", encoding="utf-8") as f:
+        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    return {"status": "ok"}
+
+
+# ── pows ──────────────────────────────────────────────────────────────────
+@app.get("/api/pows")
+def get_pows():
+    if POWS_PATH.exists():
+        with open(POWS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"pows": []}
+
+
+@app.put("/api/pows")
+def put_pows(req: EnemyTypesUpdate):
+    POWS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(POWS_PATH, "w", encoding="utf-8") as f:
+        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    return {"status": "ok"}
+
+
+# ── slug tanks ────────────────────────────────────────────────────────────
+@app.get("/api/slug-tanks")
+def get_slug_tanks():
+    if SLUG_TANKS_PATH.exists():
+        with open(SLUG_TANKS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"slugTanks": []}
+
+
+@app.put("/api/slug-tanks")
+def put_slug_tanks(req: EnemyTypesUpdate):
+    SLUG_TANKS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(SLUG_TANKS_PATH, "w", encoding="utf-8") as f:
+        json.dump(req.data, f, ensure_ascii=False, indent=2)
+    return {"status": "ok"}

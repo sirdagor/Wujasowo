@@ -22,6 +22,11 @@ class SoundEngine {
     this.lastSpeakTime = 0;
     this.speakCooldown = 1500;
 
+    // Muzyka z assets/music.json (wczytywana w game.js przed startem)
+    this.musicTracks = []; // [{id, name, file, type, loop, volume}]
+    this.currentTrackId = null;
+    this.currentTrackType = 'normal'; // 'normal' | 'boss'
+
     // Default comfortable sound levels (Master: 25%, BGM: 35%, SFX: 55%)
     // Keeps music and narrator from overpowering the game.
     this.masterVolume = 1.0;
@@ -581,30 +586,83 @@ class SoundEngine {
     noise.start();
   }
 
+  // --- Wczytaj definicje muzyki z assets/music.json (wywoływane z game.js) ---
+  loadMusic(musicData) {
+    this.musicTracks = musicData.music || [];
+    console.log('[AUDIO] Wczytano utwory muzyczne:', this.musicTracks.length);
+  }
+
+  // Znajdź utwór po id
+  getTrack(trackId) {
+    return this.musicTracks.find(t => t.id === trackId) || null;
+  }
+
+  // Znajdź pierwszy utwór danego typu (normal / boss)
+  getTrackByType(type) {
+    return this.musicTracks.find(t => t.type === type) || null;
+  }
+
+  // Odtwórz utwór danego typu (normal lub boss)
+  playMusicByType(type) {
+    this.currentTrackType = type;
+    const track = this.getTrackByType(type);
+    if (!track) {
+      console.warn(`[AUDIO] Brak utworu typu ${type} w music.json`);
+      return;
+    }
+    this.playTrack(track);
+  }
+
+  // Odtwórz konkretny utwór
+  playTrack(track) {
+    if (this.isMutedBgm) return;
+    this.ensureContext();
+
+    this.currentTrackId = track.id;
+
+    // Zatrzymaj poprzednią muzykę
+    this.stopBgm();
+    this.stopBossBgm();
+
+    const url = track.file;
+    let audioEl = null;
+
+    // Użyj odpowiedniego elementu audio w zależności od typu
+    if (track.type === 'boss') {
+      audioEl = this.havocBgmAudio;
+    } else {
+      audioEl = this.bgmAudio;
+    }
+
+    if (!audioEl) {
+      audioEl = new Audio(url);
+      if (track.type === 'boss') {
+        this.havocBgmAudio = audioEl;
+      } else {
+        this.bgmAudio = audioEl;
+      }
+    } else {
+      audioEl.src = url;
+    }
+
+    audioEl.loop = track.loop !== false;
+    audioEl.volume = Math.max(0, Math.min(1, (track.volume || 0.35) * this.masterVolume * this.bgmVolume));
+
+    const playPromise = audioEl.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(err => {
+        console.warn(`[AUDIO] Odtwarzanie ${track.id} zablokowane lub nieudane:`, err);
+        this.scheduleBgmLoop();
+      });
+    }
+    this.bgmPlaying = true;
+  }
+
   // --- Background Music Theme (Uploaded Game Theme MP3) ---
 
   startBgm() {
-    if (this.isMutedBgm) return;
-    this.ensureContext();
-    this.bgmPlaying = true;
-
-    if (!this.bgmAudio) {
-      this.bgmAudio = document.getElementById('bgm-theme') || (typeof Audio !== 'undefined' ? new Audio('assets/theme.mp3') : null);
-    }
-
-    if (this.bgmAudio) {
-      this.bgmAudio.loop = true;
-      this.bgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.bgmVolume));
-      const playPromise = this.bgmAudio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(err => {
-          console.warn("Theme MP3 playback was blocked by browser or failed, falling back to synth BGM:", err);
-          this.scheduleBgmLoop();
-        });
-      }
-    } else {
-      this.scheduleBgmLoop();
-    }
+    // Odtwórz muzykę typu normal (plansza)
+    this.playMusicByType('normal');
   }
 
   stopBgm() {
@@ -649,23 +707,8 @@ class SoundEngine {
 
   // --- Havoc Boss Background Music ---
   startBossBgm() {
-    if (this.isMutedBgm) return;
-    this.ensureContext();
-    // Stop regular theme during boss fight
-    if (this.bgmAudio) this.bgmAudio.pause();
-    if (!this.havocBgmAudio) {
-      this.havocBgmAudio = typeof Audio !== 'undefined' ? new Audio('assets/havoc-boss.mp3') : null;
-    }
-    if (this.havocBgmAudio) {
-      this.havocBgmAudio.loop = true;
-      this.havocBgmAudio.volume = Math.max(0, Math.min(1, this.masterVolume * this.bgmVolume));
-      const playPromise = this.havocBgmAudio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(err => {
-          console.warn("Havoc boss MP3 playback was blocked or failed:", err);
-        });
-      }
-    }
+    // Odtwórz muzykę typu boss
+    this.playMusicByType('boss');
   }
 
   stopBossBgm() {
