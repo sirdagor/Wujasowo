@@ -14,6 +14,7 @@ from PIL import Image
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 # ── ścieżki ──────────────────────────────────────────────────────────────────
@@ -29,6 +30,16 @@ STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="Sprite Labeler", version="1.0.0")
 
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # ── model danych ─────────────────────────────────────────────────────────────
 class Box(BaseModel):
     id: str
@@ -37,6 +48,8 @@ class Box(BaseModel):
     w: int
     h: int
     name: str
+    tag: Optional[str] = "idle"
+    character: Optional[str] = "hero"
     color: Optional[str] = None
 
 class BoxUpdate(BaseModel):
@@ -44,13 +57,14 @@ class BoxUpdate(BaseModel):
 
 class DetectRequest(BaseModel):
     min_size: int = 50
-    bg_color: Optional[str] = None  # np. "#000000" lub "alpha"
+    bg_color: Optional[str] = None
     trim: bool = True
     padding: int = 0
 
 class ExportRequest(BaseModel):
     boxes: List[Box]
     out_dir: Optional[str] = None
+    target_dir: Optional[str] = None  # np. C:/AI/FPS/assets/sprites
     trim: bool = True
     padding: int = 0
     prefix: str = "sprite"
@@ -208,8 +222,9 @@ def export(req: ExportRequest):
     if current_sheet is None:
         raise HTTPException(status_code=404, detail="Brak wczytanego arkusza")
 
-    out_dir = Path(req.out_dir) if req.out_dir else EXPORT_DIR
-    out_dir.mkdir(parents=True, exist_ok=True)
+    # Cel eksportu: target_dir > out_dir > EXPORT_DIR
+    base_dir = Path(req.target_dir) if req.target_dir else (Path(req.out_dir) if req.out_dir else EXPORT_DIR)
+    base_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = []
     for b in req.boxes:
@@ -217,7 +232,6 @@ def export(req: ExportRequest):
         # opcjonalne trim (usuń przezroczyste obramowanie)
         box = current_sheet.crop((x, y, x + wd, y + hgt))
         if req.trim:
-            # bbox nieprzezroczystych pikseli
             arr = np.array(box)
             alpha = arr[:, :, 3]
             ys, xs = np.where(alpha > 0)
@@ -233,13 +247,22 @@ def export(req: ExportRequest):
             padded.paste(box, (req.padding, req.padding))
             box = padded
 
+        # struktura: <base_dir>/<character>/<tag>/
+        character = "".join(c for c in (b.character or "hero") if c.isalnum() or c in ("_", "-")) or "hero"
+        tag = "".join(c for c in (b.tag or "idle") if c.isalnum() or c in ("_", "-")) or "idle"
+        tag_dir = base_dir / character / tag
+        tag_dir.mkdir(parents=True, exist_ok=True)
+
         safe_name = "".join(c for c in b.name if c.isalnum() or c in ("_", "-")) or "sprite"
         fname = f"{req.prefix}_{safe_name}_{b.id[:8]}.png"
-        fpath = out_dir / fname
+        fpath = tag_dir / fname
         box.save(fpath, format="PNG")
 
         manifest.append({
             "file": fname,
+            "path": str(fpath.relative_to(base_dir)),  # np. hero/idle/sprite_xxx.png
+            "character": character,
+            "tag": tag,
             "id": b.id,
             "name": b.name,
             "x": x, "y": y, "w": wd, "h": hgt,
@@ -247,11 +270,11 @@ def export(req: ExportRequest):
             "exported_h": box.height,
         })
 
-    manifest_path = out_dir / "manifest.json"
+    manifest_path = base_dir / "manifest.json"
     with open(manifest_path, "w", encoding="utf-8") as f:
-        json.dump({"sprites": manifest}, f, ensure_ascii=False, indent=2)
+        json.dump({"sprites": manifest, "base_dir": str(base_dir)}, f, ensure_ascii=False, indent=2)
 
-    return {"status": "ok", "out_dir": str(out_dir), "count": len(manifest), "manifest": manifest}
+    return {"status": "ok", "out_dir": str(base_dir), "count": len(manifest), "manifest": manifest}
 
 
 # uruchomienie bezpośrednie: python main.py --input sheet.png

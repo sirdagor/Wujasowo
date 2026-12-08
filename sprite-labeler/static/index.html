@@ -4,57 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sprite Labeler</title>
-<link rel="stylesheet" href="style.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .canvas-cursor { cursor: crosshair; }
+  .box-item.selected { ring: 2px ring-blue-500; bg-blue-50/20; border-blue-500/50; }
+  .handle { position: absolute; width: 8px; height: 8px; background: #3b82f6; border: 2px solid #fff; border-radius: 2px; pointer-events: auto; z-index: 10; }
+  .handle.nw { cursor: nwse-resize; transform: translate(-50%, -50%); }
+  .handle.ne { cursor: nesw-resize; transform: translate(-50%, -50%); }
+  .handle.sw { cursor: nesw-resize; transform: translate(-50%, -50%); }
+  .handle.se { cursor: nwse-resize; transform: translate(-50%, -50%); }
+  .handle.n  { cursor: ns-resize; transform: translate(-50%, -50%); }
+  .handle.s  { cursor: ns-resize; transform: translate(-50%, -50%); }
+  .handle.w  { cursor: ew-resize; transform: translate(-50%, -50%); }
+  .handle.e  { cursor: ew-resize; transform: translate(-50%, -50%); }
+  .selection-box { position: absolute; border: 2px solid #3b82f6; pointer-events: none; z-index: 5; box-sizing: border-box; }
+  .grid-bg { background-image: linear-gradient(#2a2a2a 1px, transparent 1px), linear-gradient(90deg, #2a2a2a 1px, transparent 1px); background-size: 20px 20px; }
+</style>
 </head>
-<body>
-<div class="toolbar">
-  <div class="toolbar-group">
-    <label>Arkusz:</label>
-    <input type="file" id="sheetInput" accept="image/*">
-    <button id="detectBtn">Wykryj automatycznie</button>
-    <label>Min. rozmiar: <input type="number" id="minSize" value="50" style="width:60px"></label>
-    <label>Tło: <select id="bgMode"><option value="alpha">alfa</option><option value="color">kolor</option></select>
-    <input type="color" id="bgColor" value="#000000"></label>
-  </div>
-  <div class="toolbar-group">
-    <label>Trim: <input type="checkbox" id="trimCb" checked></label>
-    <label>Padding: <input type="number" id="padInput" value="0" style="width:50px"></label>
-    <label>Prefiks: <input type="text" id="prefixInput" value="sprite" style="width:90px"></label>
-    <button id="exportBtn" style="background:#2e7d32">Wykonaj (eksportuj PNG)</button>
-  </div>
-  <div class="toolbar-group" id="status">Gotowy. Wczytaj arkusz.</div>
-</div>
-
-<div class="workspace">
-  <!-- canvas -->
-  <div class="canvas-wrap" id="canvasWrap">
-    <canvas id="mainCanvas"></canvas>
-    <div id="overlay" class="overlay"></div>
+<body class="bg-gray-900 text-gray-100 h-screen overflow-hidden flex flex-col">
+<!-- Toolbar -->
+<header class="bg-gray-800 border-b border-gray-700 px-4 py-3 flex flex-wrap gap-4 items-center z-20">
+  <div class="flex gap-3 items-center flex-wrap">
+    <label class="text-sm text-gray-400">Arkusz:</label>
+    <input type="file" id="sheetInput" accept="image/*" class="ml-2 text-sm text-gray-300 bg-gray-700 border border-gray-600 rounded px-2 py-1">
+    <button id="detectBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykryj automatycznie</button>
+    <label class="flex items-center gap-2 text-sm text-gray-400">
+      Min. rozmiar: <input type="number" id="minSize" value="50" class="w-16 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center">
+    </label>
+    <label class="flex items-center gap-2 text-sm text-gray-400">
+      Tło:
+      <select id="bgMode" class="text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
+        <option value="alpha">alfa</option>
+        <option value="color">kolor</option>
+      </select>
+      <input type="color" id="bgColor" value="#000000" class="h-6 w-8 rounded border-0 cursor-pointer">
+    </label>
   </div>
 
-  <!-- panel boczny -->
-  <aside class="sidebar">
-    <h3>Prostokąty</h3>
-    <div class="box-list" id="boxList"></div>
-    <div class="box-actions">
-      <button id="deleteSelected">Usuń zaznaczony</button>
-      <button id="mergeSelected">Scal zaznaczone</button>
-      <button id="clearSelection">Wyczyść zaznaczenie</button>
+  <div class="flex gap-3 items-center flex-wrap">
+    <label class="flex items-center gap-1 text-sm text-gray-400">
+      <input type="checkbox" id="trimCb" checked class="rounded text-blue-600 focus:ring-blue-500"> Trim
+    </label>
+    <label class="flex items-center gap-1 text-sm text-gray-400">
+      Padding: <input type="number" id="padInput" value="0" class="w-12 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1 text-center">
+    </label>
+    <label class="flex items-center gap-1 text-sm text-gray-400">
+      Prefiks: <input type="text" id="prefixInput" value="sprite" class="w-24 text-sm bg-gray-700 border border-gray-600 rounded px-2 py-1">
+    </label>
+    <button id="exportBtn" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded text-sm font-medium transition">Wykonaj (eksportuj PNG)</button>
+  </div>
+
+  <div id="status" class="ml-auto text-sm text-gray-400 whitespace-nowrap">Gotowy. Wczytaj arkusz.</div>
+</header>
+
+<!-- Workspace -->
+<div class="flex flex-1 overflow-hidden">
+  <!-- Canvas -->
+  <div class="flex-1 relative bg-gray-900 overflow-auto grid-bg" id="canvasWrap">
+    <canvas id="mainCanvas" class="canvas-cursor block max-w-full max-h-full"></canvas>
+    <div id="overlay" class="absolute inset-0 pointer-events-none"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="w-80 bg-gray-800 border-l border-gray-700 overflow-y-auto p-5 shrink-0">
+    <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Prostokąty</h3>
+    <div class="flex flex-col gap-2 mb-6 max-h-[40vh] overflow-y-auto pr-2" id="boxList"></div>
+
+    <div class="flex gap-2 mb-6">
+      <button id="deleteSelected" class="flex-1 bg-red-600/20 hover:bg-red-600 text-red-300 px-3 py-1.5 rounded text-sm font-medium border border-red-500/30 transition">Usuń zaznaczony</button>
+      <button id="mergeSelected" class="flex-1 bg-yellow-600/20 hover:bg-yellow-600 text-yellow-300 px-3 py-1.5 rounded text-sm font-medium border border-yellow-500/30 transition">Scal zaznaczone</button>
+      <button id="clearSelection" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1.5 rounded text-sm font-medium border border-gray-600 transition">Wyczyść</button>
     </div>
-    <div class="divider"></div>
-    <h3>Edycja zaznaczonego</h3>
-    <div class="field"><label>Nazwa</label><input type="text" id="editName"></div>
-    <div class="field"><label>X</label><input type="number" id="editX"></div>
-    <div class="field"><label>Y</label><input type="number" id="editY"></div>
-    <div class="field"><label>W</label><input type="number" id="editW"></div>
-    <div class="field"><label>H</label><input type="number" id="editH"></div>
-    <div class="field"><label>Kolor</label><input type="color" id="editColor"></div>
-    <button id="applyEdit">Zastosuj</button>
+
+    <div class="border-t border-gray-700 pt-6">
+      <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wider">Edycja zaznaczonego</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Nazwa</label>
+          <input type="text" id="editName" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">X</label>
+            <input type="number" id="editX" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Y</label>
+            <input type="number" id="editY" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">W</label>
+            <input type="number" id="editW" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">H</label>
+            <input type="number" id="editH" class="w-full text-sm bg-gray-700 border border-gray-600 rounded px-3 py-2 focus:border-blue-500 focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Kolor</label>
+          <input type="color" id="editColor" class="w-full h-10 rounded border-0 cursor-pointer">
+        </div>
+        <button id="applyEdit" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm font-medium transition">Zastosuj</button>
+      </div>
+    </div>
   </aside>
 </div>
 
-<div id="exportResult" class="hidden"></div>
+<!-- Eksport result -->
+<div id="exportResult" class="hidden absolute bottom-4 left-4 right-4 p-4 bg-green-900/50 border border-green-500/30 rounded-lg z-30 backdrop-blur-sm">
+  <h4 class="text-sm font-semibold text-green-200 mb-2">Eksport zakończony</h4>
+  <ul id="exportList" class="text-xs text-green-100 space-y-1"></ul>
+</div>
 
-<script src="app.js"></script>
+<!-- Error toast -->
+<div id="errorToast" class="hidden fixed top-4 right-4 p-4 bg-red-900/50 border border-red-500/30 rounded-lg z-50 backdrop-blur-sm text-sm">
+  <div class="flex items-start gap-3">
+    <div class="text-red-500">✕</div>
+    <div>
+      <div class="font-semibold text-red-200" id="errorTitle">Błąd</div>
+      <div class="text-red-300" id="errorMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js?v=2"></script>
 </body>
 </html>

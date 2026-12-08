@@ -39,18 +39,39 @@ const els = {
   exportResult: document.getElementById("exportResult"),
 };
 
+// ── obsługa błędów ──────────────────────────────────────────────────────────
+function showError(title, msg) {
+  const t = document.getElementById("errorToast");
+  const titleEl = document.getElementById("errorTitle");
+  const msgEl = document.getElementById("errorMsg");
+  titleEl.textContent = title;
+  msgEl.textContent = msg || "";
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 5000);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(`${API}${path}`, {
+    headers: { "Content-Type": "application/json", ...opts.headers },
+    ...opts,
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => res.statusText);
+    throw new Error(`${res.status} ${txt}`);
+  }
+  return res.json();
+}
+
 // ── inicjalizacja ──────────────────────────────────────────────────────────
 async function init() {
   // spróbuj wczytać sesję z backendu
   try {
-    const r = await fetch(`${API}/api/boxes`);
-    const data = await r.json();
+    const data = await api("/api/boxes");
     boxes = data.boxes || [];
   } catch (e) {
     setStatus("Brak połączenia z backendem. Uruchom main.py");
   }
 
-  setupUI();
   render();
 
   // wyczyść wynik eksportu po interakcji
@@ -59,17 +80,27 @@ async function init() {
   });
 }
 
-function setStatus(msg) { els.status.textContent = msg; }
+function setStatus(msg) { 
+  els.status.textContent = msg; 
+  console.log("[STATUS]", msg); 
+}
 
 // ── wczytywanie arkusza ────────────────────────────────────────────────────
 els.sheetInput.addEventListener("change", async (e) => {
+  console.log("[INPUT] Zmiana pliku", e.target.files.length ? e.target.files[0].name : "brak");
   const file = e.target.files[0];
   if (!file) return;
   const data = new FormData();
   data.append("file", file);
   try {
-    const r = await fetch(`${API}/api/load`, { method: "POST", body: data });
-    const j = await r.json();
+    console.log("[LOAD] Wysyłam żądanie do /api/load");
+    const res = await fetch(`${API}/api/load`, { method: "POST", body: data });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => res.statusText);
+      throw new Error(`${res.status} ${txt}`);
+    }
+    const j = await res.json();
+    console.log("[LOAD] Odpowiedź:", j);
     boxes = j.boxes || [];
     selectedId = boxes.length ? boxes[0].id : null;
     imgW = j.width; imgH = j.height;
@@ -79,15 +110,18 @@ els.sheetInput.addEventListener("change", async (e) => {
     loadImageFromFile(file);
     render();
   } catch (err) {
-    alert("Błąd wczytywania: " + err);
+    console.error("[LOAD] Błąd:", err);
+    showError("Błąd wczytywania", err.message);
   }
 });
 
 function loadImageFromFile(file) {
   const url = URL.createObjectURL(file);
   imgEl = new Image();
-  imgEl.onload = () => render();
+  imgEl.onload = () => { console.log("[IMG] Obraz załadowany", imgEl.width, "x", imgEl.height); render(); };
+  imgEl.onerror = (err) => { console.error("[IMG] Błąd ładowania obrazu:", err); showError("Błąd obrazu", "Nie można wczytać obrazu"); };
   imgEl.src = url;
+  console.log("[IMG] Tworzę ObjectURL dla:", file.name);
 }
 
 // ── automatyczna detekcja ─────────────────────────────────────────────────
@@ -95,18 +129,18 @@ els.detectBtn.addEventListener("click", async () => {
   const minSize = parseInt(els.minSize.value) || 50;
   const bgColor = els.bgMode.value === "color" ? els.bgColor.value : null;
   try {
-    const r = await fetch(`${API}/api/detect`, {
+    console.log("[DETECT] Wysyłam do /api/detect", { min_size: minSize, bg_color: bgColor });
+    const j = await api("/api/detect", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
       body: JSON.stringify({ min_size: minSize, bg_color: bgColor }),
     });
-    const j = await r.json();
+    console.log("[DETECT] Odpowiedź:", j);
     boxes = j.boxes || [];
     selectedId = boxes.length ? boxes[0].id : null;
     setStatus(`Wykryto ${boxes.length} prostokątów`);
     render();
   } catch (err) {
-    alert("Błąd detekcji: " + err);
+    showError("Błąd detekcji", err.message);
   }
 });
 
@@ -120,12 +154,12 @@ els.exportBtn.addEventListener("click", async () => {
     prefix: els.prefixInput.value || "sprite",
   };
   try {
-    const r = await fetch(`${API}/api/export`, {
+    console.log("[EXPORT] Wysyłam do /api/export, boxes:", boxes.length);
+    const j = await api("/api/export", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
       body: JSON.stringify(req),
     });
-    const j = await r.json();
+    console.log("[EXPORT] Odpowiedź:", j);
     if (j.status === "ok") {
       els.exportResult.classList.remove("hidden");
       els.exportResult.innerHTML = `
@@ -135,16 +169,15 @@ els.exportBtn.addEventListener("click", async () => {
       setStatus(`Wyeksportowano ${j.count} sprite'ów`);
     }
   } catch (err) {
-    alert("Błąd eksportu: " + err);
+    showError("Błąd eksportu", err.message);
   }
 });
 
 // ── backend: zapisz boxes ─────────────────────────────────────────────────
 async function saveBoxes() {
   try {
-    await fetch(`${API}/api/boxes`, {
+    await api("/api/boxes", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
       body: JSON.stringify({ boxes }),
     });
   } catch (e) {
@@ -154,6 +187,7 @@ async function saveBoxes() {
 
 // ── renderowanie ──────────────────────────────────────────────────────────
 function render() {
+  console.log("[RENDER] Wywoływane, imgEl:", !!imgEl, "boxes:", boxes.length);
   if (!imgEl) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(imgEl, 0, 0);
