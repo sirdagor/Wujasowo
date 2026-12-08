@@ -418,7 +418,7 @@
 </div>
 
     <!-- Panel animacji gry -->
-    <div id="viewAnimations" class="hidden flex-1 flex flex-col overflow-hidden">
+    <div id="viewAnimations" class="hidden h-full flex flex-col overflow-hidden">
       <div class="p-4 border-b border-gray-700 bg-gray-800/50 z-10 flex flex-col gap-3">
         <div class="flex flex-wrap gap-4 items-start">
           <div class="flex-1 min-w-0">
@@ -471,9 +471,9 @@
       </div>
 
       <!-- Split-screen: tabela po lewej, podgląd po prawej -->
-      <div class="flex-1 flex overflow-hidden">
+      <div class="flex-1 flex overflow-hidden min-h-0">
         <!-- Tabela animacji (lewa strona) -->
-        <div class="w-1/2 border-r border-gray-700 overflow-hidden flex flex-col">
+        <div class="w-1/2 border-r border-gray-700 overflow-hidden flex flex-col min-h-0">
           <div class="p-3 border-b border-gray-700 bg-gray-800/30">
             <p class="text-xs text-gray-400">Wybierz byt i stan animacji, aby edytować klatki, FPS i pętlę. Ostrzeżenia pokazują stany niekompletne lub nieznane w kodzie gry.</p>
           </div>
@@ -498,7 +498,7 @@
         </div>
 
         <!-- Podgląd animacji (prawa strona) -->
-        <div class="w-1/2 flex flex-col overflow-hidden bg-gray-900/50">
+        <div class="w-1/2 flex flex-col overflow-hidden bg-gray-900/50 min-h-0">
           <div class="p-3 border-b border-gray-700 bg-gray-800/30">
             <h4 class="text-xs font-semibold text-gray-300 mb-1 uppercase tracking-wider">Podgląd animacji</h4>
             <p class="text-xs text-gray-500">Wybierz animację z tabeli po lewej.</p>

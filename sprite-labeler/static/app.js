@@ -1354,9 +1354,6 @@ document.getElementById("saveAnimationsBtn").addEventListener("click", async () 
 
 els.addAnimBtn.addEventListener("click", addAnimState);
 
-// ── inicjalizacja ──────────────────────────────────────────────────────────────
-async function init() {
-// ── inicjalizacja ──────────────────────────────────────────────────────────────
 async function init() {
   // spróbuj wczytać sesję z backendu
   try {
@@ -1796,9 +1793,6 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-// ── start ─────────────────────────────────────────────────────────────────
-init();
-
 // ── inicjalizacja ──────────────────────────────────────────────────────────────
 async function init() {
   // spróbuj wczytać sesję z backendu
@@ -1834,4 +1828,3 @@ async function init() {
 
 // ── start ─────────────────────────────────────────────────────────────────
 init();
-}
