@@ -28,19 +28,29 @@ const SpriteSheet = {
   images: {},
 
   async load() {
-    // Try to load unified sprite manifest; fall back to hardcoded asset map below
+    // Try to load unified sprite manifest from window.SPRITE_MANIFEST (file:// mode),
+    // fall back to fetch (HTTP mode), then hardcoded asset map below.
     let manifestAssets = null;
     try {
-      const resp = await fetch('assets/sprites/manifest.json');
-      if (resp.ok) {
-        const m = await resp.json();
+      if (typeof window !== 'undefined' && window.SPRITE_MANIFEST) {
+        const m = window.SPRITE_MANIFEST;
         manifestAssets = {};
         for (const [key, info] of Object.entries(m.sprites || {})) {
-          manifestAssets[key] = info.path;
+          manifestAssets[key] = info.path.replace(/\\/g, '/');
         }
-        console.log('SpriteSheet: loaded manifest with', Object.keys(manifestAssets).length, 'entries');
+        console.log('SpriteSheet: loaded manifest from window.SPRITE_MANIFEST with', Object.keys(manifestAssets).length, 'entries');
       } else {
-        throw new Error('manifest not ok');
+        const resp = await fetch('assets/sprites/manifest.json');
+        if (resp.ok) {
+          const m = await resp.json();
+          manifestAssets = {};
+          for (const [key, info] of Object.entries(m.sprites || {})) {
+            manifestAssets[key] = info.path.replace(/\\/g, '/');
+          }
+          console.log('SpriteSheet: loaded manifest with', Object.keys(manifestAssets).length, 'entries');
+        } else {
+          throw new Error('manifest not ok');
+        }
       }
     } catch (e) {
       console.warn('SpriteSheet: manifest load failed, using hardcoded paths:', e);

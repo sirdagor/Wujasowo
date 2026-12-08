@@ -17,7 +17,38 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-# ── ścieżki ──────────────────────────────────────────────────────────────────
+# ── ścieżki do plików JS z danymi dla gry (bez serwera, file://) ──
+GAME_JS_DATA_DIR = Path(r"C:/AI/FPS/js/data")
+
+
+def clean_paths(obj):
+    """Rekurencyjnie zamienia backslashy na forward slashes i dodaje prefix assets/ do ścieżek sprite'ów."""
+    if isinstance(obj, dict):
+        result = {}
+        for k, v in obj.items():
+            if k == 'path' and isinstance(v, str):
+                v = v.replace('\\', '/')
+                if not v.startswith('assets/') and not v.startswith('http'):
+                    v = 'assets/' + v
+                result[k] = v
+            else:
+                result[k] = clean_paths(v)
+        return result
+    if isinstance(obj, list):
+        return [clean_paths(item) for item in obj]
+    return obj
+
+
+def write_js_data(var_name: str, data: dict, path: Path):
+    """Zapisuje dane jako plik JS z window.ZMIENNA = {...} dla gry bez serwera."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f'// Wygenerowane z panelu labeler — edytuj przez PUT /api/*\n'
+        f'window.{var_name} = ' + json.dumps(clean_paths(data), ensure_ascii=False, indent=2) + ';\n',
+        encoding='utf-8'
+    )
+
+# ── ścieżki aplikacji ────────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).resolve().parent
 WORK_DIR = BASE_DIR / "work"
 EXPORT_DIR = BASE_DIR / "exports"
@@ -398,6 +429,7 @@ def put_enemy_types(req: EnemyTypesUpdate):
     ENEMIES_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(ENEMIES_PATH, "w", encoding="utf-8") as f:
         json.dump(req.data, f, ensure_ascii=False, indent=2)
+    write_js_data("ENEMY_TYPES", req.data, GAME_JS_DATA_DIR / "enemies.js")
     return {"status": "ok"}
 
 
@@ -416,6 +448,7 @@ def put_level(name: str, req: EnemyTypesUpdate):
     p = LEVELS_DIR / f"{name}.json"
     with open(p, "w", encoding="utf-8") as f:
         json.dump(req.data, f, ensure_ascii=False, indent=2)
+    write_js_data("LEVEL_DATA", req.data, GAME_JS_DATA_DIR / "levels.js")
     return {"status": "ok"}
 
 
@@ -436,6 +469,7 @@ def put_music(req: EnemyTypesUpdate):
     MUSIC_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(MUSIC_PATH, "w", encoding="utf-8") as f:
         json.dump(req.data, f, ensure_ascii=False, indent=2)
+    write_js_data("MUSIC", req.data, GAME_JS_DATA_DIR / "music.js")
     return {"status": "ok"}
 
 
@@ -504,6 +538,7 @@ def put_heroes(req: EnemyTypesUpdate):
     HEROES_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(HEROES_PATH, "w", encoding="utf-8") as f:
         json.dump(req.data, f, ensure_ascii=False, indent=2)
+    write_js_data("HEROES", req.data, GAME_JS_DATA_DIR / "heroes.js")
     return {"status": "ok"}
 
 
@@ -521,6 +556,7 @@ def put_pows(req: EnemyTypesUpdate):
     POWS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(POWS_PATH, "w", encoding="utf-8") as f:
         json.dump(req.data, f, ensure_ascii=False, indent=2)
+    write_js_data("POWS", req.data, GAME_JS_DATA_DIR / "pows.js")
     return {"status": "ok"}
 
 
@@ -538,4 +574,5 @@ def put_slug_tanks(req: EnemyTypesUpdate):
     SLUG_TANKS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(SLUG_TANKS_PATH, "w", encoding="utf-8") as f:
         json.dump(req.data, f, ensure_ascii=False, indent=2)
+    write_js_data("SLUG_TANKS", req.data, GAME_JS_DATA_DIR / "slug_tanks.js")
     return {"status": "ok"}

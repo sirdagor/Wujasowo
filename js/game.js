@@ -111,6 +111,13 @@ class Game {
     if (typeof this.heroes === 'undefined' || !this.heroes[heroId]) return;
     this.selectedHero = this.heroes[heroId];
 
+    // Zapisz wybór w localStorage dla gry bez serwera (file://)
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('wujasowo_selected_hero', heroId);
+      }
+    } catch (e) {}
+
     // Update Card UI
     const cards = document.querySelectorAll('.hero-card');
     cards.forEach(card => {
@@ -122,9 +129,9 @@ class Game {
     });
 
     // Update Bottom Control Deck Label
-    if (this.activeHeroLabel) {
+    if (this.activeHeroLabel && this.selectedHero) {
       this.activeHeroLabel.textContent = this.selectedHero.name;
-      this.activeHeroLabel.style.color = this.selectedHero.themeColor;
+      this.activeHeroLabel.style.color = this.selectedHero.themeColor || '#38bdf8';
     }
 
     // Voice announcement & Theme Music
@@ -964,42 +971,72 @@ class Game {
 
   // --- MAIN LOOP ---
   async start() {
+    // Wczytaj definicje z plików JS (window.*) jeśli dostępne — działa bez serwera (file://).
+    // Fallback na fetch tylko gdy gra jest serwowana przez HTTP.
+    const loadJSON = async (url, windowVar) => {
+      if (typeof window !== 'undefined' && window[windowVar] !== undefined) {
+        return window[windowVar];
+      }
+      try {
+        const resp = await fetch(url);
+        if (resp.ok) return resp.json();
+      } catch (e) {}
+      return null;
+    };
+
     // Wczytaj definicje wrogów i poziomu przed startem pętli gry
     try {
-      const [enemiesResp, levelResp, heroesResp, powsResp, slugTanksResp, musicResp] = await Promise.all([
-        fetch('assets/enemies.json'),
-        fetch('assets/levels/level1.json'),
-        fetch('assets/heroes.json'),
-        fetch('assets/pows.json'),
-        fetch('assets/slug_tanks.json'),
-        fetch('assets/music.json'),
+      const [enemiesData, levelData, heroesData, powsData, slugTanksData, musicData] = await Promise.all([
+        loadJSON('assets/enemies.json', 'ENEMY_TYPES'),
+        loadJSON('assets/levels/level1.json', 'LEVEL_DATA'),
+        loadJSON('assets/heroes.json', 'HEROES'),
+        loadJSON('assets/pows.json', 'POWS'),
+        loadJSON('assets/slug_tanks.json', 'SLUG_TANKS'),
+        loadJSON('assets/music.json', 'MUSIC'),
       ]);
-      if (enemiesResp.ok) {
-        const enemiesData = await enemiesResp.json();
+
+      if (enemiesData) {
         window.ENEMY_TYPES = enemiesData;
       }
-      if (levelResp.ok) {
-        this.levelData = await levelResp.json();
+      if (levelData) {
+        this.levelData = levelData;
         if (this.levelData.width) this.levelWidth = this.levelData.width;
         if (this.levelData.boss) {
           this.bossTriggerX = this.levelData.boss.x;
         }
       }
-      if (heroesResp.ok) {
-        this.heroes = await heroesResp.json();
+      if (heroesData) {
+        // JSON ma strukturę { "heroes": { ID: dane } } — wyciągamy wnętrze
+        this.heroes = heroesData.heroes || heroesData;
+
+        // Najpierw odczytaj zapisany wybór z localStorage (przed ustawieniem domyślnego)
+        let savedHeroId = null;
+        try {
+          if (typeof localStorage !== 'undefined') {
+            savedHeroId = localStorage.getItem('wujasowo_selected_hero');
+          }
+        } catch (e) {}
+
         // Ustaw domyślnego bohatera (BADZIEJEK) jeśli nie został wybrany
-        if (!this.selectedHero && this.heroes.BADZIEJEK) {
-          this.selectedHero = this.heroes.BADZIEJEK;
+        if (!this.selectedHero) {
+          if (savedHeroId && this.heroes[savedHeroId]) {
+            this.selectedHero = this.heroes[savedHeroId];
+          } else if (this.heroes.BADZIEJEK) {
+            this.selectedHero = this.heroes.BADZIEJEK;
+          } else {
+            // Fallback: weź pierwszego bohatera z listy
+            const keys = Object.keys(this.heroes);
+            if (keys.length > 0) this.selectedHero = this.heroes[keys[0]];
+          }
         }
       }
-      if (powsResp.ok) {
-        this.powData = await powsResp.json();
+      if (powsData) {
+        this.powData = powsData;
       }
-      if (slugTanksResp.ok) {
-        this.slugTankData = await slugTanksResp.json();
+      if (slugTanksData) {
+        this.slugTankData = slugTanksData;
       }
-      if (musicResp.ok) {
-        const musicData = await musicResp.json();
+      if (musicData) {
         audio.loadMusic(musicData);
       }
     } catch (e) {
