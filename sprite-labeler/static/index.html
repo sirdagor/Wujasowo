@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Labeler</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="toolbar">
+  <div class="toolbar-group">
+    <label>Arkusz:</label>
+    <input type="file" id="sheetInput" accept="image/*">
+    <button id="detectBtn">Wykryj automatycznie</button>
+    <label>Min. rozmiar: <input type="number" id="minSize" value="50" style="width:60px"></label>
+    <label>Tło: <select id="bgMode"><option value="alpha">alfa</option><option value="color">kolor</option></select>
+    <input type="color" id="bgColor" value="#000000"></label>
+  </div>
+  <div class="toolbar-group">
+    <label>Trim: <input type="checkbox" id="trimCb" checked></label>
+    <label>Padding: <input type="number" id="padInput" value="0" style="width:50px"></label>
+    <label>Prefiks: <input type="text" id="prefixInput" value="sprite" style="width:90px"></label>
+    <button id="exportBtn" style="background:#2e7d32">Wykonaj (eksportuj PNG)</button>
+  </div>
+  <div class="toolbar-group" id="status">Gotowy. Wczytaj arkusz.</div>
+</div>
+
+<div class="workspace">
+  <!-- canvas -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="mainCanvas"></canvas>
+    <div id="overlay" class="overlay"></div>
+  </div>
+
+  <!-- panel boczny -->
+  <aside class="sidebar">
+    <h3>Prostokąty</h3>
+    <div class="box-list" id="boxList"></div>
+    <div class="box-actions">
+      <button id="deleteSelected">Usuń zaznaczony</button>
+      <button id="mergeSelected">Scal zaznaczone</button>
+      <button id="clearSelection">Wyczyść zaznaczenie</button>
+    </div>
+    <div class="divider"></div>
+    <h3>Edycja zaznaczonego</h3>
+    <div class="field"><label>Nazwa</label><input type="text" id="editName"></div>
+    <div class="field"><label>X</label><input type="number" id="editX"></div>
+    <div class="field"><label>Y</label><input type="number" id="editY"></div>
+    <div class="field"><label>W</label><input type="number" id="editW"></div>
+    <div class="field"><label>H</label><input type="number" id="editH"></div>
+    <div class="field"><label>Kolor</label><input type="color" id="editColor"></div>
+    <button id="applyEdit">Zastosuj</button>
+  </aside>
+</div>
+
+<div id="exportResult" class="hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

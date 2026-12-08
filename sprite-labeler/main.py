@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Sprite Labeler — lokalne narzędzie WWW do oznaczania i wycinania sprite'ów ze spritesheeta."""
+
+import argparse
+import json
+import os
+import sys
+import uuid
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+import numpy as np
+from PIL import Image
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+# ── ścieżki ──────────────────────────────────────────────────────────────────
+BASE_DIR = Path(__file__).resolve().parent
+WORK_DIR = BASE_DIR / "work"
+EXPORT_DIR = BASE_DIR / "exports"
+STATIC_DIR = BASE_DIR / "static"
+SESSION_FILE = WORK_DIR / "session.json"
+
+WORK_DIR.mkdir(parents=True, exist_ok=True)
+EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
+
+app = FastAPI(title="Sprite Labeler", version="1.0.0")
+
+# ── model danych ─────────────────────────────────────────────────────────────
+class Box(BaseModel):
+    id: str
+    x: int
+    y: int
+    w: int
+    h: int
+    name: str
+    color: Optional[str] = None
+
+class BoxUpdate(BaseModel):
+    boxes: List[Box]
+
+class DetectRequest(BaseModel):
+    min_size: int = 50
+    bg_color: Optional[str] = None  # np. "#000000" lub "alpha"
+    trim: bool = True
+    padding: int = 0
+
+class ExportRequest(BaseModel):
+    boxes: List[Box]
+    out_dir: Optional[str] = None
+    trim: bool = True
+    padding: int = 0
+    prefix: str = "sprite"
+
+# ── stan globalny ────────────────────────────────────────────────────────────
+current_sheet: Optional[Image.Image] = None
+current_sheet_path: Optional[str] = None
+current_sheet_b64: Optional[str] = None
+
+
+def load_session() -> dict:
+    if SESSION_FILE.exists():
+        with open(SESSION_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"sheet": None, "boxes": []}
+
+
+def save_session(data: dict):
+    with open(SESSION_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def image_to_b64(img: Image.Image) -> str:
+    import io, base64
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+# ── detekcja automatyczna prostokątów ────────────────────────────────────────
+def detect_boxes(img: Image.Image, min_size: int = 50,
+                 bg_color: Optional[str] = None) -> List[Tuple[int, int, int, int]]:
+    """Wykrywa spójne regiony zawartości na podstawie alfa lub koloru tła.
+    Zwraca listę (x, y, w, h)."""
+    arr = np.array(img.convert("RGBA"))
+    h, w = arr.shape[:2]
+    rgb = arr[:, :, :3].astype(int)
+    alpha = arr[:, :, 3]
+
+    # Maska zawartości
+    if bg_color:
+        # kolor tła podany jako #RRGGBB
+        bg = tuple(int(bg_color[i:i+2], 16) for i in (1, 3, 5))
+        diff = np.abs(rgb - np.array(bg)).sum(axis=2)
+        content = (diff > 30) & (alpha > 128)
+    else:
+        content = alpha > 128
+
+    # BFS po 4-sąsiedztwie
+    visited = np.zeros((h, w), dtype=bool)
+    boxes: List[Tuple[int, int, int, int]] = []
+
+    for y in range(h):
+        for x in range(w):
+            if content[y, x] and not visited[y, x]:
+                # BFS
+                stack = [(y, x)]
+                visited[y, x] = True
+                min_y, max_y = y, y
+                min_x, max_x = x, x
+                while stack:
+                    cy, cx = stack.pop()
+                    for dy, dx in ((1,0),(-1,0),(0,1),(0,-1)):
+                        ny, nx = cy+dy, cx+dx
+                        if 0 <= ny < h and 0 <= nx < w:
+                            if content[ny, nx] and not visited[ny, nx]:
+                                visited[ny, nx] = True
+                                stack.append((ny, nx))
+                                min_y = min(min_y, ny); max_y = max(max_y, ny)
+                                min_x = min(min_x, nx); max_x = max(max_x, nx)
+                bw = max_x - min_x + 1
+                bh = max_y - min_y + 1
+                if bw * min_size >= min_size and bh * min_size >= min_size:
+                    # filtr minimalny: obie wymiary >= sqrt(min_size) roughly
+                    if bw >= 5 and bh >= 5:
+                        boxes.append((min_x, min_y, bw, bh))
+    return boxes
+
+
+# ── endpointy ────────────────────────────────────────────────────────────────
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/api/sheet")
+def get_sheet():
+    if current_sheet is None:
+        raise HTTPException(status_code=404, detail="Brak wczytanego arkusza")
+    return {
+        "path": current_sheet_path,
+        "width": current_sheet.width,
+        "height": current_sheet.height,
+        "b64": current_sheet_b64,
+    }
+
+
+@app.post("/api/load")
+async def load_sheet(file: UploadFile = File(...)):
+    global current_sheet, current_sheet_path, current_sheet_b64
+    data = await file.read()
+    img = Image.open(io:=__import__("io").BytesIO(data)).convert("RGBA")
+    current_sheet = img
+    current_sheet_path = file.filename or f"upload_{uuid.uuid4().hex}.png"
+    current_sheet_b64 = image_to_b64(img)
+
+    # detekcja startowa
+    detected = detect_boxes(img)
+    session = {"sheet": current_sheet_path, "boxes": []}
+    for i, (x, y, wd, hgt) in enumerate(detected):
+        session["boxes"].append({
+            "id": str(uuid.uuid4()),
+            "x": x, "y": y, "w": wd, "h": hgt,
+            "name": f"sprite_{i+1:03d}",
+            "color": None,
+        })
+    save_session(session)
+    return {"boxes": session["boxes"], "width": img.width, "height": img.height}
+
+
+@app.get("/api/boxes")
+def get_boxes():
+    session = load_session()
+    return {"boxes": session.get("boxes", [])}
+
+
+@app.post("/api/boxes")
+def put_boxes(update: BoxUpdate):
+    session = load_session()
+    session["boxes"] = [b.model_dump() for b in update.boxes]
+    save_session(session)
+    return {"status": "ok", "count": len(update.boxes)}
+
+
+@app.post("/api/detect")
+def detect(req: DetectRequest):
+    if current_sheet is None:
+        raise HTTPException(status_code=404, detail="Brak wczytanego arkusza")
+    boxes = detect_boxes(current_sheet, min_size=req.min_size, bg_color=req.bg_color)
+    session = load_session()
+    session["boxes"] = []
+    for i, (x, y, wd, hgt) in enumerate(boxes):
+        session["boxes"].append({
+            "id": str(uuid.uuid4()),
+            "x": x, "y": y, "w": wd, "h": hgt,
+            "name": f"sprite_{i+1:03d}",
+            "color": None,
+        })
+    save_session(session)
+    return {"boxes": session["boxes"]}
+
+
+@app.post("/api/export")
+def export(req: ExportRequest):
+    if current_sheet is None:
+        raise HTTPException(status_code=404, detail="Brak wczytanego arkusza")
+
+    out_dir = Path(req.out_dir) if req.out_dir else EXPORT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest = []
+    for b in req.boxes:
+        x, y, wd, hgt = b.x, b.y, b.w, b.h
+        # opcjonalne trim (usuń przezroczyste obramowanie)
+        box = current_sheet.crop((x, y, x + wd, y + hgt))
+        if req.trim:
+            # bbox nieprzezroczystych pikseli
+            arr = np.array(box)
+            alpha = arr[:, :, 3]
+            ys, xs = np.where(alpha > 0)
+            if len(xs) == 0:
+                continue
+            x0, x1 = xs.min(), xs.max() + 1
+            y0, y1 = ys.min(), ys.max() + 1
+            box = box.crop((x0, y0, x1, y1))
+
+        # padding
+        if req.padding > 0:
+            padded = Image.new("RGBA", (box.width + 2*req.padding, box.height + 2*req.padding), (0,0,0,0))
+            padded.paste(box, (req.padding, req.padding))
+            box = padded
+
+        safe_name = "".join(c for c in b.name if c.isalnum() or c in ("_", "-")) or "sprite"
+        fname = f"{req.prefix}_{safe_name}_{b.id[:8]}.png"
+        fpath = out_dir / fname
+        box.save(fpath, format="PNG")
+
+        manifest.append({
+            "file": fname,
+            "id": b.id,
+            "name": b.name,
+            "x": x, "y": y, "w": wd, "h": hgt,
+            "exported_w": box.width,
+            "exported_h": box.height,
+        })
+
+    manifest_path = out_dir / "manifest.json"
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump({"sprites": manifest}, f, ensure_ascii=False, indent=2)
+
+    return {"status": "ok", "out_dir": str(out_dir), "count": len(manifest), "manifest": manifest}
+
+
+# uruchomienie bezpośrednie: python main.py --input sheet.png
+if __name__ == "__main__":
+    import uvicorn
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", type=str, default=None, help="Ścieżka do spritesheeta przy starcie")
+    parser.add_argument("--host", type=str, default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+
+    if args.input:
+        p = Path(args.input)
+        if p.exists():
+            current_sheet = Image.open(p).convert("RGBA")
+            current_sheet_path = str(p)
+            current_sheet_b64 = image_to_b64(current_sheet)
+            detected = detect_boxes(current_sheet)
+            session = {"sheet": str(p), "boxes": []}
+            for i, (x, y, wd, hgt) in enumerate(detected):
+                session["boxes"].append({
+                    "id": str(uuid.uuid4()),
+                    "x": x, "y": y, "w": wd, "h": hgt,
+                    "name": f"sprite_{i+1:03d}",
+                })
+            save_session(session)
+            print(f"Wczytano {p.name}: {current_sheet.width}x{current_sheet.height}, wykryto {len(detected)} prostokątów")
+        else:
+            print(f"Plik nie istnieje: {p}", file=sys.stderr)
+
+    uvicorn.run(app, host=args.host, port=args.port)

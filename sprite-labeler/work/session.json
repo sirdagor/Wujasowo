@@ -1,0 +1,32 @@
+{
+  "sheet": "test_sheet.png",
+  "boxes": [
+    {
+      "id": "b4fbcf7a-6050-4687-ab09-04ceeb300765",
+      "x": 10,
+      "y": 10,
+      "w": 60,
+      "h": 80,
+      "name": "sprite_001",
+      "color": null
+    },
+    {
+      "id": "5ef11175-e763-471d-89b6-410b68305cb6",
+      "x": 100,
+      "y": 30,
+      "w": 50,
+      "h": 50,
+      "name": "sprite_002",
+      "color": null
+    },
+    {
+      "id": "23c98d55-8e6a-4650-b867-30a0d10e4e30",
+      "x": 180,
+      "y": 90,
+      "w": 40,
+      "h": 70,
+      "name": "sprite_003",
+      "color": null
+    }
+  ]
+}
